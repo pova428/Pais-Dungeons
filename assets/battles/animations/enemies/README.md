@@ -1,21 +1,28 @@
 # Animaciones de enemigos
 
-Cada enemigo tiene una carpeta propia y dentro una subcarpeta `attack`. Coloca ahí los tres fotogramas de su ataque normal:
+Los enemigos normales usan una animación de ataque de tres PNG:
 
-`assets/battles/animations/enemies/<enemy-id>/attack/frame-01.png`
+`assets/battles/animations/enemies/<enemy-id>/attack/frame-01.png` hasta `frame-03.png`.
 
-El juego los reproduce en orden durante el turno de ese enemigo. La IA sigue decidiendo si ataca, maldice o cura; si realiza una acción especial, se muestra el efecto visual de su tipo.
+## Jefes
 
-Cada animación utiliza exactamente tres PNG con transparencia y el mismo tamaño de lienzo:
+Los jefes ya no muestran la figura provisional ni una imagen estática. Su sprite se carga de estas carpetas y cada jefe usa un único enemigo en la sala:
 
-1. `frame-01.png` — preparación: el personaje carga, se mueve o inicia el gesto.
-2. `frame-02.png` — impacto: aparece el golpe, hechizo, curación o efecto principal.
-3. `frame-03.png` — recuperación: termina el movimiento y vuelve a la pose normal.
+- `router-wraith` — Espectro del router (Redes)
+- `sushi-chef` — El chef de la última mesa
+- `club-master` — Maestro de Clubes
 
-**Recomendación:** lienzo de 512 × 512 px o 512 × 640 px, PNG RGBA, sin fondo, personaje completo y centrado. Mantén la misma escala y la misma línea de suelo en los tres fotogramas para evitar saltos.
+Dentro de la carpeta de cada jefe, prepara estas secuencias:
 
-En el combate se muestran seguidos, uno detrás de otro, con una pausa de unos 0,38 segundos por fotograma. El juego añade por encima destellos, sacudida, brillo, anillos de impacto y números de daño/curación. No dibujes esos efectos dentro del PNG salvo que formen parte del diseño del personaje.
+- `idle/`: 3 frames de respiración; se repiten en bucle.
+- `attack/`, `attack-2/` y `attack-3/`: 3 frames por ataque. El jefe los alterna en orden en cada turno.
+- `hurt/`: 10 frames al recibir daño; cada frame dura 100 ms.
+- `downed/`: 3 frames al caer. La última pose queda visible al terminar.
 
-Los héroes deben mirar hacia la derecha, porque atacan a los enemigos que tienen enfrente. Los enemigos deben mirar hacia la izquierda. En habilidades de apoyo o área, conserva el personaje en el centro y deja espacio alrededor para los efectos.
+Ejemplo para el jefe de Redes: `assets/battles/animations/enemies/router-wraith/idle/frame-01.png`. Las carpetas ya están preparadas con un README en cada ruta.
 
-Sube los tres archivos a esta carpeta exacta con **Add file → Upload files** y haz Commit changes en `main`. No cambies los nombres ni la extensión.
+## Formato
+
+Usa PNG RGBA transparente de 512 × 512 px o 512 × 640 px. Conserva el mismo lienzo, tamaño, escala y línea de suelo en todos los frames de una secuencia. Los enemigos miran hacia la izquierda. No dibujes números, barras de vida ni destellos del combate en el sprite.
+
+En los ataques, los frames son preparación, impacto y recuperación. El daño recibido tiene diez frames seguidos; el derribo se reproduce una vez y termina en la pose final. Sube los PNG con los nombres exactos de la guía a su carpeta correspondiente desde **Add file → Upload files** y haz Commit changes en `main`.
