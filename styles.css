@@ -5283,3 +5283,52 @@ body.reduce-motion .rest-flames .rest-fire-sprite {
   .battle-hero-arcanist .battle-unit-art,.battle-hero-tracker .battle-unit-art { min-height:202px; }
 }
 
+
+/* Colección por rareza y lectura de pixel art */
+.campaign-tabs .collection-tab { color:#f5d568; }
+.battle-room-wall { background:#070912 !important; }
+.battle-room-wall::before,.battle-room-wall::after { content:none !important;display:none !important; }
+.battle-scene-image { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:1;filter:none;image-rendering:auto; }
+.battle-room-fog,.battle-window,.battle-blackboard,.battle-wall-clock,.battle-server-rack,.battle-desk,.battle-site-sign,.battle-environment-prop,.battle-environment-glow { display:none !important; }
+.battle-character-visual.hero-sprite-arcanist,.battle-character-visual.hero-sprite-tracker { width:122px;height:164px;flex-basis:122px; }
+.battle-character-visual.hero-sprite-arcanist .battle-idle-frame,.battle-character-visual.hero-sprite-tracker .battle-idle-frame { transform:scale(1.3);transform-origin:center bottom; }
+.collection-page { display:flex;flex-direction:column;gap:18px; }
+.collection-heading { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px;background:linear-gradient(120deg,rgba(32,28,50,.96),rgba(16,18,39,.94));border:2px solid #8f82d5;box-shadow:0 0 28px rgba(100,82,255,.22),inset 0 0 0 3px rgba(255,255,255,.035); }
+.collection-heading h2 { margin:5px 0;color:#fff2bd;font:700 clamp(28px,4vw,44px) var(--pixel);text-shadow:3px 3px #251a3a; }
+.collection-heading p { margin:0;color:#c4bdd9;font:10px/1.6 var(--mono); }
+.collection-heading>strong { color:#fff4a3;text-align:right;font:700 clamp(22px,4vw,36px) var(--pixel); }
+.collection-heading>strong small { display:block;color:#d8ca9f;font:700 8px var(--mono);letter-spacing:.1em; }
+.collection-tier { --tier:#c9b78b;overflow:hidden;border:2px solid color-mix(in srgb,var(--tier) 65%,#202339);background:linear-gradient(120deg,color-mix(in srgb,var(--tier) 13%,#10131f),rgba(13,16,31,.96));box-shadow:0 0 22px color-mix(in srgb,var(--tier) 16%,transparent); }
+.collection-tier.rarity-common { --tier:#c6d0dd; }
+.collection-tier.rarity-uncommon { --tier:#73dc9b; }
+.collection-tier.rarity-rare { --tier:#54c8ff; }
+.collection-tier.rarity-epic { --tier:#ce80ff; }
+.collection-tier.rarity-legendary { --tier:#ffb84d; }
+.collection-tier.rarity-hyperrare { --tier:#ff5dc8; }
+.collection-tier>header { display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--tier) 28%,#17182b),transparent);border-bottom:1px solid color-mix(in srgb,var(--tier) 40%,transparent); }
+.collection-tier>header h3 { margin:2px 0;color:var(--tier);font:700 17px var(--pixel);text-shadow:2px 2px #111324; }
+.collection-tier>header b { color:var(--tier);font:700 12px var(--mono); }
+.collection-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;padding:10px; }
+.collection-item { min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 6px 8px;text-align:center;border:1px solid color-mix(in srgb,var(--tier) 58%,#34374b);background:linear-gradient(155deg,color-mix(in srgb,var(--tier) 14%,#181a2d),rgba(8,11,23,.96)); }
+.collection-item-art { position:relative;width:70px;height:70px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--tier) 55%,#484a61);background:radial-gradient(circle,color-mix(in srgb,var(--tier) 20%,#22253d),#0c1021 75%); }
+.collection-item-art img { width:58px;height:58px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.6)); }
+.collection-item-rarity { color:var(--tier);font:700 7px var(--pixel);letter-spacing:.05em; }
+.collection-item strong { width:100%;overflow:hidden;color:#fff2d3;font:700 9px/1.3 var(--pixel);text-overflow:ellipsis; }
+.collection-item small { color:#a9a5ba;font:7px var(--mono); }
+.collection-lock { position:absolute;right:2px;top:2px;display:grid;place-items:center;width:15px;height:15px;border:1px solid var(--tier);background:#111427;color:var(--tier);font:700 10px var(--mono); }
+.collection-item.is-locked .collection-item-art img { filter:grayscale(1) brightness(.36) drop-shadow(2px 3px 0 rgba(0,0,0,.65)); }
+.collection-item.is-locked strong { color:#9b9bac; }
+.rarity-common .gacha-reveal-icon,.rarity-common .gacha-reveal-icon { --reveal:#c6d0dd; }
+.rarity-uncommon .gacha-reveal-icon { --reveal:#73dc9b; }
+.rarity-rare .gacha-reveal-icon { --reveal:#54c8ff; }
+.rarity-epic .gacha-reveal-icon { --reveal:#ce80ff; }
+.rarity-legendary .gacha-reveal-icon { --reveal:#ffb84d; }
+.rarity-hyperrare .gacha-reveal-icon { --reveal:#ff5dc8; }
+.gacha-reveal-icon { border-color:var(--reveal,#d8bc8e);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--reveal,#d8bc8e) 35%,#30213a),0 0 0 4px #20172a,0 0 34px color-mix(in srgb,var(--reveal,#d8bc8e) 48%,transparent); }
+.gacha-reveal-rarity { color:var(--reveal,#e8c17f);text-shadow:0 0 14px color-mix(in srgb,var(--reveal,#e8c17f) 75%,transparent); }
+.gacha-reveal-icon img { image-rendering:pixelated; }
+@media(max-width:680px) {
+ .collection-heading { align-items:flex-start; }
+ .collection-grid { grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); }
+ .battle-character-visual.hero-sprite-arcanist,.battle-character-visual.hero-sprite-tracker { width:104px;height:140px;flex-basis:104px; }
+}

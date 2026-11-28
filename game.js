@@ -1329,7 +1329,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       state.tab === "bastion" ? "BASTIÓN DEL ÚLTIMO FAROL" :
       state.tab === "company" ? "REGISTRO DE LA COMPAÑÍA" :
       state.tab === "route" ? "MAPA DE LAS TIERRAS MALDITAS" :
-      state.tab === "rest" ? "CÁMARA DEL ÚLTIMO FAROL" : "MERCADO DEL BASTIÓN · MERCADER Y GACHAPÓN";
+      state.tab === "rest" ? "CÁMARA DEL ÚLTIMO FAROL" : state.tab === "collection" ? "CATÁLOGO DE RELIQUIAS · COLECCIÓN" : "MERCADO DEL BASTIÓN · MERCADER Y GACHAPÓN";
     const campaignTabs = document.querySelector(".campaign-tabs");
     if (campaignTabs) campaignTabs.hidden = state.tab === "battle";
     document.querySelectorAll(".campaign-tab").forEach((button) => button.classList.toggle("is-active",button.dataset.tab === state.tab));
@@ -1339,6 +1339,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     if (state.tab === "battle") campaignMain.innerHTML = renderBattle();
     if (state.tab === "rest") campaignMain.innerHTML = renderRest();
     if (state.tab === "shop") campaignMain.innerHTML = renderShop();
+    if (state.tab === "collection") campaignMain.innerHTML = renderCollection();
   }
 
   function renderBastion() {
@@ -1672,7 +1673,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         '<div class="battle-round-mark"><small>RONDA</small><strong>'+String(battle.round).padStart(2,"0")+'</strong></div>' +
         '<div class="battle-turn-order"><span>ORDEN DE TURNO</span><div>'+orderMarkup+'</div></div></div>'+
       '<section class="battle-stage '+(battle.actionAnimation && battle.actionAnimation.frame===2?'is-impacting fx-'+battle.actionAnimation.fx:'')+'" aria-label="Campo de batalla por turnos">'+
-        '<div class="battle-room-wall battle-room-'+site.id+'"><img class="battle-scene-image" src="assets/battles/backgrounds/'+site.id+'.jpg" alt="" onerror="this.remove()">'+sceneProps+'<div class="battle-room-fog"></div></div>'+stageSpellMarkup+
+        '<div class="battle-room-wall battle-room-'+site.id+'"><img class="battle-scene-image" src="assets/battles/backgrounds/'+site.id+'.jpg" alt="" onerror="this.remove()"></div>'+stageSpellMarkup+
         '<div class="battle-stage-topline"><span>COMPAÑÍA <b>‹</b> ENEMIGOS</span><span>UNA SOLA SALA · ENCUENTRO '+(battle.status==="active"?"ACTIVO":battle.status==="victory"?"COMPLETADO":"FALLIDO")+'</span></div>'+
         '<div class="battle-lineup battle-allies-line">'+allyUnits+'</div>'+
         '<div class="battle-lineup battle-enemies-line">'+enemyUnits+'</div>'+
@@ -1687,6 +1688,22 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     '</div>';
   }
 
+  function renderCollection() {
+    const ownedIds=new Set((state.equipmentInventory||[]).map((entry)=>entry.itemId));
+    const ownedCount=EQUIPMENT_ITEMS.filter((item)=>ownedIds.has(item.id)).length;
+    const groups=RARITY_ORDER.map((rarity)=>{
+      const rarityClass=getRarityClass(rarity);
+      const entries=EQUIPMENT_ITEMS.filter((item)=>item.rarity===rarity).map((item)=>{
+        const owned=ownedIds.has(item.id);
+        const owner=item.character ? characters.find((character)=>character.id===item.character) : null;
+        return '<article class="collection-item '+(owned?"is-owned":"is-locked")+' rarity-'+rarityClass+'" aria-label="'+(owned?item.name:"Objeto sin descubrir")+' · '+rarity+'"><div class="collection-item-art"><img src="assets/items/'+item.id+'.svg" alt="" loading="lazy"><span class="collection-lock">'+(owned?"✓":"?")+'</span></div><span class="collection-item-rarity">'+rarity+'</span><strong>'+(owned?item.name:"???")+'</strong><small>'+(owned?(owner?owner.name+" · ":"")+item.type:"Aún no descubierto")+'</small></article>';
+      }).join("");
+      const ownedInTier=EQUIPMENT_ITEMS.filter((item)=>item.rarity===rarity&&ownedIds.has(item.id)).length;
+      const total=EQUIPMENT_ITEMS.filter((item)=>item.rarity===rarity).length;
+      return '<section class="collection-tier rarity-'+rarityClass+'"><header><div><span class="section-eyebrow">RAREZA</span><h3>'+rarity+'</h3></div><b>'+ownedInTier+' / '+total+'</b></header><div class="collection-grid">'+entries+'</div></section>';
+    }).join("");
+    return '<div class="campaign-page collection-page"><div class="page-heading collection-heading"><div><span class="section-eyebrow">ARCHIVO DEL BASTIÓN</span><h2>Objetos</h2><p>Una colección de equipo reunido en las rutas y en el Gachapón.</p></div><strong>'+ownedCount+' <small>/ '+EQUIPMENT_ITEMS.length+' DESCUBIERTOS</small></strong></div>'+groups+'<p class="campaign-notice">'+state.notice+'</p></div>';
+  }
   function renderRest() {
     const rests=Math.max(0,Number(state.rations)||0);
     const hurt=characters.filter((character)=>{
@@ -1739,7 +1756,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const text=copy[stage] || copy.reveal;
     const reward=animation.duplicate
       ? '<div class="gacha-reveal-reward is-refund"><div class="gacha-reveal-icon">↻</div><span class="gacha-reveal-rarity">COLECCIÓN COMPLETA</span><h3>Sin nuevas piezas</h3><p>Has recibido '+animation.refund+' monedas de compensación.</p></div>'
-      : item ? '<div class="gacha-reveal-reward rarity-'+getRarityClass(rarity)+'"><div class="gacha-reveal-icon"><img src="assets/items/'+item.id+'.png" alt="" onerror="this.remove()"><span>'+item.icon+'</span></div><span class="gacha-reveal-rarity">'+rarity+'</span><h3>'+item.name+'</h3><p>'+item.description+'</p><strong>'+getEquipmentBonusText(item)+'</strong>'+(item.character?'<em>VINCULADO A '+(characters.find((entry)=>entry.id===item.character)?.name || "UN HÉROE").toUpperCase()+'</em>':"")+'</div>'
+      : item ? '<div class="gacha-reveal-reward rarity-'+getRarityClass(rarity)+'"><div class="gacha-reveal-icon"><img src="assets/items/'+item.id+'.svg" alt="" onerror="this.remove()"></div><span class="gacha-reveal-rarity">'+rarity+'</span><h3>'+item.name+'</h3><p>'+item.description+'</p><strong>'+getEquipmentBonusText(item)+'</strong>'+(item.character?'<em>VINCULADO A '+(characters.find((entry)=>entry.id===item.character)?.name || "UN HÉROE").toUpperCase()+'</em>':"")+'</div>'
       : '<div class="gacha-reveal-reward"><h3>La cápsula está vacía</h3></div>';
     return '<div class="gacha-ceremony is-'+stage+' rarity-'+getRarityClass(rarity)+'" role="dialog" aria-modal="true" aria-label="Revelación del Gachapón"><div class="gacha-ceremony-backdrop"></div><section class="gacha-ceremony-card"><div class="gacha-ceremony-heading"><span>PAIS DUNGEON · GACHAPÓN</span><b>✦ ✦ ✦</b></div><div class="gacha-ceremony-copy"><small>'+text[0]+'</small><p>'+text[1]+'</p></div><div class="gacha-ceremony-machine-stage">'+renderGachaMachine("is-ceremony-machine")+'<div class="gacha-capsule-tray"><span></span><i></i></div><div class="gacha-pixel-burst"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="gacha-ceremony-reveal">'+reward+'</div>'+(stage==="reveal"?'<button class="game-action gacha-collect-button" type="button" data-action="close-gacha-reveal">CONTINUAR · RECOGER OBJETO →</button>':'<div class="gacha-ceremony-wait">NO CIERRES LA CÁPSULA · '+(stage==="spin"?"GIRANDO":stage==="drop"?"CAYENDO":"ABRIÉNDOSE")+'</div>')+'</section></div>';
   }
@@ -1750,7 +1767,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const item=EQUIPMENT_ITEMS.find((entry)=>entry.id===id);
       if(!item) return "";
       const rarityClass=getRarityClass(item.rarity);
-      return '<article class="merchant-item-card rarity-'+rarityClass+'"><div class="merchant-item-display"><span class="merchant-display-number">0'+(index+1)+'</span><div class="merchant-item-art"><img src="assets/items/'+item.id+'.png" alt="" onerror="this.remove()"><span>'+item.icon+'</span></div><small>'+item.type+'</small></div><div class="merchant-item-copy"><span class="rarity-label">'+item.rarity+'</span><strong>'+item.name+'</strong><small>'+item.description+'</small><em>'+getEquipmentBonusText(item)+'</em></div><div class="merchant-item-buy"><b>'+item.price+' ◈</b><button class="buy-button" type="button" data-action="buy-equipment" data-item="'+item.id+'" '+(state.gold<item.price?"disabled":"")+'>COMPRAR</button></div></article>';
+      return '<article class="merchant-item-card rarity-'+rarityClass+'"><div class="merchant-item-display"><span class="merchant-display-number">0'+(index+1)+'</span><div class="merchant-item-art"><img src="assets/items/'+item.id+'.svg" alt="" onerror="this.remove()"></div><small>'+item.type+'</small></div><div class="merchant-item-copy"><span class="rarity-label">'+item.rarity+'</span><strong>'+item.name+'</strong><small>'+item.description+'</small><em>'+getEquipmentBonusText(item)+'</em></div><div class="merchant-item-buy"><b>'+item.price+' ◈</b><button class="buy-button" type="button" data-action="buy-equipment" data-item="'+item.id+'" '+(state.gold<item.price?"disabled":"")+'>COMPRAR</button></div></article>';
     }).join("");
     const supplyOffers=items.map((item)=>{
       const owned=item.kind==="rations" ? state.rations : (state.inventory[item.kind]||0);
@@ -1766,7 +1783,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const lastItem=last && last.itemId ? EQUIPMENT_ITEMS.find((entry)=>entry.id===last.itemId) : null;
     const lastResult=last && !animationActive ? (last.duplicate
       ? '<div class="gacha-last-result is-refund"><span>↻</span><div><small>ÚLTIMA TIRADA</small><b>COLECCIÓN COMPLETA</b><em>+'+last.refund+' MONEDAS</em></div></div>'
-      : lastItem ? '<div class="gacha-last-result rarity-'+getRarityClass(last.rarity)+'"><span>'+lastItem.icon+'</span><div><small>ÚLTIMO OBJETO · '+last.rarity+'</small><b>'+lastItem.name+'</b><em>'+getEquipmentBonusText(lastItem)+'</em></div></div>' : "") : "";
+      : lastItem ? '<div class="gacha-last-result rarity-'+getRarityClass(last.rarity)+'"><img src="assets/items/'+lastItem.id+'.svg" alt=""><div><small>ÚLTIMO OBJETO · '+last.rarity+'</small><b>'+lastItem.name+'</b><em>'+getEquipmentBonusText(lastItem)+'</em></div></div>' : "") : "";
     return '<div class="campaign-page merchant-page"><div class="page-heading merchant-heading"><div><span class="section-eyebrow">PLAZA DEL ÚLTIMO FAROL</span><h2>El Mercado</h2><p>Armas, reliquias y objetos para preparar a la compañía antes de volver a las rutas.</p></div><span class="route-legend">◈ '+state.gold+' MONEDAS</span></div>'+
       '<div class="merchant-main-grid"><section class="merchant-stock-panel camp-panel"><div class="merchant-stall-header"><div class="merchant-awning"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="merchant-stall-name"><span>EL ÚLTIMO FAROL</span><b>EXPOSITORES DEL MERCADER</b></div><div class="merchant-stall-stock"><strong>04</strong><small>PIEZAS HOY</small></div></div><div class="merchant-stock-toolbar"><span>MERCANCÍA DISPONIBLE</span><small>ROTACIÓN '+String(state.shopRotation||0).padStart(2,"0")+'</small></div><div class="merchant-stock-grid">'+(stock||'<div class="merchant-empty">Los estantes están vacíos.</div>')+'</div><div class="merchant-stock-footer"><small>Las existencias cambian al superar una sala. También puedes pagar '+SHOP_REFRESH_COST+' monedas para renovar el puesto.</small><button class="game-action secondary" type="button" data-action="refresh-shop" '+(state.gold<SHOP_REFRESH_COST?"disabled":"")+'>↻ RENOVAR · '+SHOP_REFRESH_COST+' ◈</button></div><details class="merchant-supplies-details"><summary>SUMINISTROS DE VIAJE <span>RACIONES · VENDAS · TÓNICOS · ACEITE</span></summary><div class="merchant-supplies">'+supplyOffers+'</div></details></section>'+
       '<aside class="gacha-panel camp-panel"><div class="gacha-panel-heading"><div><span class="section-eyebrow">AZAR Y DESTINO</span><h3>El Gachapón</h3><p>Una cápsula. Un objeto. Una posibilidad entre muchas.</p></div><span class="gacha-cost-mark">'+GACHA_COST+' ◈</span></div><div class="gacha-showcase-frame"><div class="gacha-showcase-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+renderGachaMachine("is-idle-machine")+'<div class="gacha-showcase-caption"><span>★ MÁQUINA DE CÁPSULAS ★</span><b>PREMIOS DE SEIS RAREZAS</b></div></div>'+lastResult+'<button class="game-action gacha-pull-button" type="button" data-action="gacha-roll" '+(state.gold<GACHA_COST||animationActive?"disabled":"")+'>'+(animationActive?"MÁQUINA EN FUNCIONAMIENTO":"TIRAR · "+GACHA_COST+" ◈")+'</button><div class="gacha-rates"><b>PROBABILIDADES DE OBTENCIÓN</b>'+GACHA_RARITY_RATES.map((entry)=>'<div><span>'+entry.rarity+'</span><strong>'+String(entry.chance).replace(".",",")+'%</strong></div>').join("")+'</div><details class="hyperrare-vault"><summary>COLECCIÓN HYPERRARA · 5 PIEZAS</summary>'+hyperItems+'</details></aside></div>'+
