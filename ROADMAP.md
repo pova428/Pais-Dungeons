@@ -1,7 +1,7 @@
 # PAIS DUNGEON — mapa de proyecto y planificación
 
 > Documento vivo para saber qué está construido, qué está en desarrollo y qué queda por hacer.  
-> Estado revisado: **Build 041**.
+> Estado revisado: **Build 042**.
 
 ## Visión del proyecto
 

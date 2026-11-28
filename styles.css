@@ -5248,38 +5248,38 @@ body.reduce-motion .rest-flames .rest-fire-sprite {
   .rest-camp-controls > p { font-size:13px; }
 }
 
-/* Build 041 — real animation frames for all five heroes, scaled to the artwork */
-.character-sprite-window.has-png-sprite { min-height:212px; }
-.hero-png-preview { height:176px;flex-basis:176px;overflow:visible; }
+/* Build 042 — clearer hero previews and stronger combat scale for Igor and Ivan */
+.character-sprite-window.has-png-sprite { min-height:240px; }
+.hero-png-preview { height:176px;flex-basis:176px;overflow:visible;margin-top:12px; }
 .hero-png-preview .hero-preview-frame {
   top:auto;right:auto;bottom:0;left:-15%;width:130%;height:130%;
   object-fit:contain;object-position:center bottom;transform-origin:center bottom;
 }
-.hero-png-preview.hero-preview-arcanist .hero-preview-frame { transform:scale(1.32); }
-.hero-png-preview.hero-preview-tracker .hero-preview-frame { transform:scale(1.38); }
+.hero-png-preview.hero-preview-arcanist .hero-preview-frame { transform:scale(1.62); }
+.hero-png-preview.hero-preview-tracker .hero-preview-frame { transform:scale(1.52); }
 .hero-png-preview.hero-preview-alchemist .hero-preview-frame { transform:scale(1.16); }
 .character-sprite-window.is-guardian-png { min-height:212px; }
 
 .battle-character-visual.is-png-hero-sprite.hero-sprite-arcanist .battle-idle-frame,
 .battle-character-visual.is-png-hero-sprite.hero-sprite-arcanist > .battle-action-sprite {
-  left:-37%;width:174%;height:174%;max-width:none;max-height:none;
+  left:-65%;width:230%;height:230%;max-width:none;max-height:none;
 }
 .battle-character-visual.is-png-hero-sprite.hero-sprite-tracker .battle-idle-frame,
 .battle-character-visual.is-png-hero-sprite.hero-sprite-tracker > .battle-action-sprite {
-  left:-39%;width:178%;height:178%;max-width:none;max-height:none;
+  left:-65%;width:230%;height:230%;max-width:none;max-height:none;
 }
 .battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist .battle-idle-frame,
 .battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist > .battle-action-sprite {
   left:-27%;width:154%;height:154%;max-width:none;max-height:none;
 }
-.battle-hero-arcanist .battle-unit-art,.battle-hero-tracker .battle-unit-art { min-height:230px; }
+.battle-hero-arcanist .battle-unit-art,.battle-hero-tracker .battle-unit-art { min-height:245px; }
 @media(max-width:900px) {
-  .battle-hero-arcanist .battle-unit-art,.battle-hero-tracker .battle-unit-art { min-height:218px; }
+  .battle-hero-arcanist .battle-unit-art,.battle-hero-tracker .battle-unit-art { min-height:230px; }
 }
 @media(max-width:600px) {
-  .battle-hero-arcanist .battle-unit-art,.battle-hero-tracker .battle-unit-art { min-height:202px; }
+  .battle-hero-arcanist .battle-unit-art,.battle-hero-tracker .battle-unit-art { min-height:214px; }
 }
 @media(max-width:420px) {
-  .battle-hero-arcanist .battle-unit-art,.battle-hero-tracker .battle-unit-art { min-height:190px; }
+  .battle-hero-arcanist .battle-unit-art,.battle-hero-tracker .battle-unit-art { min-height:202px; }
 }
 
