@@ -480,13 +480,38 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     }
   }
 
+  function getRoomLoadingScreenCount() {
+    if(!state || !state.roomLoading) return 0;
+    const region=regions.find((entry)=>entry.sites.some((site)=>site.id===state.roomLoading.siteId));
+    const site=region ? region.sites.find((entry)=>entry.id===state.roomLoading.siteId) : null;
+    return site && site.boss ? 3 : 2;
+  }
+
   function resumeRoomLoading() {
     clearRoomLoadingTimer();
     if(!state || !state.roomLoading) return;
+    if(!Number(state.roomLoading.currentScreen)) {
+      state.roomLoading.currentScreen=1;
+      state.roomLoading.startedAt=Date.now();
+      saveState();
+    }
     const started=Number(state.roomLoading.startedAt)||Date.now();
     const remaining=Math.max(0,ROOM_LOADING_DURATION-(Date.now()-started));
-    if(remaining===0) return finishRoomLoading();
-    roomLoadingTimer=window.setTimeout(finishRoomLoading,remaining);
+    if(remaining===0) return advanceRoomLoadingScreen();
+    roomLoadingTimer=window.setTimeout(advanceRoomLoadingScreen,remaining);
+  }
+
+  function advanceRoomLoadingScreen() {
+    if(!state || !state.roomLoading) return;
+    clearRoomLoadingTimer();
+    const count=getRoomLoadingScreenCount();
+    const current=Math.min(count,Math.max(1,Number(state.roomLoading.currentScreen)||1));
+    if(current>=count) return finishRoomLoading();
+    state.roomLoading.currentScreen=current+1;
+    state.roomLoading.startedAt=Date.now();
+    saveState();
+    renderCampaign();
+    resumeRoomLoading();
   }
 
   function finishRoomLoading() {
@@ -500,7 +525,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   function beginBattle(siteId,skipLoading) {
     if(!skipLoading) {
       clearRoomLoadingTimer();
-      state.roomLoading={siteId,startedAt:Date.now()};
+      state.roomLoading={siteId,currentScreen:1,startedAt:Date.now()};
       state.selectedSite=siteId;
       state.tab="route";
       saveState();
@@ -1584,12 +1609,15 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const site=region ? region.sites.find((entry)=>entry.id===loading.siteId) : null;
     if(!site) return renderRoute();
     const count=site.boss?3:2;
+    const screen=Math.min(count,Math.max(1,Number(loading.currentScreen)||1));
     const elapsed=Math.min(ROOM_LOADING_DURATION,Math.max(0,Date.now()-(Number(loading.startedAt)||Date.now())));
     const folder=site.boss ? "bosses" : "rooms";
-    const slides=Array.from({length:count},(_,index)=>'<img class="room-loading-slide slide-'+(index+1)+'" src="assets/loading/'+folder+'/'+site.id+'/screen-'+(index+1)+'.png" alt="" onerror="this.remove()" style="animation-delay:-'+elapsed+'ms">').join("");
-    return '<section class="room-loading-page '+(site.boss?"is-boss-loading":"is-room-loading")+'"><div class="room-loading-art '+(count===3?"is-three-slides":"is-two-slides")+'">'+slides+'<div class="room-loading-shade"></div><div class="room-loading-copy"><span class="section-eyebrow">'+(site.boss?"ENCUENTRO DE JEFE":"PREPARANDO LA EXPEDICIÓN")+'</span><h2>'+site.name+'</h2><p>'+region.name+' · '+(count===3?"3":"2")+' PANTALLAS DE CARGA</p></div></div><div class="room-loading-progress"><div class="room-loading-progress-fill" style="animation-delay:-'+elapsed+'ms"></div></div><div class="room-loading-footer"><span>PREPARANDO LA SALA · 30 SEGUNDOS</span><button class="game-action secondary" type="button" data-action="skip-room-loading">SALTAR →</button></div></section>';
+    const image='<img class="room-loading-slide slide-'+screen+'" src="assets/loading/'+folder+'/'+site.id+'/screen-'+screen+'.png" alt="" onerror="this.remove()">';
+    return '<section class="room-loading-page '+(site.boss?"is-boss-loading":"is-room-loading")+'" role="dialog" aria-modal="true" aria-label="Pantalla de carga">' +
+      '<div class="room-loading-art">'+image+'<div class="room-loading-shade"></div><div class="room-loading-copy"><span class="section-eyebrow">'+(site.boss?"ENCUENTRO DE JEFE":"PREPARANDO LA EXPEDICIÓN")+'</span><h2>'+site.name+'</h2><p>'+region.name+' · PANTALLA '+screen+' DE '+count+'</p></div></div>' +
+      '<div class="room-loading-progress" aria-hidden="true"><div class="room-loading-progress-fill" style="animation-delay:-'+elapsed+'ms"></div></div>' +
+      '<div class="room-loading-footer"><span>PANTALLA '+screen+' DE '+count+' · 30 SEGUNDOS</span><button class="game-action secondary" type="button" data-action="skip-room-loading">SALTAR →</button></div></section>';
   }
-
   function renderBattle() {
     const battle=state.battle;
     const siteId=state.battleSiteId || "institute-programming";
@@ -2001,7 +2029,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     if (action === "close-dialog") return closeDialog();
     if (action === "back-menu") return returnToTitle();
     if (action === "boss-preview") return openDialog("boss");
-    if (action === "skip-room-loading") return finishRoomLoading();
+    if (action === "skip-room-loading") return advanceRoomLoadingScreen();
     if (action === "prepare-expedition") {
       if (state.party.length !== 4) return showNotice("Necesitas seleccionar exactamente cuatro héroes en la sección Compañía antes de partir.");
       return openDialog("expedition");
