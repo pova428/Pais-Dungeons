@@ -1,0 +1,9 @@
+# Maestro de Clubes · Ataque 3
+
+Sube aquí 3 frames PNG: preparación, impacto y recuperación. Este es el tercer ataque de la rotación del jefe.
+
+Ruta: `assets/battles/animations/enemies/club-master/attack-3/`
+
+Nombres exactos: `frame-01.png` … `frame-03.png`. Formato PNG RGBA transparente de 512 × 512 px o 512 × 640 px. Mantén la misma escala y la misma línea de suelo en todos los frames. El jefe debe mirar hacia la izquierda.
+
+Pulsa **Add file → Upload files** para subirlos a esta carpeta y haz Commit changes en `main`.
