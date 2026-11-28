@@ -1651,7 +1651,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         return '<span class="battle-floating-number is-'+number.type+'" style="--float-offset:'+offset+'px;animation-delay:-'+animationDelay+'ms" data-float-id="'+number.id+'">'+(number.type==="heal"?"+":number.type==="shield"?"✦ ":"−")+number.amount+(number.type==="shield"?" ESCUDO":"")+'</span>';
       }).join("");
       const spriteMarkup=isAttacking ? '<img class="battle-action-sprite hero-action-sprite" src="'+getHeroAnimationFrameUrl(id,animation.actionId,animation.frame)+'" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-action-sprite&quot;)" onerror="this.remove()">' : "";
-      const idleMarkup=!isHit && currentHp>0
+      const idleMarkup=!isAttacking && !isHit && currentHp>0
         ? '<div class="battle-idle-frames" aria-hidden="true">'+[1,2,3].map((frame)=>'<img class="battle-idle-frame idle-frame-'+frame+'" src="'+getHeroAnimationFrameUrl(id,"idle",frame)+'" alt="" draggable="false" onload="this.parentElement.dataset.loaded=String((Number(this.parentElement.dataset.loaded)||0)+1);if(Number(this.parentElement.dataset.loaded)>=3)this.parentElement.parentElement.classList.add(&quot;has-idle-sprite&quot;)" onerror="this.remove()">').join("")+'</div>'
         : "";
       const supportTargetsThisAlly=Boolean(animation && animation.side==="ally" && animation.frame<=2 && (animation.targets||[]).some((target)=>target.side==="ally" && target.id===id));
