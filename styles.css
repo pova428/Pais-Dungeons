@@ -5429,3 +5429,64 @@ body.reduce-motion .rest-flames .rest-fire-sprite {
 @keyframes gacha-rarity-winner { to { filter:brightness(1.65); } }
 .gacha-ceremony.is-reveal.rarity-common .gacha-reveal-icon { border-color:#71ed72;box-shadow:0 0 28px rgba(113,237,114,.5); }
 .gacha-ceremony.is-reveal.rarity-common .gacha-reveal-rarity { color:#71ed72; }
+
+/* Rareza aplicada a todo el expositor y a toda la recompensa. */
+.merchant-item-card.rarity-common { border:2px solid #66dc78;background:linear-gradient(135deg,rgba(69,190,85,.28),rgba(13,31,20,.96) 76%);box-shadow:0 0 18px rgba(76,220,102,.25),inset 0 0 22px rgba(94,224,115,.08); }
+.merchant-item-card.rarity-uncommon { border:2px solid #32d4ac;background:linear-gradient(135deg,rgba(37,178,146,.3),rgba(12,31,31,.96) 76%);box-shadow:0 0 18px rgba(50,212,172,.24),inset 0 0 22px rgba(50,212,172,.08); }
+.merchant-item-card.rarity-rare { border:2px solid #4daeff;background:linear-gradient(135deg,rgba(45,122,213,.34),rgba(11,21,42,.97) 76%);box-shadow:0 0 18px rgba(77,174,255,.28),inset 0 0 22px rgba(77,174,255,.09); }
+.merchant-item-card.rarity-epic { border:2px solid #c16dff;background:linear-gradient(135deg,rgba(145,63,203,.36),rgba(30,14,47,.97) 76%);box-shadow:0 0 20px rgba(193,109,255,.28),inset 0 0 24px rgba(193,109,255,.1); }
+.merchant-item-card.rarity-legendary { border:2px solid #ffbd4a;background:linear-gradient(135deg,rgba(207,126,25,.36),rgba(42,25,12,.97) 76%);box-shadow:0 0 20px rgba(255,189,74,.32),inset 0 0 24px rgba(255,189,74,.12); }
+.merchant-item-card.rarity-hyperrare { border:2px solid transparent;background:linear-gradient(140deg,rgba(246,252,255,.22),rgba(52,39,80,.95) 45%,rgba(255,255,255,.13)) padding-box,conic-gradient(from 40deg,#fff,#79e9ff,#ed9dff,#ffe48e,#fff) border-box;box-shadow:0 0 26px rgba(248,246,255,.38),inset 0 0 32px rgba(210,189,255,.17); }
+.merchant-item-card[class*="rarity-"] .merchant-item-art { border-color:currentColor;background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(0,0,0,.35)); }
+.merchant-item-card[class*="rarity-"] .rarity-label { padding:4px 8px;border:1px solid currentColor;border-radius:2px;background:rgba(0,0,0,.36); }
+.merchant-item-card.rarity-common .rarity-label { color:#8bf29a; }
+.merchant-item-card.rarity-uncommon .rarity-label { color:#73f0d0; }
+.merchant-item-card.rarity-rare .rarity-label { color:#8dccff; }
+.merchant-item-card.rarity-epic .rarity-label { color:#dda2ff; }
+.merchant-item-card.rarity-legendary .rarity-label { color:#ffda86; }
+.merchant-item-card.rarity-hyperrare .rarity-label { color:#fff;background:linear-gradient(100deg,rgba(103,226,255,.22),rgba(255,165,243,.2),rgba(255,239,169,.22));text-shadow:0 0 12px white; }
+.gacha-reveal-reward.rarity-common { border:3px solid #66dc78;background:linear-gradient(145deg,rgba(73,202,90,.46),rgba(17,61,31,.96) 72%);box-shadow:0 0 34px rgba(102,220,120,.48),inset 0 0 40px rgba(150,255,161,.12); }
+.gacha-reveal-reward.rarity-uncommon { border:3px solid #32d4ac;background:linear-gradient(145deg,rgba(33,191,160,.5),rgba(12,64,60,.96) 72%);box-shadow:0 0 34px rgba(50,212,172,.45),inset 0 0 40px rgba(128,255,226,.12); }
+.gacha-reveal-reward.rarity-rare { border:3px solid #4daeff;background:linear-gradient(145deg,rgba(39,137,237,.52),rgba(14,36,83,.97) 72%);box-shadow:0 0 34px rgba(77,174,255,.5),inset 0 0 40px rgba(135,206,255,.14); }
+.gacha-reveal-reward.rarity-epic { border:3px solid #c16dff;background:linear-gradient(145deg,rgba(158,72,225,.55),rgba(48,19,80,.97) 72%);box-shadow:0 0 36px rgba(193,109,255,.52),inset 0 0 40px rgba(222,160,255,.15); }
+.gacha-reveal-reward.rarity-legendary { border:3px solid #ffbd4a;background:linear-gradient(145deg,rgba(238,153,36,.58),rgba(83,47,12,.97) 72%);box-shadow:0 0 36px rgba(255,189,74,.55),inset 0 0 42px rgba(255,222,135,.18); }
+.gacha-reveal-reward.rarity-hyperrare { border:3px solid transparent;background:linear-gradient(145deg,rgba(246,252,255,.34),rgba(63,49,91,.96) 70%,rgba(255,255,255,.22)) padding-box,conic-gradient(from 0deg,#fff,#83ecff,#f1aaff,#fff0a6,#fff) border-box;box-shadow:0 0 42px rgba(255,255,255,.62),0 0 90px rgba(217,176,255,.26),inset 0 0 48px rgba(255,255,255,.18); }
+.gacha-reveal-reward.rarity-common .gacha-reveal-rarity { color:#a5ffad;text-shadow:0 0 18px #55e870; }
+.gacha-reveal-reward.rarity-uncommon .gacha-reveal-rarity { color:#8ffff0;text-shadow:0 0 18px #32d4ac; }
+.gacha-reveal-reward.rarity-rare .gacha-reveal-rarity { color:#b0ddff;text-shadow:0 0 18px #4daeff; }
+.gacha-reveal-reward.rarity-epic .gacha-reveal-rarity { color:#edc8ff;text-shadow:0 0 18px #c16dff; }
+.gacha-reveal-reward.rarity-legendary .gacha-reveal-rarity { color:#ffebad;text-shadow:0 0 18px #ffbd4a; }
+.gacha-reveal-reward.rarity-hyperrare .gacha-reveal-rarity { color:#fff;text-shadow:0 0 12px #fff,0 0 25px #e7baff; }
+.gacha-ceremony.rarity-common .gacha-ceremony-card { border-color:#66dc78;box-shadow:0 0 42px rgba(102,220,120,.24); }
+.gacha-ceremony.rarity-uncommon .gacha-ceremony-card { border-color:#32d4ac;box-shadow:0 0 42px rgba(50,212,172,.25); }
+.gacha-ceremony.rarity-rare .gacha-ceremony-card { border-color:#4daeff;box-shadow:0 0 42px rgba(77,174,255,.26); }
+.gacha-ceremony.rarity-epic .gacha-ceremony-card { border-color:#c16dff;box-shadow:0 0 42px rgba(193,109,255,.28); }
+.gacha-ceremony.rarity-legendary .gacha-ceremony-card { border-color:#ffbd4a;box-shadow:0 0 42px rgba(255,189,74,.3); }
+.gacha-ceremony.rarity-hyperrare .gacha-ceremony-card { border-color:#fff;box-shadow:0 0 45px rgba(255,255,255,.4),0 0 84px rgba(200,153,255,.22); }
+/* Pantallas de entrada personalizables: dos imágenes por sala y tres por jefe. */
+.room-loading-page { display:flex;flex-direction:column;gap:12px;max-width:1100px;margin:0 auto;padding:14px; }
+.room-loading-art { position:relative;isolation:isolate;display:grid;place-items:center;min-height:clamp(280px,48vh,520px);overflow:hidden;border:3px solid rgba(192,165,219,.68);background:radial-gradient(ellipse at 50% 35%,#394361,#1c2035 58%,#0c0d17);box-shadow:0 0 28px rgba(111,127,203,.23),inset 0 0 0 4px rgba(0,0,0,.3); }
+.room-loading-art.is-three-slides { border-color:#f1c77c;box-shadow:0 0 32px rgba(255,194,96,.3),inset 0 0 0 4px rgba(0,0,0,.3); }
+.room-loading-slide { position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:auto;opacity:0;filter:brightness(.82) saturate(.88); }
+.room-loading-art.is-two-slides .slide-1 { animation:room-slide-two-first 30s steps(1,end) both; }
+.room-loading-art.is-two-slides .slide-2 { animation:room-slide-two-second 30s steps(1,end) both; }
+.room-loading-art.is-three-slides .slide-1 { animation:room-slide-three-first 30s steps(1,end) both; }
+.room-loading-art.is-three-slides .slide-2 { animation:room-slide-three-second 30s steps(1,end) both; }
+.room-loading-art.is-three-slides .slide-3 { animation:room-slide-three-third 30s steps(1,end) both; }
+@keyframes room-slide-two-first { 0%,49.99%{opacity:1}50%,100%{opacity:0} }
+@keyframes room-slide-two-second { 0%,49.99%{opacity:0}50%,100%{opacity:1} }
+@keyframes room-slide-three-first { 0%,33.32%{opacity:1}33.33%,100%{opacity:0} }
+@keyframes room-slide-three-second { 0%,33.32%,66.66%,100%{opacity:0}33.33%,66.65%{opacity:1} }
+@keyframes room-slide-three-third { 0%,66.65%{opacity:0}66.66%,100%{opacity:1} }
+.room-loading-shade { position:absolute;z-index:1;inset:0;background:linear-gradient(180deg,rgba(8,9,19,.12),rgba(8,9,19,.18) 34%,rgba(8,9,19,.78)); }
+.room-loading-copy { position:absolute;z-index:2;left:clamp(16px,5vw,54px);right:16px;bottom:clamp(18px,5vh,44px);text-align:left;text-shadow:2px 3px 0 #10101a; }
+.room-loading-copy h2 { margin:8px 0;color:#fff1cf;font:700 clamp(28px,5vw,54px) var(--pixel); }
+.room-loading-copy p { margin:0;color:#d5d2e8;font:700 10px var(--pixel);letter-spacing:.14em; }
+.is-boss-loading .room-loading-copy h2 { color:#ffe0a0;text-shadow:0 0 18px rgba(255,188,81,.8),2px 3px #211523; }
+.room-loading-progress { height:9px;overflow:hidden;border:1px solid #73718e;background:#151522; }
+.room-loading-progress-fill { width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#7384ff,#c088ec,#f8d18a);animation:room-loading-progress 30s linear forwards; }
+@keyframes room-loading-progress { to {transform:scaleX(1)} }
+.room-loading-footer { display:flex;align-items:center;justify-content:space-between;gap:12px;color:#bdb6d1;font:700 8px var(--pixel);letter-spacing:.12em; }
+.room-loading-footer .game-action { min-width:145px; }
+@media(max-width:600px) { .room-loading-page{padding:8px}.room-loading-footer{align-items:stretch;flex-direction:column}.room-loading-footer .game-action{width:100%} }
+@media(prefers-reduced-motion:reduce) { .room-loading-slide,.room-loading-progress-fill { animation:none !important; } }
