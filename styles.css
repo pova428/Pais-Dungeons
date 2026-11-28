@@ -5792,3 +5792,76 @@ p,small,em,li { font-size:max(11px,.75em)!important;line-height:1.45; }
   .room-loading-copy h2 { font-size:clamp(26px,8vw,36px); }
   .room-loading-footer span { font-size:7px;letter-spacing:.06em; }
 }
+
+
+/* Build 056: los jefes usan solo sus secuencias PNG propias. */
+.battle-enemy.is-boss .battle-enemy-figure { display:none !important; }
+.battle-enemy.is-boss .battle-unit-art { min-height:320px; }
+.battle-boss-visual {
+  position:absolute;z-index:2;top:0;bottom:2px;left:50%;width:min(94%,520px);
+  transform:translateX(-50%);display:block;overflow:visible;pointer-events:none;
+  filter:drop-shadow(0 0 13px rgba(255,193,91,.55));
+}
+.battle-boss-frame {
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  object-fit:contain;object-position:center bottom;image-rendering:pixelated;opacity:0;
+}
+.battle-boss-visual.is-idle .idle-frame-01 { animation:boss-idle-01 3s steps(1,end) infinite; }
+.battle-boss-visual.is-idle .idle-frame-02 { animation:boss-idle-02 3s steps(1,end) infinite; }
+.battle-boss-visual.is-idle .idle-frame-03 { animation:boss-idle-03 3s steps(1,end) infinite; }
+@keyframes boss-idle-01 { 0%,33.32%{opacity:1}33.33%,100%{opacity:0} }
+@keyframes boss-idle-02 { 0%,33.32%,66.66%,100%{opacity:0}33.33%,66.65%{opacity:1} }
+@keyframes boss-idle-03 { 0%,66.65%{opacity:0}66.66%,100%{opacity:1} }
+.battle-boss-visual.is-attack .attack-frame { opacity:1; }
+.battle-boss-visual.is-hurt .battle-boss-frame { animation-duration:1s;animation-timing-function:steps(1,end);animation-fill-mode:both;animation-delay:var(--boss-sequence-delay,0ms); }
+.battle-boss-visual.is-downed .battle-boss-frame { animation-duration:1.14s;animation-timing-function:steps(1,end);animation-fill-mode:both;animation-delay:var(--boss-sequence-delay,0ms); }
+.battle-boss-visual.is-defeated .downed-frame-03 { opacity:1; }
+@keyframes boss-hurt-01 { 0%,9.99%{opacity:1}10%,100%{opacity:0} }
+@keyframes boss-hurt-02 { 0%,9.99%,20%,100%{opacity:0}10%,19.99%{opacity:1} }
+@keyframes boss-hurt-03 { 0%,19.99%,30%,100%{opacity:0}20%,29.99%{opacity:1} }
+@keyframes boss-hurt-04 { 0%,29.99%,40%,100%{opacity:0}30%,39.99%{opacity:1} }
+@keyframes boss-hurt-05 { 0%,39.99%,50%,100%{opacity:0}40%,49.99%{opacity:1} }
+@keyframes boss-hurt-06 { 0%,49.99%,60%,100%{opacity:0}50%,59.99%{opacity:1} }
+@keyframes boss-hurt-07 { 0%,59.99%,70%,100%{opacity:0}60%,69.99%{opacity:1} }
+@keyframes boss-hurt-08 { 0%,69.99%,80%,100%{opacity:0}70%,79.99%{opacity:1} }
+@keyframes boss-hurt-09 { 0%,79.99%,90%,100%{opacity:0}80%,89.99%{opacity:1} }
+@keyframes boss-hurt-10 { 0%,89.99%{opacity:0}90%,100%{opacity:1} }
+.battle-boss-visual.is-hurt .hurt-frame-01 { animation-name:boss-hurt-01; }
+.battle-boss-visual.is-hurt .hurt-frame-02 { animation-name:boss-hurt-02; }
+.battle-boss-visual.is-hurt .hurt-frame-03 { animation-name:boss-hurt-03; }
+.battle-boss-visual.is-hurt .hurt-frame-04 { animation-name:boss-hurt-04; }
+.battle-boss-visual.is-hurt .hurt-frame-05 { animation-name:boss-hurt-05; }
+.battle-boss-visual.is-hurt .hurt-frame-06 { animation-name:boss-hurt-06; }
+.battle-boss-visual.is-hurt .hurt-frame-07 { animation-name:boss-hurt-07; }
+.battle-boss-visual.is-hurt .hurt-frame-08 { animation-name:boss-hurt-08; }
+.battle-boss-visual.is-hurt .hurt-frame-09 { animation-name:boss-hurt-09; }
+.battle-boss-visual.is-hurt .hurt-frame-10 { animation-name:boss-hurt-10; }
+@keyframes boss-downed-01 { 0%,33.32%{opacity:1}33.33%,100%{opacity:0} }
+@keyframes boss-downed-02 { 0%,33.32%,66.66%,100%{opacity:0}33.33%,66.65%{opacity:1} }
+@keyframes boss-downed-03 { 0%,66.65%{opacity:0}66.66%,100%{opacity:1} }
+.battle-boss-visual.is-downed .downed-frame-01 { animation-name:boss-downed-01; }
+.battle-boss-visual.is-downed .downed-frame-02 { animation-name:boss-downed-02; }
+.battle-boss-visual.is-downed .downed-frame-03 { animation-name:boss-downed-03; }
+.battle-boss-empty {
+  position:absolute;left:50%;bottom:24px;transform:translateX(-50%);
+  display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;
+  width:max-content;max-width:90%;padding:12px 16px;
+  border:1px dashed rgba(255,202,119,.5);background:rgba(11,8,10,.72);
+  color:#ffe0a1;text-align:center;letter-spacing:.08em;
+  font:700 10px var(--pixel);text-shadow:0 2px 5px #100b10;
+}
+.battle-boss-empty small { max-width:100%;color:rgba(239,212,167,.75);font:8px/1.4 var(--mono);letter-spacing:0;overflow-wrap:anywhere; }
+.battle-boss-visual.has-sprite .battle-boss-empty { display:none; }
+.battle-enemy.is-boss .battle-unit-role,.battle-enemy.is-boss .battle-unit-index { z-index:4; }
+.battle-enemy.is-boss.is-fallen { opacity:.82;filter:none; }
+.battle-enemy.is-boss.is-fallen::after {
+  top:12%;left:auto;right:8px;transform:rotate(-12deg);
+}
+body.reduce-motion .battle-boss-visual.is-idle .idle-frame-01,
+body.reduce-motion .battle-boss-visual.is-hurt .hurt-frame-01,
+body.reduce-motion .battle-boss-visual.is-downed .downed-frame-03 { opacity:1;animation:none !important; }
+@media(prefers-reduced-motion:reduce) {
+  body .battle-boss-visual.is-idle .idle-frame-01,
+  body .battle-boss-visual.is-hurt .hurt-frame-01,
+  body .battle-boss-visual.is-downed .downed-frame-03 { opacity:1;animation:none !important; }
+}
