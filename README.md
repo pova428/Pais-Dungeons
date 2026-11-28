@@ -1,6 +1,6 @@
 # PAIS DUNGEON
 
-**RPG táctico de fantasía oscura · Build 040**
+**RPG táctico de fantasía oscura · Build 041**
 
 Cinco juramentos. Una tierra condenada. Acompaña a Salim, Pol, Igor, Ivan y Alex en una aventura de exploración, combates por turnos, equipo y supervivencia.
 
@@ -19,6 +19,12 @@ Para localizar sistemas y datos del código, consulta el [mapa de arquitectura](
 ---
 
 ## Historial de builds
+
+## Build 041 — animaciones completas y rutas de prueba
+
+- Se conectan las animaciones PNG de reposo y habilidades de los cinco personajes, y se retiran sus figuras provisionales en combate.
+- Se ajustan por personaje la escala de campo y la de combate; Igor e Ivan se muestran más grandes.
+- Se activa temporalmente el modo de pruebas para abrir todas las zonas, paradas y habilidades. Desactiva `ANIMATION_TEST_MODE` en `game.js` cuando la campaña vuelva a la progresión por niveles.
 
 ## Build 040 — descanso más claro y legible
 

@@ -15,6 +15,10 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
 (() => {
   "use strict";
 
+  // Temporalmente activo para revisar las animaciones y rutas antes de devolver la progresión normal.
+  const ANIMATION_TEST_MODE = true;
+  const PNG_HERO_IDS = new Set(["guardian","duelist","arcanist","tracker","alchemist"]);
+
   const screen = document.getElementById("game-screen");
   const titleMenu = document.querySelector(".title-menu");
   const hud = document.querySelector(".game-hud");
@@ -76,6 +80,10 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     if (skill) return "Habilidad: " + skill.name;
     if (level === 3) return "Ranura de pasiva reservada";
     return "Mejora de atributos";
+  }
+
+  function isSkillUnlocked(characterId,skill,level) {
+    return ANIMATION_TEST_MODE || (Number(level) || 1) >= skill.unlockLevel;
   }
 
   function getLevelForXP(xp) {
@@ -481,7 +489,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const skill = skillId === BASIC_ATTACK.id ? BASIC_ATTACK : character.skills.find((entry) => entry.id === skillId);
     if (!skill) return;
     const level = state.levels[character.id] || 1;
-    if (level < skill.unlockLevel) return showNotice("Esta habilidad se desbloquea en el nivel " + skill.unlockLevel + ".");
+    if (!isSkillUnlocked(character.id,skill,level)) return showNotice("Esta habilidad se desbloquea en el nivel " + skill.unlockLevel + ".");
     const currentMana = Number(state.mp[character.id]) || 0;
     if (currentMana < skill.manaCost) return showNotice("No tienes maná suficiente para usar " + skill.name + ".");
     if (skill.target === "enemy" || skill.target === "ally") {
@@ -1079,6 +1087,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   }
 
   function getUnlockedRegionIndex(completedSites) {
+    if (ANIMATION_TEST_MODE) return regions.length - 1;
     let unlocked = 0;
     for (let i = 0; i < regions.length - 1; i += 1) {
       const boss = regions[i].sites.find((site) => site.boss);
@@ -1095,6 +1104,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   function isSiteUnlocked(region, siteIndex, completedSites) {
     const index = regions.findIndex((entry) => entry.id === region.id);
     const completed = completedSites || state.visitedSites;
+    if (ANIMATION_TEST_MODE) return index >= 0 && siteIndex >= 0 && siteIndex < region.sites.length;
     if (siteIndex < 0 || index < 0 || !isRegionUnlocked(index, completed)) return false;
     return region.sites.slice(0, siteIndex).every((site) => completed.includes(site.id));
   }
@@ -1385,13 +1395,13 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         '<span class="character-nav-state ' + (isActive ? "is-active" : "") + '">' + (isActive ? "●" : "○") + '</span></button>';
     }).join("");
     const portraitImage = selected.portrait ? '<img class="character-portrait-art" src="' + selected.portrait + '" alt="Retrato pixel art de ' + selected.name + ' ' + selected.title + '" loading="eager" onerror="this.remove()">' : "";
-    const hasPngHeroAnimations=selected.id==="duelist"||selected.id==="guardian";
+    const hasPngHeroAnimations=PNG_HERO_IDS.has(selected.id);
     const spriteMarkup = hasPngHeroAnimations
-      ? '<div class="hero-png-preview'+(selected.id==="guardian"?" is-guardian-png":"")+'" aria-label="Animación pixel art de '+selected.name+'">'+[1,2,3].map((frame)=>'<img class="hero-preview-frame preview-frame-'+frame+'" src="assets/battles/animations/heroes/'+selected.id+'/idle/frame-0'+frame+'.png" alt="" draggable="false" onload="this.parentElement.parentElement.classList.add(&quot;has-png-sprite&quot;)" onerror="this.remove()">').join("")+'</div>'
+      ? '<div class="hero-png-preview'+(" hero-preview-"+selected.id+(selected.id==="guardian"?" is-guardian-png":""))+'" aria-label="Animación pixel art de '+selected.name+'">'+[1,2,3].map((frame)=>'<img class="hero-preview-frame preview-frame-'+frame+'" src="assets/battles/animations/heroes/'+selected.id+'/idle/frame-0'+frame+'.png" alt="" draggable="false" onload="this.parentElement.parentElement.classList.add(&quot;has-png-sprite&quot;)" onerror="this.remove()">').join("")+'</div>'
       : selected.sprites ? '<img class="sprite-load-probe" src="' + selected.sprites + '" alt="" onload="this.parentElement.classList.add(&quot;has-sprite&quot;);this.remove()" onerror="this.parentElement.classList.add(&quot;no-sprite&quot;);this.remove()"><div class="character-sprite-animation" style="background-image:url(' + selected.sprites + ')"></div>' : "";
     const spriteNote = hasPngHeroAnimations ? "REPOSO PNG ×3 · ATAQUES PNG ×3" : "ANIMACIONES POR AÑADIR";
     const skills = selected.skills.map((skill) => {
-      const unlocked = level >= skill.unlockLevel;
+      const unlocked = isSkillUnlocked(selected.id,skill,level);
       return '<div class="character-skill ' + (unlocked ? "is-ready" : "is-locked") + '">' +
         '<span class="character-skill-icon">' + skill.icon + '</span><div><strong>' + skill.name + '</strong><small>' + skill.detail + '</small><em>' +
         (unlocked ? "DESBLOQUEADA · NIVEL " + skill.unlockLevel : "SE DESBLOQUEA EN NIVEL " + skill.unlockLevel) +
@@ -1433,7 +1443,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
           '<div class="character-party-mini"><span>GRUPO ACTIVO</span><strong>' + state.party.length + ' / 4</strong><div class="party-slots">' + slots + '</div></div></aside>' +
         '<section class="character-sheet camp-panel ' + (active ? "is-active" : "is-reserve") + '">' +
           '<div class="character-art-column"><div class="character-portrait-frame"><div class="character-portrait-placeholder"><b>' + selected.sign + '</b><small>RETRATO PENDIENTE</small></div>' + portraitImage + '</div>' +
-            '<div class="character-sprite-window'+(selected.id==="guardian"?" is-guardian-png":"")+'"><span>ANIMACIÓN DE CAMPO</span>' + spriteMarkup + '<div class="character-sprite-empty">SPRITE PENDIENTE</div></div></div>' +
+            '<div class="character-sprite-window'+(" hero-preview-"+selected.id+(selected.id==="guardian"?" is-guardian-png":""))+'"><span>ANIMACIÓN DE CAMPO</span>' + spriteMarkup + '<div class="character-sprite-empty">SPRITE PENDIENTE</div></div></div>' +
           '<div class="character-profile">' +
             '<div class="character-profile-head"><div><span class="section-eyebrow">PERSONAJE ' + String(selectedIndex+1).padStart(2,"0") + ' · ' + selected.role + '</span><h3>' + selected.name + '</h3><div class="character-alias">«' + selected.title + '»</div>' +
               '<div class="character-quick-stats"><span>NIVEL ' + level + ' / 10</span><span>' + selected.role + '</span></div></div>' +
@@ -1552,7 +1562,6 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const debuff=battle.debuffs[id]||null;
       const targetAttrs=isTarget ? 'data-action="battle-target" data-target-id="'+id+'" data-target-side="ally" role="button" tabindex="0" aria-label="Elegir a '+character.name+' como objetivo"' : "";
       const animation=battle.actionAnimation;
-      const isPngHero=id==="duelist"||id==="guardian";
       const isAttacking=Boolean(animation && animation.side==="ally" && animation.actorId===id);
       const isWindingUp=Boolean(isAttacking && animation.frame===1);
       const isImpactFrame=Boolean(isAttacking && animation.frame===2);
@@ -1576,7 +1585,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const impactMarkup=isHit ? '<span class="battle-impact-burst effect-'+animation.fx+'"></span>' : "";
       return '<article class="battle-unit battle-ally battle-hero-'+id+(isActive?" is-active-turn":"")+(isAttacking?" is-attacking":"")+(isWindingUp?" is-winding-up":"")+(isImpactFrame?" is-impact-frame":"")+(isHit?" is-hit":"")+(currentHp<=0?" is-fallen":"")+(isTarget?" is-targetable":"")+'" '+targetAttrs+'>' +
         '<div class="battle-unit-art"><span class="battle-unit-index">0'+(index+1)+'</span>' +
-          '<div class="battle-character-visual'+(isPngHero?" is-png-hero-sprite"+(id==="guardian"?" is-guardian-png":""):"")+'">'+(isPngHero?"":'<div class="battle-pixel-figure figure-'+id+'" style="'+(isAttacking?'animation-delay:-'+Math.min(1120,Math.max(0,Date.now()-(Number(animation.startedAt)||Date.now())))+'ms':'')+'" aria-hidden="true"><i class="figure-shadow"></i><i class="figure-legs"></i><i class="figure-body"></i><i class="figure-arm"></i><i class="figure-head"></i><i class="figure-hair"></i><i class="figure-weapon"></i><b class="figure-mark">'+character.sign+'</b></div>')+idleMarkup+spriteMarkup+'</div>'+supportFxMarkup+impactMarkup+floatingMarkup+
+          '<div class="battle-character-visual'+" is-png-hero-sprite hero-sprite-"+id+(id==="guardian"?" is-guardian-png":"")+'">'+idleMarkup+spriteMarkup+'</div>'+supportFxMarkup+impactMarkup+floatingMarkup+
           '<span class="battle-unit-role">'+character.role+'</span>' +
         '</div>' +
         '<div class="battle-unit-info"><div class="battle-unit-name"><strong>'+character.name+'</strong><em>«'+character.title+'»</em></div>' +
@@ -1629,7 +1638,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const availableSkills=activeHero ? [BASIC_ATTACK].concat(activeHero.skills) : [];
     const skillsMarkup=activeHero ? availableSkills.map((skill)=>{
       const level=state.levels[activeHero.id]||1;
-      const unlocked=level>=skill.unlockLevel;
+      const unlocked=isSkillUnlocked(activeHero.id,skill,level);
       const enoughMana=(Number(state.mp[activeHero.id])||0)>=skill.manaCost;
       const disabled=!unlocked || !enoughMana || battle.status!=="active" || Boolean(battle.actionAnimation);
       const selected=battle.pendingSkillId===skill.id;
@@ -2065,3 +2074,4 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   applySettings();
   updateContinueButton();
 })();
+
