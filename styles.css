@@ -4957,15 +4957,15 @@ body.reduce-motion .rest-flames .rest-fire-sprite {
   background-position:0 0;
 }
 
-/* Build 051 — sprites ampliados de Pol y Salim, centrados sobre el suelo. */
+/* Build 052 — segundo ajuste de tamaño de Pol y Salim, centrados sobre el suelo. */
 .battle-character-visual.is-guardian-png .battle-idle-frame,
 .battle-character-visual.is-guardian-png > .battle-action-sprite,
 .battle-character-visual.hero-sprite-duelist .battle-idle-frame,
 .battle-character-visual.hero-sprite-duelist > .battle-action-sprite {
-  left:-60%;
+  left:-75%;
   bottom:0;
-  width:220%;
-  height:220%;
+  width:250%;
+  height:250%;
   max-width:none;
   max-height:none;
   object-fit:contain;
