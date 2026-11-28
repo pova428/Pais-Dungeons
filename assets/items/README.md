@@ -89,10 +89,10 @@ Ejemplo: la botella de agua se guarda como `assets/items/water-bottle.png`. Apar
 
 | Objeto del juego | Archivo PNG |
 |---|---|
-| Móvil Android del aula prohibida | `android-phone.png` |
-| Muletas de raíz | `crutches.png` |
-| Vaso de cola del Último Gol | `cola-glass.png` |
-| RTX 5090 de los Cinco | `rtx-5090.png` |
+| Móvil Android de Alex | `android-phone.png` |
+| Muletas de abuelo | `crutches.png` |
+| Cubata de Iván | `cola-glass.png` |
+| RTX 5090 de Igor | `rtx-5090.png` |
 | Navaja dorada de Ala | `golden-knife.png` |
 
 Recomendación: imágenes cuadradas de 256 × 256 px. Solo sube cada PNG a esta carpeta; no hace falta cambiar código.
