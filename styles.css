@@ -5591,3 +5591,80 @@ p,small,em,li { font-size:max(11px,.75em)!important;line-height:1.45; }
 .gacha-panel-heading p,.gacha-result small,.gacha-result em,.gacha-last-result small,.gacha-last-result em,.gacha-ceremony-copy p,.gacha-reveal-reward p,.gacha-reveal-reward>strong,.gacha-reveal-reward>em { font-size:11px!important;line-height:1.45; }
 .gacha-rates>div,.gacha-cost-mark,.gacha-showcase-caption span,.gacha-showcase-caption b,.gacha-ceremony-copy small { font-size:11px!important;line-height:1.4; }
 .campaign-footer span,.game-footer span { font-size:11px!important;line-height:1.4; }
+
+
+/* Build 053 — fondos de combate más oscuros, personajes centrados y línea de suelo común. */
+.battle-room-wall::after {
+  background:
+    linear-gradient(180deg,rgba(5,8,20,.32) 0%,rgba(5,8,20,.44) 54%,rgba(4,6,16,.62) 100%),
+    linear-gradient(90deg,rgba(6,8,18,.22),transparent 45%,rgba(6,8,18,.28)) !important;
+}
+.battle-scene-image {
+  opacity:1 !important;
+  filter:saturate(.72) contrast(1.1) brightness(.46) !important;
+}
+.battle-allies-line > .battle-ally,
+.battle-enemies-line > .battle-enemy {
+  transform:none !important;
+}
+.battle-lineup .battle-unit-art {
+  align-items:flex-end !important;
+  justify-content:center !important;
+}
+.battle-lineup .battle-character-visual {
+  align-self:flex-end !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  transform-origin:center bottom !important;
+}
+.battle-allies-line > .battle-ally .battle-unit-art { min-height:245px !important; }
+@media(max-width:1150px) {
+  .battle-allies-line > .battle-ally .battle-unit-art { min-height:210px !important; }
+}
+@media(max-width:900px) {
+  .battle-allies-line > .battle-ally .battle-unit-art { min-height:190px !important; }
+}
+@media(max-width:600px) {
+  .battle-allies-line > .battle-ally .battle-unit-art { min-height:155px !important; }
+}
+/* Centra el cuerpo visible dentro del lienzo y compensa el margen transparente de cada animación. */
+.battle-character-visual.hero-sprite-guardian .battle-idle-frame.idle-frame-1 { left:-41%;bottom:-16px; }
+.battle-character-visual.hero-sprite-guardian .battle-idle-frame.idle-frame-2 { left:-59%;bottom:-16px; }
+.battle-character-visual.hero-sprite-guardian .battle-idle-frame.idle-frame-3 { left:-51%;bottom:-16px; }
+.battle-character-visual.hero-sprite-guardian > .battle-action-sprite { left:-51%;bottom:-16px; }
+.battle-character-visual.hero-sprite-duelist .battle-idle-frame,
+.battle-character-visual.hero-sprite-duelist > .battle-action-sprite { left:-75%;bottom:-17px; }
+.battle-character-visual.hero-sprite-arcanist .battle-idle-frame,
+.battle-character-visual.hero-sprite-arcanist > .battle-action-sprite { left:-10%;bottom:-15px; }
+.battle-character-visual.hero-sprite-tracker .battle-idle-frame,
+.battle-character-visual.hero-sprite-tracker > .battle-action-sprite { left:-21%;bottom:-9px; }
+@media(max-width:900px) {
+  .battle-character-visual.hero-sprite-guardian .battle-idle-frame,
+  .battle-character-visual.hero-sprite-guardian > .battle-action-sprite { bottom:-14px; }
+  .battle-character-visual.hero-sprite-duelist .battle-idle-frame,
+  .battle-character-visual.hero-sprite-duelist > .battle-action-sprite { bottom:-15px; }
+  .battle-character-visual.hero-sprite-arcanist .battle-idle-frame,
+  .battle-character-visual.hero-sprite-arcanist > .battle-action-sprite { bottom:-13px; }
+  .battle-character-visual.hero-sprite-tracker .battle-idle-frame,
+  .battle-character-visual.hero-sprite-tracker > .battle-action-sprite { bottom:-8px; }
+}
+@media(max-width:600px) {
+  .battle-character-visual.hero-sprite-guardian .battle-idle-frame,
+  .battle-character-visual.hero-sprite-guardian > .battle-action-sprite { bottom:-13px; }
+  .battle-character-visual.hero-sprite-duelist .battle-idle-frame,
+  .battle-character-visual.hero-sprite-duelist > .battle-action-sprite { bottom:-14px; }
+  .battle-character-visual.hero-sprite-arcanist .battle-idle-frame,
+  .battle-character-visual.hero-sprite-arcanist > .battle-action-sprite { bottom:-12px; }
+  .battle-character-visual.hero-sprite-tracker .battle-idle-frame,
+  .battle-character-visual.hero-sprite-tracker > .battle-action-sprite { bottom:-7px; }
+}
+@media(max-width:420px) {
+  .battle-character-visual.hero-sprite-guardian .battle-idle-frame,
+  .battle-character-visual.hero-sprite-guardian > .battle-action-sprite { bottom:-12px; }
+  .battle-character-visual.hero-sprite-duelist .battle-idle-frame,
+  .battle-character-visual.hero-sprite-duelist > .battle-action-sprite { bottom:-13px; }
+  .battle-character-visual.hero-sprite-arcanist .battle-idle-frame,
+  .battle-character-visual.hero-sprite-arcanist > .battle-action-sprite { bottom:-11px; }
+  .battle-character-visual.hero-sprite-tracker .battle-idle-frame,
+  .battle-character-visual.hero-sprite-tracker > .battle-action-sprite { bottom:-7px; }
+}
