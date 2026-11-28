@@ -5668,3 +5668,51 @@ p,small,em,li { font-size:max(11px,.75em)!important;line-height:1.45; }
   .battle-character-visual.hero-sprite-tracker .battle-idle-frame,
   .battle-character-visual.hero-sprite-tracker > .battle-action-sprite { bottom:-7px; }
 }
+
+
+/* Build 054 — Igor anclado y centrado; Alex con escala de combate legible. */
+.battle-character-visual.is-png-hero-sprite.hero-sprite-arcanist .battle-idle-frame {
+  left:-41%;
+  bottom:-26px;
+}
+.battle-character-visual.is-png-hero-sprite.hero-sprite-arcanist > .battle-action-sprite {
+  left:-46%;
+  bottom:-20px;
+}
+.battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist .battle-idle-frame,
+.battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist > .battle-action-sprite {
+  left:-50%;
+  bottom:-18px;
+  width:200%;
+  height:200%;
+  max-width:none;
+  max-height:none;
+}
+@media(max-width:680px) {
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-arcanist .battle-idle-frame { bottom:-22px; }
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-arcanist > .battle-action-sprite { bottom:-17px; }
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist .battle-idle-frame,
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist > .battle-action-sprite { bottom:-16px; }
+}
+@media(max-width:600px) {
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-arcanist .battle-idle-frame { bottom:-22px; }
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-arcanist > .battle-action-sprite { bottom:-17px; }
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist .battle-idle-frame,
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist > .battle-action-sprite { bottom:-15px; }
+}
+@media(max-width:420px) {
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist .battle-idle-frame,
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist > .battle-action-sprite { bottom:-14px; }
+}
+/* Durante los frames de golpe no se vuelve a mostrar la animación de reposo. */
+.battle-ally.is-attacking .battle-idle-frames {
+  opacity:0 !important;
+  visibility:hidden !important;
+  animation:none !important;
+}
+.battle-unit.is-attacking .battle-action-sprite {
+  opacity:1 !important;
+  visibility:visible !important;
+  animation:none !important;
+  transform:none !important;
+}
