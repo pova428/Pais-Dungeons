@@ -5716,3 +5716,79 @@ p,small,em,li { font-size:max(11px,.75em)!important;line-height:1.45; }
   animation:none !important;
   transform:none !important;
 }
+
+
+/* Build 055: aumenta el tamaño de Pol, Salim y Alex sin alterar los anclajes del resto. */
+.battle-character-visual.is-png-hero-sprite.hero-sprite-guardian .battle-idle-frame.idle-frame-1,
+.battle-character-visual.is-png-hero-sprite.hero-sprite-guardian .battle-idle-frame.idle-frame-2,
+.battle-character-visual.is-png-hero-sprite.hero-sprite-guardian .battle-idle-frame.idle-frame-3 {
+  width:300%;height:300%;max-width:none;max-height:none;object-fit:contain;object-position:center bottom;
+}
+.battle-character-visual.is-png-hero-sprite.hero-sprite-guardian .battle-idle-frame.idle-frame-1 { left:-59%;bottom:-20px; }
+.battle-character-visual.is-png-hero-sprite.hero-sprite-guardian .battle-idle-frame.idle-frame-2 { left:-81%;bottom:-20px; }
+.battle-character-visual.is-png-hero-sprite.hero-sprite-guardian .battle-idle-frame.idle-frame-3 { left:-71%;bottom:-20px; }
+.battle-character-visual.is-png-hero-sprite.hero-sprite-guardian > .battle-action-sprite {
+  left:-71%;bottom:-20px;width:300%;height:300%;max-width:none;max-height:none;object-fit:contain;object-position:center bottom;
+}
+.battle-character-visual.is-png-hero-sprite.hero-sprite-duelist .battle-idle-frame,
+.battle-character-visual.is-png-hero-sprite.hero-sprite-duelist > .battle-action-sprite {
+  left:-90%;bottom:-18px;width:280%;height:280%;max-width:none;max-height:none;object-fit:contain;object-position:center bottom;
+}
+.battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist .battle-idle-frame,
+.battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist > .battle-action-sprite {
+  left:-90%;bottom:-26px;width:280%;height:280%;max-width:none;max-height:none;object-fit:contain;object-position:center bottom;
+}
+@media(max-width:680px) {
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-guardian .battle-idle-frame.idle-frame-1,
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-guardian .battle-idle-frame.idle-frame-2,
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-guardian .battle-idle-frame.idle-frame-3,
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-guardian > .battle-action-sprite { bottom:-11px; }
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-duelist .battle-idle-frame,
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-duelist > .battle-action-sprite { bottom:-10px; }
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist .battle-idle-frame,
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist > .battle-action-sprite { bottom:-14px; }
+}
+@media(max-width:420px) {
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-guardian .battle-idle-frame.idle-frame-1,
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-guardian .battle-idle-frame.idle-frame-2,
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-guardian .battle-idle-frame.idle-frame-3,
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-guardian > .battle-action-sprite { bottom:-8px; }
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-duelist .battle-idle-frame,
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-duelist > .battle-action-sprite { bottom:-8px; }
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist .battle-idle-frame,
+  .battle-character-visual.is-png-hero-sprite.hero-sprite-alchemist > .battle-action-sprite { bottom:-11px; }
+}
+
+/* Build 055: las pantallas de carga ocupan toda la ventana y avanzan una a una. */
+.room-loading-page {
+  position:fixed;z-index:99999;inset:0;width:100vw;height:100vh;height:100dvh;min-height:0;
+  max-width:none;margin:0;padding:0;display:block;overflow:hidden;background:#080b17;
+}
+.room-loading-art {
+  position:absolute;inset:0;width:100%;height:100%;min-height:0;
+  border:0;box-shadow:none;background:#080b17;
+}
+.room-loading-art.is-three-slides { border:0;box-shadow:none; }
+.room-loading-slide { opacity:1 !important;animation:none !important;filter:brightness(.9) saturate(.96); }
+.room-loading-progress {
+  position:absolute;z-index:3;left:clamp(16px,5vw,54px);right:clamp(16px,5vw,54px);
+  bottom:calc(clamp(18px,3vh,34px) + 46px);height:6px;border-color:rgba(255,255,255,.55);
+}
+.room-loading-footer {
+  position:absolute;z-index:4;left:clamp(16px,5vw,54px);right:clamp(16px,5vw,54px);
+  bottom:clamp(18px,3vh,34px);align-items:center;
+  color:#fff4d5;font-size:clamp(8px,1.1vw,11px);text-shadow:0 2px 5px #090a13;
+}
+.room-loading-footer .game-action { min-width:150px; }
+.room-loading-copy { bottom:clamp(92px,13vh,128px); }
+.room-loading-copy p { font-size:clamp(10px,1.2vw,14px);letter-spacing:.1em; }
+@media(max-width:600px) {
+  .room-loading-page { padding:0; }
+  .room-loading-art { min-height:0; }
+  .room-loading-footer { left:16px;right:16px;bottom:16px;gap:10px; }
+  .room-loading-footer .game-action { width:auto;min-width:126px; }
+  .room-loading-progress { left:16px;right:16px;bottom:66px; }
+  .room-loading-copy { left:16px;right:16px;bottom:88px; }
+  .room-loading-copy h2 { font-size:clamp(26px,8vw,36px); }
+  .room-loading-footer span { font-size:7px;letter-spacing:.06em; }
+}
