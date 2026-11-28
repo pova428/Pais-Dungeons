@@ -16,7 +16,7 @@ export const ENEMY_TYPES = {
     "yard-haunt":{name:"Aparición del patio",role:"ESPECTRO",maxHp:48,attack:7,speed:11,mark:"✦",ai:"hexer",asset:"yard-haunt"},
     "broken-desk":{name:"Pupitre roto",role:"BRUTO",maxHp:60,attack:9,speed:7,mark:"▰",ai:"bruiser",asset:"broken-desk"},
 
-    "router-wraith":{name:"Espectro del router",role:"JEFE · REDES",maxHp:112,attack:10,speed:13,mark:"R",ai:"boss",asset:"router-wraith",boss:true},
+    "router-wraith":{name:"Espectro del router",role:"JEFE · REDES",maxHp:250,attack:14,speed:13,mark:"R",ai:"boss",asset:"router-wraith",boss:true},
     "cable-stalker":{name:"Acechador de cable",role:"CAZADOR",maxHp:52,attack:8,speed:17,mark:"~",ai:"hunter",asset:"cable-stalker"},
     "firewall-drone":{name:"Dron cortafuegos",role:"SOPORTE",maxHp:56,attack:8,speed:9,mark:"FW",ai:"support",asset:"firewall-drone"},
 
@@ -32,7 +32,7 @@ export const ENEMY_TYPES = {
     "frame-mimic":{name:"Mímico de fotograma",role:"SOPORTE",maxHp:58,attack:9,speed:10,mark:"F",ai:"support",asset:"frame-mimic"},
     "usher-wraith":{name:"Acomodador espectral",role:"CAZADOR",maxHp:52,attack:10,speed:16,mark:"U",ai:"hunter",asset:"usher-wraith"},
 
-    "sushi-chef":{name:"El chef de la última mesa",role:"JEFE · SUSHI",maxHp:132,attack:11,speed:14,mark:"寿",ai:"boss",asset:"sushi-chef",boss:true},
+    "sushi-chef":{name:"El chef de la última mesa",role:"JEFE · SUSHI",maxHp:290,attack:16,speed:14,mark:"寿",ai:"boss",asset:"sushi-chef",boss:true},
     "wasabi-fiend":{name:"Demonio de wasabi",role:"CAZADOR",maxHp:61,attack:9,speed:17,mark:"辣",ai:"hunter",asset:"wasabi-fiend"},
     "soy-shadow":{name:"Sombra de soja",role:"ESPECTRO",maxHp:66,attack:9,speed:10,mark:"影",ai:"hexer",asset:"soy-shadow"},
 
@@ -48,7 +48,7 @@ export const ENEMY_TYPES = {
     "yellow-mimic":{name:"Mímico amarillo",role:"SOPORTE",maxHp:70,attack:10,speed:11,mark:"Y",ai:"support",asset:"yellow-mimic"},
     "ceiling-watcher":{name:"Vigía del techo",role:"ESPECTRO",maxHp:76,attack:11,speed:8,mark:"⌃",ai:"hexer",asset:"ceiling-watcher"},
 
-    "club-master":{name:"Maestro de Clubes",role:"JEFE FINAL · STEAM",maxHp:158,attack:12,speed:15,mark:"DJ",ai:"boss",asset:"club-master",boss:true},
+    "club-master":{name:"Maestro de Clubes",role:"JEFE FINAL · STEAM",maxHp:330,attack:18,speed:15,mark:"DJ",ai:"boss",asset:"club-master",boss:true},
     "bass-brute":{name:"Bruto del bajo",role:"BRUTO",maxHp:78,attack:11,speed:8,mark:"♬",ai:"bruiser",asset:"bass-brute"},
     "strobe-witch":{name:"Bruja estroboscópica",role:"ESPECTRO",maxHp:74,attack:10,speed:17,mark:"✧",ai:"hexer",asset:"strobe-witch"}
   };
@@ -57,13 +57,13 @@ export const SITE_ENCOUNTERS = {
     "institute-programming":["process-wisp","virus-larva","code-fragment"],
     "institute-database":["archive-mimic","query-leech","null-sentinel"],
     "institute-yard":["ash-hound","yard-haunt","broken-desk"],
-    "institute-networks":["router-wraith","cable-stalker","firewall-drone"],
+    "institute-networks":["router-wraith"],
     "baix-bowling":["pin-ghoul","lane-phantom","ball-mauler"],
     "baix-n340":["asphalt-reaver","signal-crawler","wreck-hound"],
     "baix-cinema":["screen-haunt","frame-mimic","usher-wraith"],
-    "baix-sushi":["sushi-chef","wasabi-fiend","soy-shadow"],
+    "baix-sushi":["sushi-chef"],
     "steam-content-warning":["camera-stalker","clip-fiend","recording-ghost"],
     "steam-labyrinthine":["maze-binder","thorn-minotaur","wall-crawler"],
     "steam-backrooms":["faceless-runner","yellow-mimic","ceiling-watcher"],
-    "steam-clubs":["club-master","bass-brute","strobe-witch"]
+    "steam-clubs":["club-master"]
   };

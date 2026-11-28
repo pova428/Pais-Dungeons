@@ -10,7 +10,7 @@ import {
   MAX_EQUIPPED_ITEMS,
   GACHA_ANIMATION_DURATIONS,
   items
-} from "./src/data/equipment.js?v=044";
+} from "./src/data/equipment.js?v=046";
 import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounters.js";
 (() => {
   "use strict";
@@ -115,12 +115,33 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     });
   }
 
+  function normalizeSavedBossBattle() {
+    const battle=state && state.battle;
+    if(!battle) return;
+    const site=regions.flatMap((region)=>region.sites).find((entry)=>entry.id===battle.siteId);
+    if(!site || !site.boss) return;
+    let boss=(battle.enemies||[]).find((enemy)=>enemy.boss);
+    if(!boss) {
+      const bossId=(SITE_ENCOUNTERS[site.id]||[]).find((id)=>ENEMY_TYPES[id] && ENEMY_TYPES[id].boss);
+      const template=bossId && ENEMY_TYPES[bossId];
+      if(!template) return;
+      boss=Object.assign({id:bossId},template,{hp:template.maxHp,burn:0,burnDamage:0,poison:0,poisonDamage:0,stun:0,shield:0,enraged:false});
+    }
+    battle.enemies=[boss];
+    battle.order=[];
+    battle.turnIndex=0;
+    battle.currentTurnStarted=null;
+  }
+
   function createBattleState(siteId) {
     const startingVitals={};
     state.party.forEach((id)=>{
       startingVitals[id]={hp:Number(state.hp[id])||0,mp:Number(state.mp[id])||0};
     });
-    const enemyIds=SITE_ENCOUNTERS[siteId]||SITE_ENCOUNTERS["institute-programming"];
+    const encounterIds=SITE_ENCOUNTERS[siteId]||SITE_ENCOUNTERS["institute-programming"];
+    const site=regions.flatMap((region)=>region.sites).find((entry)=>entry.id===siteId);
+    const bossId=site && site.boss ? encounterIds.find((id)=>ENEMY_TYPES[id] && ENEMY_TYPES[id].boss) : null;
+    const enemyIds=bossId ? [bossId] : encounterIds;
     const enemies=enemyIds.map((enemyId)=>{
       const template=ENEMY_TYPES[enemyId];
       return Object.assign({id:enemyId},template,{hp:template.maxHp,burn:0,burnDamage:0,poison:0,poisonDamage:0,stun:0,shield:0,enraged:false});
@@ -1296,6 +1317,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   function continueGame() {
     state = getSavedState();
     if (!state) return startNewGame();
+    normalizeSavedBossBattle();
     openCampaign();
   }
 
@@ -1494,7 +1516,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       return '<article class="region-column ' + (selected ? "is-selected " : "") + (regionUnlocked ? "" : "is-locked") + '">' +
         '<div class="region-topline"><span>ZONA ' + region.index + '</span><span>' + (regionUnlocked ? region.short : "🔒 CERRADA") + '</span></div>' +
         '<h3>' + region.name + '</h3>' +
-        (regionUnlocked ? '<button class="game-action secondary" type="button" data-action="enter-region" data-region="' + region.id + '">' + (selected ? 'CONTINUAR' : 'ENTRAR') + '</button>' : '<div class="region-seal">🔒 BLOQUEADA</div>') +
+        (regionUnlocked ? '<div class="region-route-prompt">ELIGE UNA SALA DEL MAPA</div>' : '<div class="region-seal">🔒 BLOQUEADA</div>') +
         '<div class="route-sites">' + sites + '</div>' +
       '</article>';
     }).join("");
@@ -1624,7 +1646,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       if(spellTargetsThisEnemy && animation.actorId==="arcanist" && animation.actionId==="life-drain") spellMarkup=animation.frame===1?'<div class="battle-spell-vfx spell-life-sip"><i></i><b></b></div>':'<div class="battle-spell-vfx spell-hit-burst spell-hit-drain"><i></i><b></b></div>';
       if(spellTargetsThisEnemy && animation.actorId==="alchemist" && animation.actionId==="field-finish") spellMarkup=animation.frame===1?'<div class="battle-spell-vfx spell-poison-cloud"><i></i><b></b></div>':'<div class="battle-spell-vfx spell-hit-burst spell-hit-poison"><i></i><b></b></div>';
       const impactMarkup=isHit ? '<span class="battle-impact-burst effect-'+animation.fx+'"></span>' : "";
-      return '<article class="battle-unit battle-enemy battle-enemy-'+enemy.id+(enemy.hp<=0?" is-fallen":"")+(isTarget?" is-targetable":"")+(activeEnemy?" is-active-turn":"")+(isAttacking?" is-attacking":"")+(isWindingUp?" is-winding-up":"")+(isImpactFrame?" is-impact-frame":"")+(isHit?" is-hit":"")+'" '+targetAttrs+'>' +
+      return '<article class="battle-unit battle-enemy battle-enemy-'+enemy.id+(enemy.boss?" is-boss":"")+(enemy.hp<=0?" is-fallen":"")+(isTarget?" is-targetable":"")+(activeEnemy?" is-active-turn":"")+(isAttacking?" is-attacking":"")+(isWindingUp?" is-winding-up":"")+(isImpactFrame?" is-impact-frame":"")+(isHit?" is-hit":"")+'" '+targetAttrs+'>' +
         '<div class="battle-unit-art"><span class="battle-unit-index">E0'+(index+1)+'</span>' +
           '<div class="battle-enemy-figure enemy-'+enemy.id+'" style="'+(isAttacking?'animation-delay:-'+Math.min(2200,Math.max(0,Date.now()-(Number(animation.startedAt)||Date.now())))+'ms':'')+'" aria-hidden="true"><img class="battle-enemy-art-image" src="assets/battles/enemies/'+enemy.asset+'.png" alt="" onerror="this.remove()"><i class="enemy-shadow"></i><i class="enemy-body"></i><i class="enemy-spikes"></i><i class="enemy-eyes"></i><b>'+enemy.mark+'</b></div>'+spellMarkup+spriteMarkup+impactMarkup+floatingMarkup+
           '<span class="battle-unit-role">'+enemy.role+'</span></div>' +
@@ -1696,13 +1718,14 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const entries=EQUIPMENT_ITEMS.filter((item)=>item.rarity===rarity).map((item)=>{
         const owned=ownedIds.has(item.id);
         const owner=item.character ? characters.find((character)=>character.id===item.character) : null;
-        return '<article class="collection-item '+(owned?"is-owned":"is-locked")+' rarity-'+rarityClass+'" aria-label="'+(owned?item.name:"Objeto sin descubrir")+' · '+rarity+'"><div class="collection-item-art"><img src="assets/items/'+item.id+'.svg?v=044" alt="" loading="lazy"><span class="collection-lock">'+(owned?"✓":"?")+'</span></div><span class="collection-item-rarity">'+rarity+'</span><strong>'+(owned?item.name:"???")+'</strong><small>'+(owned?(owner?owner.name+" · ":"")+item.type:"Aún no descubierto")+'</small></article>';
+        const image='<div class="collection-item-art"><img src="assets/items/'+item.id+'.png?v=046" alt="" loading="lazy" onerror="this.parentElement.remove()"><span class="collection-lock">'+(owned?"✓":"?")+'</span></div>';
+        return '<article class="collection-item '+(owned?"is-owned":"is-locked")+' rarity-'+rarityClass+'" aria-label="'+item.name+' · '+rarity+'">'+image+'<span class="collection-item-rarity">'+rarity+'</span><strong>'+item.name+'</strong><small class="collection-item-type">'+(owner?owner.name+" · ":"")+item.type+'</small><p>'+item.description+'</p><em>'+getEquipmentBonusText(item)+'</em><small class="collection-item-status">'+(owned?"CONSEGUIDO":"POR CONSEGUIR")+'</small></article>';
       }).join("");
       const ownedInTier=EQUIPMENT_ITEMS.filter((item)=>item.rarity===rarity&&ownedIds.has(item.id)).length;
       const total=EQUIPMENT_ITEMS.filter((item)=>item.rarity===rarity).length;
       return '<section class="collection-tier rarity-'+rarityClass+'"><header><div><span class="section-eyebrow">RAREZA</span><h3>'+rarity+'</h3></div><b>'+ownedInTier+' / '+total+'</b></header><div class="collection-grid">'+entries+'</div></section>';
     }).join("");
-    return '<div class="campaign-page collection-page"><div class="page-heading collection-heading"><div><span class="section-eyebrow">ARCHIVO DEL BASTIÓN</span><h2>Objetos</h2><p>Una colección de equipo reunido en las rutas y en el Gachapón.</p></div><strong>'+ownedCount+' <small>/ '+EQUIPMENT_ITEMS.length+' DESCUBIERTOS</small></strong></div>'+groups+'<p class="campaign-notice">'+state.notice+'</p></div>';
+    return '<div class="campaign-page collection-page"><div class="page-heading collection-heading"><div><span class="section-eyebrow">ARCHIVO DEL BASTIÓN</span><h2>Objetos</h2><p>Nombre, descripción, ventajas y estado de cada pieza.</p></div><strong>'+ownedCount+' <small>/ '+EQUIPMENT_ITEMS.length+' DESCUBIERTOS</small></strong></div>'+groups+'<p class="campaign-notice">'+state.notice+'</p></div>';
   }
   function renderRest() {
     const rests=Math.max(0,Number(state.rations)||0);
@@ -1756,7 +1779,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const text=copy[stage] || copy.reveal;
     const reward=animation.duplicate
       ? '<div class="gacha-reveal-reward is-refund"><div class="gacha-reveal-icon">↻</div><span class="gacha-reveal-rarity">COLECCIÓN COMPLETA</span><h3>Sin nuevas piezas</h3><p>Has recibido '+animation.refund+' monedas de compensación.</p></div>'
-      : item ? '<div class="gacha-reveal-reward rarity-'+getRarityClass(rarity)+'"><div class="gacha-reveal-icon"><img src="assets/items/'+item.id+'.svg?v=044" alt="" onerror="this.remove()"></div><span class="gacha-reveal-rarity">'+rarity+'</span><h3>'+item.name+'</h3><p>'+item.description+'</p><strong>'+getEquipmentBonusText(item)+'</strong>'+(item.character?'<em>VINCULADO A '+(characters.find((entry)=>entry.id===item.character)?.name || "UN HÉROE").toUpperCase()+'</em>':"")+'</div>'
+      : item ? '<div class="gacha-reveal-reward rarity-'+getRarityClass(rarity)+'"><div class="gacha-reveal-icon"><img src="assets/items/'+item.id+'.png?v=046" alt="" onerror="this.parentElement.remove()"></div><span class="gacha-reveal-rarity">'+rarity+'</span><h3>'+item.name+'</h3><p>'+item.description+'</p><strong>'+getEquipmentBonusText(item)+'</strong>'+(item.character?'<em>VINCULADO A '+(characters.find((entry)=>entry.id===item.character)?.name || "UN HÉROE").toUpperCase()+'</em>':"")+'</div>'
       : '<div class="gacha-reveal-reward"><h3>La cápsula está vacía</h3></div>';
     return '<div class="gacha-ceremony is-'+stage+' rarity-'+getRarityClass(rarity)+'" role="dialog" aria-modal="true" aria-label="Revelación del Gachapón"><div class="gacha-ceremony-backdrop"></div><section class="gacha-ceremony-card"><div class="gacha-ceremony-heading"><span>PAIS DUNGEON · GACHAPÓN</span><b>✦ ✦ ✦</b></div><div class="gacha-ceremony-copy"><small>'+text[0]+'</small><p>'+text[1]+'</p></div><div class="gacha-ceremony-machine-stage">'+renderGachaMachine("is-ceremony-machine")+'<div class="gacha-capsule-tray"><span></span><i></i></div><div class="gacha-pixel-burst"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="gacha-ceremony-reveal">'+reward+'</div>'+(stage==="reveal"?'<button class="game-action gacha-collect-button" type="button" data-action="close-gacha-reveal">CONTINUAR · RECOGER OBJETO →</button>':'<div class="gacha-ceremony-wait">NO CIERRES LA CÁPSULA · '+(stage==="spin"?"GIRANDO":stage==="drop"?"CAYENDO":"ABRIÉNDOSE")+'</div>')+'</section></div>';
   }
@@ -1767,7 +1790,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const item=EQUIPMENT_ITEMS.find((entry)=>entry.id===id);
       if(!item) return "";
       const rarityClass=getRarityClass(item.rarity);
-      return '<article class="merchant-item-card rarity-'+rarityClass+'"><div class="merchant-item-display"><span class="merchant-display-number">0'+(index+1)+'</span><div class="merchant-item-art"><img src="assets/items/'+item.id+'.svg?v=044" alt="" onerror="this.remove()"></div><small>'+item.type+'</small></div><div class="merchant-item-copy"><span class="rarity-label">'+item.rarity+'</span><strong>'+item.name+'</strong><small>'+item.description+'</small><em>'+getEquipmentBonusText(item)+'</em></div><div class="merchant-item-buy"><b>'+item.price+' ◈</b><button class="buy-button" type="button" data-action="buy-equipment" data-item="'+item.id+'" '+(state.gold<item.price?"disabled":"")+'>COMPRAR</button></div></article>';
+      return '<article class="merchant-item-card rarity-'+rarityClass+'"><div class="merchant-item-display"><span class="merchant-display-number">0'+(index+1)+'</span><div class="merchant-item-art"><img src="assets/items/'+item.id+'.png?v=046" alt="" onerror="this.remove()"></div><small>'+item.type+'</small></div><div class="merchant-item-copy"><span class="rarity-label">'+item.rarity+'</span><strong>'+item.name+'</strong><small>'+item.description+'</small><em>'+getEquipmentBonusText(item)+'</em></div><div class="merchant-item-buy"><b>'+item.price+' ◈</b><button class="buy-button" type="button" data-action="buy-equipment" data-item="'+item.id+'" '+(state.gold<item.price?"disabled":"")+'>COMPRAR</button></div></article>';
     }).join("");
     const supplyOffers=items.map((item)=>{
       const owned=item.kind==="rations" ? state.rations : (state.inventory[item.kind]||0);
@@ -1783,7 +1806,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const lastItem=last && last.itemId ? EQUIPMENT_ITEMS.find((entry)=>entry.id===last.itemId) : null;
     const lastResult=last && !animationActive ? (last.duplicate
       ? '<div class="gacha-last-result is-refund"><span>↻</span><div><small>ÚLTIMA TIRADA</small><b>COLECCIÓN COMPLETA</b><em>+'+last.refund+' MONEDAS</em></div></div>'
-      : lastItem ? '<div class="gacha-last-result rarity-'+getRarityClass(last.rarity)+'"><img src="assets/items/'+lastItem.id+'.svg?v=044" alt=""><div><small>ÚLTIMO OBJETO · '+last.rarity+'</small><b>'+lastItem.name+'</b><em>'+getEquipmentBonusText(lastItem)+'</em></div></div>' : "") : "";
+      : lastItem ? '<div class="gacha-last-result rarity-'+getRarityClass(last.rarity)+'"><span class="gacha-last-art"><img src="assets/items/'+lastItem.id+'.png?v=046" alt="" onerror="this.parentElement.remove()"></span><div><small>ÚLTIMO OBJETO · '+last.rarity+'</small><b>'+lastItem.name+'</b><em>'+getEquipmentBonusText(lastItem)+'</em></div></div>' : "") : "";
     return '<div class="campaign-page merchant-page"><div class="page-heading merchant-heading"><div><span class="section-eyebrow">PLAZA DEL ÚLTIMO FAROL</span><h2>El Mercado</h2><p>Armas, reliquias y objetos para preparar a la compañía antes de volver a las rutas.</p></div><span class="route-legend">◈ '+state.gold+' MONEDAS</span></div>'+
       '<div class="merchant-main-grid"><section class="merchant-stock-panel camp-panel"><div class="merchant-stall-header"><div class="merchant-awning"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="merchant-stall-name"><span>EL ÚLTIMO FAROL</span><b>EXPOSITORES DEL MERCADER</b></div><div class="merchant-stall-stock"><strong>04</strong><small>PIEZAS HOY</small></div></div><div class="merchant-stock-toolbar"><span>MERCANCÍA DISPONIBLE</span><small>ROTACIÓN '+String(state.shopRotation||0).padStart(2,"0")+'</small></div><div class="merchant-stock-grid">'+(stock||'<div class="merchant-empty">Los estantes están vacíos.</div>')+'</div><div class="merchant-stock-footer"><small>Las existencias cambian al superar una sala. También puedes pagar '+SHOP_REFRESH_COST+' monedas para renovar el puesto.</small><button class="game-action secondary" type="button" data-action="refresh-shop" '+(state.gold<SHOP_REFRESH_COST?"disabled":"")+'>↻ RENOVAR · '+SHOP_REFRESH_COST+' ◈</button></div><details class="merchant-supplies-details"><summary>SUMINISTROS DE VIAJE <span>RACIONES · VENDAS · TÓNICOS · ACEITE</span></summary><div class="merchant-supplies">'+supplyOffers+'</div></details></section>'+
       '<aside class="gacha-panel camp-panel"><div class="gacha-panel-heading"><div><span class="section-eyebrow">AZAR Y DESTINO</span><h3>El Gachapón</h3><p>Una cápsula. Un objeto. Una posibilidad entre muchas.</p></div><span class="gacha-cost-mark">'+GACHA_COST+' ◈</span></div><div class="gacha-showcase-frame"><div class="gacha-showcase-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+renderGachaMachine("is-idle-machine")+'<div class="gacha-showcase-caption"><span>★ MÁQUINA DE CÁPSULAS ★</span><b>PREMIOS DE SEIS RAREZAS</b></div></div>'+lastResult+'<button class="game-action gacha-pull-button" type="button" data-action="gacha-roll" '+(state.gold<GACHA_COST||animationActive?"disabled":"")+'>'+(animationActive?"MÁQUINA EN FUNCIONAMIENTO":"TIRAR · "+GACHA_COST+" ◈")+'</button><div class="gacha-rates"><b>PROBABILIDADES DE OBTENCIÓN</b>'+GACHA_RARITY_RATES.map((entry)=>'<div><span>'+entry.rarity+'</span><strong>'+String(entry.chance).replace(".",",")+'%</strong></div>').join("")+'</div><details class="hyperrare-vault"><summary>COLECCIÓN HYPERRARA · 5 PIEZAS</summary>'+hyperItems+'</details></aside></div>'+
