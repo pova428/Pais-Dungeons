@@ -10,7 +10,7 @@ import {
   MAX_EQUIPPED_ITEMS,
   GACHA_ANIMATION_DURATIONS,
   items
-} from "./src/data/equipment.js?v=048";
+} from "./src/data/equipment.js?v=049";
 import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounters.js";
 (() => {
   "use strict";
