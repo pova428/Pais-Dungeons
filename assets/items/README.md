@@ -1,38 +1,31 @@
 # Iconos de objetos y equipo
 
-Sube los iconos del equipo aquí. El juego carga automáticamente un PNG con fondo transparente usando el identificador exacto del objeto.
+Los veinte objetos de equipo cuentan con un SVG de pixel art propio. Se cargan por el identificador estable del objeto desde `assets/items/{id}.svg`; conserva esos identificadores porque las partidas guardadas dependen de ellos.
 
-- Formato: PNG con transparencia.
-- Tamaño recomendado: 256 × 256 px.
-- El objeto debe estar centrado y dejar margen alrededor.
-- Estilo: pixel art oscuro, contorno definido y lectura clara en tamaño pequeño.
+Los SVG usan formas de píxel de borde nítido, fondo transparente y paletas distintas para que cada objeto se lea bien sobre la interfaz. Para ampliar o sustituir una ilustración, mantén el nombre del archivo y deja el dibujo centrado en el lienzo de 128 × 128.
 
-## Objetos comunes a legendarios
+## Equipo común a legendario
 
-- `copper-ring.png` — Anillo de cobre
-- `worn-gloves.png` — Guantes gastados
-- `dusty-grimoire.png` — Grimorio polvoriento
-- `hunter-boots.png` — Botas del rastreador
-- `bone-pendant.png` — Colgante de hueso
-- `thorn-band.png` — Banda de espinas
-- `bastion-buckle.png` — Hebilla del bastión
-- `ember-tome.png` — Tomo de brasa
-- `eagle-charm.png` — Amuleto del águila
-- `ash-crown.png` — Corona de ceniza
-- `duelist-sash.png` — Faja del duelista
-- `green-cross.png` — Cruz de savia
-- `bloodfang.png` — Colmillo carmesí
-- `titan-core.png` — Núcleo del titán
-- `star-heart.png` — Corazón estelar
+- `copper-ring.svg` — Anillo de cobre
+- `worn-gloves.svg` — Guantes gastados
+- `dusty-grimoire.svg` — Grimorio polvoriento
+- `hunter-boots.svg` — Botas del rastreador
+- `bone-pendant.svg` — Colgante de hueso
+- `thorn-band.svg` — Banda de espinas
+- `bastion-buckle.svg` — Hebilla del bastión
+- `ember-tome.svg` — Tomo de brasa
+- `eagle-charm.svg` — Amuleto del águila
+- `ash-crown.svg` — Corona de ceniza
+- `duelist-sash.svg` — Faja del duelista
+- `green-cross.svg` — Cruz de savia
+- `bloodfang.svg` — Colmillo carmesí
+- `titan-core.svg` — Núcleo del titán
+- `star-heart.svg` — Corazón estelar
 
 ## Colección Hyperrara
 
-- `navaja-de-ala.png` — Navaja de Ala · Salim
-- `varita-aula-prohibida.png` — Varita del Aula Prohibida · Pol
-- `antivirus-raiz.png` — Antivirus Raíz · Igor
-- `escudo-de-los-cinco.png` — Escudo de los Cinco · Ivan
-- `balon-del-ultimo-gol.png` — Balón del Último Gol · Alex
-
-## Cómo subirlos
-
-Abre esta carpeta → **Add file → Upload files** → arrastra los PNG → **Commit changes** en `main`. Puedes subirlos poco a poco. Los que falten conservan un icono provisional.
+- `navaja-de-ala.svg` — Navaja de Ala · Salim
+- `varita-aula-prohibida.svg` — Varita del Aula Prohibida · Pol
+- `antivirus-raiz.svg` — Antivirus Raíz · Igor
+- `escudo-de-los-cinco.svg` — Escudo de los Cinco · Ivan
+- `balon-del-ultimo-gol.svg` — Balón del Último Gol · Alex
