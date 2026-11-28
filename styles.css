@@ -4959,7 +4959,9 @@ body.reduce-motion .rest-flames .rest-fire-sprite {
 
 /* Build 035 — Pol and Salim use the same battle frame and timing */
 .battle-character-visual.is-guardian-png .battle-idle-frame,
-.battle-character-visual.is-guardian-png > .battle-action-sprite {
+.battle-character-visual.is-guardian-png > .battle-action-sprite,
+.battle-character-visual.hero-sprite-duelist .battle-idle-frame,
+.battle-character-visual.hero-sprite-duelist > .battle-action-sprite {
   left:-39%;
   bottom:0;
   width:178%;
