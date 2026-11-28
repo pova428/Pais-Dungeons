@@ -3,16 +3,16 @@
 Esta carpeta contiene los recursos que se mostrarán en el campo de batalla.
 
 - `backgrounds/`: una imagen de fondo por localización.
-- `enemies/`: una imagen PNG por tipo de enemigo.
+- `enemies/`: PNG estático para los enemigos normales.
+- `animations/enemies/<boss-id>/`: animaciones de los jefes. Los jefes ya no muestran la figura provisional.
 
-No subas los archivos en la raíz de `assets`: cada imagen debe ir en su subcarpeta y conservar exactamente el nombre indicado en las guías.
+Las animaciones usan una carpeta por estado y PNG con nombres consecutivos. Consulta `animations/enemies/README.md` para los tamaños y secuencias.
 
 ## Cómo subir imágenes
 
-1. En GitHub abre `assets/battles/backgrounds` o `assets/battles/enemies`.
+1. Abre la subcarpeta indicada en GitHub.
 2. Pulsa **Add file → Upload files**.
-3. Arrastra las imágenes a la ventana.
-4. Comprueba que los nombres coinciden con la guía.
-5. Pulsa **Commit changes** en la rama `main`.
+3. Arrastra los PNG con los nombres exactos de la guía.
+4. Pulsa **Commit changes** en la rama `main`.
 
-El juego conserva el escenario provisional cuando una imagen no existe todavía. Puedes subirlas poco a poco; no hace falta tenerlas todas.
+Los recursos se pueden subir poco a poco. Las carpetas de animación de los jefes de Redes, Sushi y Clubes ya están preparadas.
