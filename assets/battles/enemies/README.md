@@ -15,7 +15,6 @@ Usa exactamente estos nombres:
 - `ash-hound.png` — Sabueso de ceniza
 - `yard-haunt.png` — Aparición del patio
 - `broken-desk.png` — Pupitre roto
-- `router-wraith.png` — Espectro del router
 - `cable-stalker.png` — Acechador de cable
 - `firewall-drone.png` — Dron cortafuegos
 
@@ -30,7 +29,6 @@ Usa exactamente estos nombres:
 - `screen-haunt.png` — Aparición de pantalla
 - `frame-mimic.png` — Mímico de fotograma
 - `usher-wraith.png` — Acomodador espectral
-- `sushi-chef.png` — El chef de la última mesa
 - `wasabi-fiend.png` — Demonio de wasabi
 - `soy-shadow.png` — Sombra de soja
 
@@ -45,10 +43,9 @@ Usa exactamente estos nombres:
 - `faceless-runner.png` — Corredor sin rostro
 - `yellow-mimic.png` — Mímico amarillo
 - `ceiling-watcher.png` — Vigía del techo
-- `club-master.png` — Maestro de Clubes
 - `bass-brute.png` — Bruto del bajo
 - `strobe-witch.png` — Bruja estroboscópica
 
-**Ejemplo:** el PNG del Espectro del router debe estar en `assets/battles/enemies/router-wraith.png`.
+**Los jefes no usan PNG estático:** sus animaciones se suben en `assets/battles/animations/enemies/<boss-id>/`. Consulta la guía de animaciones para ver las carpetas y los nombres de cada frame.
 
-Puedes subir primero uno o dos enemigos para probar. Los que falten seguirán mostrando su figura provisional.
+Puedes subir primero uno o dos enemigos normales para probar. Los que falten seguirán mostrando su figura provisional.
