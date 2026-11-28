@@ -5490,3 +5490,102 @@ body.reduce-motion .rest-flames .rest-fire-sprite {
 .room-loading-footer .game-action { min-width:145px; }
 @media(max-width:600px) { .room-loading-page{padding:8px}.room-loading-footer{align-items:stretch;flex-direction:column}.room-loading-footer .game-action{width:100%} }
 @media(prefers-reduced-motion:reduce) { .room-loading-slide,.room-loading-progress-fill { animation:none !important; } }
+
+/* Build 048: gris para común y verde para poco común en todo el juego. */
+.merchant-item-card.rarity-common { border-color:#c1c7d0;background:linear-gradient(135deg,rgba(173,184,198,.22),rgba(23,25,30,.97) 76%);box-shadow:0 0 18px rgba(198,207,218,.22),inset 0 0 22px rgba(230,236,244,.08); }
+.merchant-item-card.rarity-uncommon { border-color:#61e475;background:linear-gradient(135deg,rgba(69,201,92,.3),rgba(13,34,20,.97) 76%);box-shadow:0 0 20px rgba(97,228,117,.26),inset 0 0 24px rgba(97,228,117,.1); }
+.merchant-item-card.rarity-common .rarity-label { color:#e0e5ec; }
+.merchant-item-card.rarity-uncommon .rarity-label { color:#9dffad; }
+.merchant-item-card.rarity-common .merchant-item-art { border-color:#c1c7d0;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(0,0,0,.35)); }
+.merchant-item-card.rarity-uncommon .merchant-item-art { border-color:#61e475;background:linear-gradient(145deg,rgba(97,228,117,.16),rgba(0,0,0,.35)); }
+.collection-tier.rarity-common { --tier:#c1c7d0; }
+.collection-tier.rarity-uncommon { --tier:#61e475; }
+.collection-item.rarity-common { border-color:rgba(193,199,208,.82);background:linear-gradient(155deg,rgba(193,199,208,.18),rgba(8,11,23,.97)); }
+.collection-item.rarity-uncommon { border-color:rgba(97,228,117,.86);background:linear-gradient(155deg,rgba(97,228,117,.18),rgba(8,20,12,.97)); }
+.collection-item.rarity-common .collection-item-rarity,.collection-item.rarity-common strong { color:#e0e5ec; }
+.collection-item.rarity-uncommon .collection-item-rarity,.collection-item.rarity-uncommon strong { color:#a7ffb3; }
+.gacha-reveal-reward.rarity-common { border-color:#c1c7d0;background:linear-gradient(145deg,rgba(193,199,208,.38),rgba(34,38,47,.97) 72%);box-shadow:0 0 34px rgba(193,199,208,.4),inset 0 0 40px rgba(240,244,250,.12); }
+.gacha-reveal-reward.rarity-uncommon { border-color:#61e475;background:linear-gradient(145deg,rgba(69,201,92,.48),rgba(15,64,27,.97) 72%);box-shadow:0 0 34px rgba(97,228,117,.46),inset 0 0 40px rgba(150,255,165,.14); }
+.gacha-reveal-reward.rarity-common .gacha-reveal-rarity { color:#f1f3f7;text-shadow:0 0 18px #b9c2d0; }
+.gacha-reveal-reward.rarity-uncommon .gacha-reveal-rarity { color:#b8ffc0;text-shadow:0 0 18px #61e475; }
+.gacha-ceremony.rarity-common .gacha-ceremony-card,.gacha-last-result.rarity-common { border-color:#c1c7d0;box-shadow:0 0 36px rgba(193,199,208,.3); }
+.gacha-ceremony.rarity-uncommon .gacha-ceremony-card,.gacha-last-result.rarity-uncommon { border-color:#61e475;box-shadow:0 0 36px rgba(97,228,117,.3); }
+.gacha-last-result.rarity-common > span { border-color:#c1c7d0;color:#f1f3f7; }
+.gacha-last-result.rarity-uncommon > span { border-color:#61e475;color:#9dffad; }
+
+/* Legibilidad de textos secundarios en campaña. */
+.campaign-screen .campaign-main :is(p,small,em,li,.section-eyebrow,.rarity-label,.collection-item-rarity,.collection-item-type,.collection-item-status) { font-size:max(11px,.75em)!important;line-height:1.45; }
+.campaign-screen .campaign-main button { font-size:max(12px,.82em)!important;line-height:1.35; }
+.campaign-tabs button,.campaign-resources .resource { font-size:13px!important;line-height:1.35; }
+.campaign-screen .campaign-main :is(.collection-item strong,.merchant-item-copy strong,.owned-equipment-card b,.equipment-slot b) { font-size:max(13px,.84em)!important;line-height:1.35; }
+.campaign-screen .campaign-main :is(.page-heading h2,.page-heading h3,.collection-tier>header h3,.battle-command-heading h3,.battle-topbar h2) { line-height:1.25; }
+
+/* Combate: nombres, vida, maná y acciones a tamaño legible. */
+.battle-stage { min-height:620px; }
+.battle-stage-topline,.battle-stage-foot { font-size:11px!important;line-height:1.45; }
+.battle-side-heading { font-size:13px!important;line-height:1.35; }
+.battle-side-heading b { font-size:12px!important; }
+.battle-unit-index { font-size:11px!important; }
+.battle-unit-role { font-size:10px!important;line-height:1.25; }
+.battle-unit-name { align-items:flex-start;gap:3px 8px;margin-bottom:6px; }
+.battle-unit-name strong,.battle-enemy .battle-unit-name strong { font-size:clamp(14px,1.12vw,17px)!important;line-height:1.25; }
+.battle-unit-name em { font-size:12px!important;line-height:1.3; }
+.battle-unit-life,.battle-unit-mana,.battle-enemy .battle-unit-life { font-size:12px!important;line-height:1.35; }
+.battle-unit-life b,.battle-unit-mana b,.battle-enemy .battle-unit-life b { font-size:14px!important;line-height:1.25; }
+.battle-hp-track { height:10px; }
+.battle-mp-track { height:8px; }
+.battle-shield-value,.battle-buff-value,.battle-curse-value,.battle-status-tag,.battle-stun-tag,.battle-poison-tag { font-size:11px!important;line-height:1.4!important; }
+.battle-initiative-chip small { max-width:76px;font-size:10px!important;line-height:1.3; }
+.battle-round-mark small,.battle-turn-order>span { font-size:11px!important; }
+.battle-stage-foot,.battle-bottom-bar>div { letter-spacing:.03em; }
+.battle-bottom-bar>div { font-size:11px!important;line-height:1.45; }
+.battle-command-heading h3 { font-size:20px!important; }
+.battle-cancel-target { font-size:12px!important;line-height:1.35; }
+.battle-skill-button { min-height:102px;padding:10px;grid-template-columns:42px minmax(0,1fr);gap:9px; }
+.battle-skill-icon { width:40px;height:44px; }
+.battle-skill-copy strong { font-size:14px!important;line-height:1.3; }
+.battle-skill-copy small { font-size:11px!important;line-height:1.35; }
+.battle-skill-copy em { font-size:11px!important;line-height:1.4;-webkit-line-clamp:3; }
+.battle-skill-cost { font-size:11px!important; }
+.battle-waiting-message { font-size:14px!important;line-height:1.4; }
+.battle-log-panel>div { font-size:12px!important;line-height:1.4; }
+.battle-log-panel>div b { font-size:11px!important; }
+.battle-log-panel li { font-size:12px!important;line-height:1.55; }
+.battle-result-panel strong { font-size:20px!important; }
+.battle-result-panel small { font-size:12px!important;line-height:1.45; }
+.battle-floating-number { font-size:16px!important; }
+.battle-floating-number.is-shield { font-size:12px!important; }
+.battle-site-sign small,.battle-site-sign i { font-size:11px!important;line-height:1.35; }
+.battle-site-sign b { font-size:clamp(16px,1.55vw,21px)!important; }
+@media (max-width:900px) {
+  .battle-stage { min-height:650px; }
+  .battle-stage-topline,.battle-stage-foot { font-size:10px!important; }
+  .battle-unit-name strong,.battle-enemy .battle-unit-name strong { font-size:14px!important; }
+  .battle-initiative-chip small { max-width:58px; }
+}
+@media (max-width:600px) {
+  .campaign-screen .campaign-main :is(p,small,em,li,.section-eyebrow,.rarity-label,.collection-item-rarity,.collection-item-type,.collection-item-status) { font-size:max(11px,.72em)!important; }
+  .battle-stage { min-height:690px; }
+  .battle-unit-role { font-size:9px!important; }
+  .battle-unit-life,.battle-unit-mana,.battle-enemy .battle-unit-life { font-size:11px!important; }
+  .battle-unit-life b,.battle-unit-mana b,.battle-enemy .battle-unit-life b { font-size:12px!important; }
+  .battle-stage-foot { flex-wrap:wrap;justify-content:flex-start;gap:4px 12px; }
+  .battle-skill-button { min-height:96px;padding:8px; }
+  .battle-skill-copy strong { font-size:13px!important; }
+}
+
+/* Lectura general: texto pequeño, etiquetas y botones ampliados en todas las pantallas. */
+p,small,em,li { font-size:max(11px,.75em)!important;line-height:1.45; }
+.game-action,.dialog-button,.buy-button,.menu-entry,.campaign-tab,.gacha-pull-button,.gacha-collect-button { font-size:13px!important;line-height:1.4; }
+.game-footer,.campaign-footer,.campaign-kicker,.campaign-heading,.leave-campaign,.campaign-notice,.route-legend,.region-route-prompt,.dialog-topline,.dialog-caveat,.gacha-machine-controls,.gacha-machine-base,.gacha-machine-top,.gacha-machine-slot,.gacha-ceremony-heading,.gacha-reveal-rarity,.merchant-supply-heading { font-size:11px!important;line-height:1.45; }
+.hud-number,.hud-right,.campaign-resources .resource,.campaign-tab,.battle-stage-topline,.battle-stage-foot { font-size:12px!important;line-height:1.4; }
+.character-count,.character-sidebar-heading,.character-nav-state,.character-party-mini>span,.character-party-mini>strong,.character-meta strong,.character-nav-copy strong,.character-skill strong,.character-passive-slot strong,.character-vitality-labels strong { font-size:14px!important;line-height:1.35; }
+.character-profile-head h3 { font-size:20px!important;line-height:1.3; }
+.character-quick-stats span,.character-skill-heading span,.character-skill-heading small,.character-skill-icon,.character-nav-health em,.character-vitality-labels b,.character-xp>div:first-child b { font-size:12px!important;line-height:1.4; }
+.character-manager-footer,.character-asset-note,.character-progression summary,.character-nav-copy small,.character-meta small,.character-side small,.character-skill small,.character-skill em,.character-passive-slot small,.character-passive-slot em { font-size:11px!important;line-height:1.45; }
+.gacha-panel-heading h3 { font-size:18px!important;line-height:1.3; }
+.gacha-result b,.gacha-last-result b { font-size:15px!important;line-height:1.3; }
+.gacha-reveal-reward h3 { font-size:24px!important;line-height:1.3; }
+.gacha-panel-heading p,.gacha-result small,.gacha-result em,.gacha-last-result small,.gacha-last-result em,.gacha-ceremony-copy p,.gacha-reveal-reward p,.gacha-reveal-reward>strong,.gacha-reveal-reward>em { font-size:11px!important;line-height:1.45; }
+.gacha-rates>div,.gacha-cost-mark,.gacha-showcase-caption span,.gacha-showcase-caption b,.gacha-ceremony-copy small { font-size:11px!important;line-height:1.4; }
+.campaign-footer span,.game-footer span { font-size:11px!important;line-height:1.4; }
