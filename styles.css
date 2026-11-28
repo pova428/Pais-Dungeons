@@ -5332,3 +5332,43 @@ body.reduce-motion .rest-flames .rest-fire-sprite {
  .collection-grid { grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); }
  .battle-character-visual.hero-sprite-arcanist,.battle-character-visual.hero-sprite-tracker { width:104px;height:140px;flex-basis:104px; }
 }
+
+/* Nueva iluminación del campo: fondo en sombra y héroes al frente */
+.battle-room-wall::before { display:none !important;content:none !important; }
+.battle-room-wall::after {
+  display:block !important;
+  content:"" !important;
+  position:absolute !important;
+  z-index:1 !important;
+  inset:0 !important;
+  pointer-events:none !important;
+  background:
+    linear-gradient(180deg,rgba(5,8,20,.22) 0%,rgba(5,8,20,.34) 54%,rgba(4,6,16,.52) 100%),
+    linear-gradient(90deg,rgba(6,8,18,.14),transparent 45%,rgba(6,8,18,.18)) !important;
+}
+.battle-scene-image {
+  z-index:0 !important;
+  opacity:1 !important;
+  filter:saturate(.82) contrast(1.12) brightness(.68) !important;
+}
+.battle-hero-arcanist .battle-character-visual,
+.battle-hero-tracker .battle-character-visual {
+  transform:scale(1.5) !important;
+  transform-origin:center bottom !important;
+  z-index:4;
+}
+.battle-hero-arcanist .battle-unit-art,
+.battle-hero-tracker .battle-unit-art {
+  min-height:300px !important;
+  overflow:visible !important;
+}
+.battle-hero-arcanist .battle-unit-role,
+.battle-hero-tracker .battle-unit-role { z-index:5; }
+@media(max-width:900px) {
+  .battle-hero-arcanist .battle-character-visual,.battle-hero-tracker .battle-character-visual { transform:scale(1.34) !important; }
+  .battle-hero-arcanist .battle-unit-art,.battle-hero-tracker .battle-unit-art { min-height:270px !important; }
+}
+@media(max-width:600px) {
+  .battle-hero-arcanist .battle-character-visual,.battle-hero-tracker .battle-character-visual { transform:scale(1.2) !important; }
+  .battle-hero-arcanist .battle-unit-art,.battle-hero-tracker .battle-unit-art { min-height:246px !important; }
+}
