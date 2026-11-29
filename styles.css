@@ -5941,7 +5941,7 @@ body.reduce-motion .battle-boss-visual.is-downed .downed-frame-03 { opacity:1;an
 }
 .battle-enemy.battle-enemy-isma .battle-boss-visual {
   /* Mantiene el sprite nítido y evita que el halo verde ilumine el fondo. */
-  filter:drop-shadow(0 4px 6px rgba(0,0,0,.88)) drop-shadow(0 0 16px rgba(0,0,0,.78));
+  filter:drop-shadow(0 4px 5px rgba(0,0,0,.7));
 }
 .battle-boss-visual.is-isma.is-idle .idle-frame-01 {
   opacity:1; transform-origin:center bottom;
@@ -6386,18 +6386,20 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
 .battle-boss-visual .battle-boss-frame,.battle-boss-visual .battle-boss-empty { z-index:1; }
 
 
-/* Build 065: oscurece también el aura ambiental detrás de cualquier jefe. */
+/* Build 067: mantiene visible el escenario y extiende una sombra negra suave alrededor del jefe. */
 .battle-enemy.is-boss .battle-unit-art {
   overflow:visible;
-  background:radial-gradient(ellipse 86% 84% at 50% 62%,rgba(0,0,0,.86) 0%,rgba(0,0,0,.74) 43%,rgba(0,0,0,.46) 70%,rgba(0,0,0,0) 100%) !important;
+  background:transparent !important;
 }
-.battle-enemy.is-boss .battle-unit-art::after {
-  content:"";position:absolute;z-index:1;left:-30%;right:-30%;top:-10%;bottom:-4%;pointer-events:none;
-  background:radial-gradient(ellipse 68% 78% at 50% 60%,rgba(0,0,0,.76) 0%,rgba(0,0,0,.65) 45%,rgba(0,0,0,.38) 73%,rgba(0,0,0,0) 100%);
+.battle-enemy.is-boss .battle-unit-art::after { content:none !important;display:none !important; }
+.battle-boss-visual::before {
+  content:"";position:absolute;z-index:0;left:-52%;right:-52%;top:-9%;bottom:-5%;pointer-events:none;
+  background:radial-gradient(ellipse 75% 78% at 50% 60%,rgba(0,0,0,.56) 0%,rgba(0,0,0,.4) 50%,rgba(0,0,0,.2) 76%,transparent 100%);
 }
 .battle-enemy.battle-enemy-isma .battle-unit-art::before {
-  border-color:rgba(30,20,22,.52);
-  background:radial-gradient(ellipse,rgba(0,0,0,.34),rgba(0,0,0,.22) 48%,transparent 76%);
-  box-shadow:0 0 30px rgba(0,0,0,.34),inset 0 0 24px rgba(0,0,0,.28);
+  border-color:rgba(72,88,75,.26);
+  background:radial-gradient(ellipse,rgba(0,0,0,.18),rgba(0,0,0,.1) 48%,transparent 76%);
+  box-shadow:none;
+  animation:none;
 }
 .battle-enemy.is-boss .battle-boss-visual { z-index:2; }
