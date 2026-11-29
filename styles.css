@@ -5940,7 +5940,8 @@ body.reduce-motion .battle-boss-visual.is-downed .downed-frame-03 { opacity:1;an
   width:min(100%,640px); transform:translateX(-50%);
 }
 .battle-enemy.battle-enemy-isma .battle-boss-visual {
-  filter:drop-shadow(0 0 7px rgba(117,255,145,.66)) drop-shadow(0 0 22px rgba(56,255,103,.42));
+  /* Mantiene el sprite nítido y evita que el halo verde ilumine el fondo. */
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.88)) drop-shadow(0 0 16px rgba(0,0,0,.78));
 }
 .battle-boss-visual.is-isma.is-idle .idle-frame-01 {
   opacity:1; transform-origin:center bottom;
