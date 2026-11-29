@@ -6138,3 +6138,166 @@ body.reduce-motion .battle-boss-visual.is-ten-frame.is-idle .battle-boss-frame {
 body.reduce-motion .battle-boss-visual.is-ten-frame.is-idle .idle-frame-01 { opacity:1 !important; }
 body.reduce-motion .battle-boss-visual.is-ten-frame.is-downed .battle-boss-frame { animation:none !important;opacity:0 !important; }
 body.reduce-motion .battle-boss-visual.is-ten-frame.is-downed .downed-frame-10 { opacity:1 !important; }
+
+/* Build 061 — marco real de jefe y acercamiento durante sus ataques. */
+.battle-enemy.is-boss {
+  border:2px solid rgba(255,111,87,.94) !important;
+  outline:1px solid rgba(255,218,139,.88);
+  outline-offset:-7px;
+  background:linear-gradient(180deg,rgba(51,10,17,.86),rgba(25,7,11,.3) 46%,rgba(35,7,12,.88)) !important;
+  box-shadow:0 0 11px rgba(255,65,58,.68),0 0 34px rgba(223,30,45,.38),inset 0 0 0 4px rgba(91,10,20,.76),inset 0 0 0 6px rgba(255,201,117,.28),inset 0 0 28px rgba(255,67,48,.17) !important;
+}
+.battle-enemy.is-boss .battle-unit-art {
+  background:radial-gradient(ellipse at 50% 78%,rgba(255,48,53,.24),rgba(116,10,25,.08) 48%,transparent 70%) !important;
+}
+.battle-enemy.is-boss .battle-unit-art::before {
+  content:"";position:absolute;z-index:1;inset:8% 7% 1%;border:1px solid rgba(255,103,84,.32);border-radius:50%;
+  background:radial-gradient(ellipse,rgba(255,58,52,.2),rgba(132,18,31,.08) 48%,transparent 72%);
+  box-shadow:0 0 32px rgba(255,47,51,.34),inset 0 0 24px rgba(255,82,63,.12);
+  pointer-events:none;animation:boss-royal-aura 2.2s ease-in-out infinite;
+}
+@keyframes boss-royal-aura { 0%,100%{opacity:.58;transform:scale(.98)}50%{opacity:1;transform:scale(1.025)} }
+.battle-enemy.is-boss .battle-boss-info {
+  padding-left:30px !important;padding-right:30px !important;
+  border:1px solid rgba(255,195,117,.82) !important;
+  border-bottom:2px solid #fa6551 !important;
+  background:linear-gradient(180deg,rgba(49,10,16,.99),rgba(25,7,12,.97)) !important;
+  box-shadow:0 0 18px rgba(255,47,53,.46),0 4px 20px rgba(255,62,44,.26),inset 0 0 18px rgba(193,35,37,.2) !important;
+}
+.battle-boss-royal-ornament { position:absolute;z-index:0;inset:0;pointer-events:none; }
+.battle-boss-royal-crown {
+  position:absolute;z-index:3;top:-13px;left:50%;transform:translateX(-50%);
+  display:grid;place-items:center;min-width:31px;height:25px;padding:0 7px;
+  border:1px solid #ffe3a1;border-radius:2px;
+  background:linear-gradient(180deg,#72202a,#240910);
+  color:#ffe7ae;font:700 17px/1 Georgia,serif;
+  text-shadow:0 0 7px #ff654b,0 1px 1px #321;
+  box-shadow:0 0 12px rgba(255,77,57,.75),0 0 0 2px rgba(73,9,18,.9);
+}
+.battle-boss-side-fire {
+  position:absolute;top:56%;width:18px;height:29px;pointer-events:none;
+}
+.battle-boss-side-fire.fire-left { left:5px; }
+.battle-boss-side-fire.fire-right { right:5px;transform:scaleX(-1); }
+.battle-boss-side-fire::before,.battle-boss-side-fire::after {
+  content:"";position:absolute;bottom:0;display:block;
+  clip-path:polygon(48% 0,64% 22%,100% 48%,83% 72%,70% 100%,26% 100%,8% 69%,0 46%,34% 28%);
+  transform-origin:50% 100%;
+  animation:boss-hud-flame .46s steps(2,end) infinite alternate;
+}
+.battle-boss-side-fire::before {
+  left:1px;width:15px;height:28px;
+  background:linear-gradient(0deg,#930e22 0%,#ff3632 48%,#ffaf57 78%,rgba(255,218,122,.1) 100%);
+  filter:drop-shadow(0 0 5px rgba(255,55,43,.95));
+}
+.battle-boss-side-fire::after {
+  left:5px;width:8px;height:19px;animation-delay:-.2s;
+  background:linear-gradient(0deg,#f43c31 0%,#ffbf68 65%,rgba(255,234,164,.2) 100%);
+}
+@keyframes boss-hud-flame {
+  from { transform:scaleY(.82) scaleX(.91);opacity:.78; }
+  to { transform:scaleY(1.08) scaleX(1.04);opacity:1; }
+}
+.battle-enemy.is-boss .battle-boss-eyebrow,
+.battle-enemy.is-boss .battle-boss-info .battle-unit-name,
+.battle-enemy.is-boss .battle-boss-info .battle-unit-life,
+.battle-enemy.is-boss .battle-boss-info .battle-hp-track,
+.battle-enemy.is-boss .battle-boss-info .battle-status-tag,
+.battle-enemy.is-boss .battle-boss-info .battle-poison-tag,
+.battle-enemy.is-boss .battle-boss-info .battle-stun-tag { position:relative;z-index:2; }
+.battle-enemy.is-boss .battle-boss-eyebrow {
+  color:#ff9587 !important;text-shadow:0 0 11px rgba(255,69,58,.8) !important;
+}
+.battle-enemy.is-boss .battle-boss-info .battle-unit-name strong {
+  color:#fff0df !important;text-shadow:0 0 14px rgba(255,80,61,.68) !important;
+}
+.battle-enemy.is-boss .battle-boss-info .battle-unit-life { color:#ffc0b1 !important; }
+.battle-enemy.is-boss .battle-boss-info .battle-unit-life b { color:#fff3e9 !important; }
+.battle-enemy.is-boss .battle-boss-info .battle-hp-track {
+  height:16px;border:1px solid #ff9580 !important;
+  background:#1b080c !important;
+  box-shadow:0 0 12px rgba(255,55,48,.76),inset 0 0 7px rgba(0,0,0,.8) !important;
+}
+.battle-enemy.is-boss .battle-boss-info .battle-hp-track i {
+  background:linear-gradient(90deg,#710c20 0%,#cc1933 34%,#fa3e3d 70%,#ffb071 100%) !important;
+  box-shadow:0 0 13px rgba(255,50,54,.95),inset 0 0 5px rgba(255,224,174,.38) !important;
+}
+.battle-enemy.is-boss .battle-unit-role {
+  color:#ffd4a3 !important;border-color:rgba(255,144,112,.86) !important;
+  background:rgba(37,6,13,.92) !important;text-shadow:0 0 9px rgba(255,72,55,.75) !important;
+}
+
+.battle-stage.is-boss-action {
+  border-color:#e85247;
+  box-shadow:0 8px 36px rgba(0,0,0,.5),0 0 24px rgba(226,32,44,.32),inset 0 0 0 3px rgba(255,191,116,.22);
+}
+.battle-stage.is-boss-action .battle-room-wall { transform-origin:74% 48%;will-change:transform; }
+.battle-stage.is-boss-windup .battle-room-wall { animation:boss-camera-zoom-in 840ms cubic-bezier(.18,.72,.22,1) both; }
+.battle-stage.is-boss-impact .battle-room-wall { animation:boss-camera-impact 820ms cubic-bezier(.18,.72,.22,1) both; }
+.battle-stage.is-boss-recovery .battle-room-wall { animation:boss-camera-zoom-out 620ms ease-out both; }
+@keyframes boss-camera-zoom-in {
+  from { transform:scale(1); }
+  to { transform:scale(1.085); }
+}
+@keyframes boss-camera-impact {
+  0% { transform:scale(1.085); }
+  32% { transform:scale(1.12); }
+  50% { transform:scale(1.075); }
+  68%,100% { transform:scale(1.09); }
+}
+@keyframes boss-camera-zoom-out {
+  from { transform:scale(1.09); }
+  to { transform:scale(1); }
+}
+.battle-stage.is-boss-windup .battle-boss-visual { animation:boss-visual-zoom-in 840ms cubic-bezier(.18,.72,.22,1) both; }
+.battle-stage.is-boss-impact .battle-boss-visual { animation:boss-visual-impact 820ms cubic-bezier(.18,.72,.22,1) both; }
+.battle-stage.is-boss-recovery .battle-boss-visual { animation:boss-visual-zoom-out 620ms ease-out both; }
+@keyframes boss-visual-zoom-in {
+  from { transform:translateX(-50%) scale(1); }
+  to { transform:translateX(-50%) scale(1.075); }
+}
+@keyframes boss-visual-impact {
+  0% { transform:translateX(-50%) scale(1.075); }
+  34% { transform:translateX(-50%) scale(1.11); }
+  58%,100% { transform:translateX(-50%) scale(1.065); }
+}
+@keyframes boss-visual-zoom-out {
+  from { transform:translateX(-50%) scale(1.065); }
+  to { transform:translateX(-50%) scale(1); }
+}
+.battle-stage.is-boss-impact { animation:boss-camera-shake 280ms steps(4,end) both; }
+@keyframes boss-camera-shake {
+  0%,100% { transform:translateX(0); }
+  25% { transform:translateX(-4px); }
+  50% { transform:translateX(4px); }
+  75% { transform:translateX(-2px); }
+}
+.battle-stage.is-boss-action::after {
+  content:"";position:absolute;z-index:5;inset:0;pointer-events:none;
+  opacity:0;background:radial-gradient(ellipse 42% 76% at 76% 49%,rgba(255,43,46,.22),transparent 80%),linear-gradient(90deg,rgba(80,5,15,.02),transparent 50%,rgba(110,8,19,.1));
+}
+.battle-stage.is-boss-windup::after { animation:boss-windup-vignette 840ms ease-out both; }
+.battle-stage.is-boss-impact::after { animation:boss-impact-flash 820ms ease-out both; }
+.battle-stage.is-boss-recovery::after { animation:boss-recovery-vignette 620ms ease-out both; }
+@keyframes boss-windup-vignette { 0%{opacity:0}45%,100%{opacity:.72} }
+@keyframes boss-impact-flash { 0%{opacity:.9}15%{opacity:.45}100%{opacity:.12} }
+@keyframes boss-recovery-vignette { 0%{opacity:.2}100%{opacity:0} }
+@media(max-width:600px) {
+  .battle-enemy.is-boss .battle-boss-info { padding-left:23px !important;padding-right:23px !important; }
+  .battle-boss-side-fire.fire-left { left:1px; }
+  .battle-boss-side-fire.fire-right { right:1px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .battle-boss-side-fire::before,.battle-boss-side-fire::after,.battle-enemy.is-boss .battle-unit-art::before,
+  .battle-stage.is-boss-action .battle-room-wall,
+  .battle-stage.is-boss-action .battle-boss-visual,
+  .battle-stage.is-boss-action::after,
+  .battle-stage.is-boss-impact { animation:none !important; }
+  .battle-stage.is-boss-action .battle-room-wall { transform:scale(1.035); }
+  .battle-stage.is-boss-action .battle-boss-visual { transform:translateX(-50%) scale(1.035); }
+}
+body.reduce-motion .battle-boss-side-fire::before,body.reduce-motion .battle-boss-side-fire::after,body.reduce-motion .battle-enemy.is-boss .battle-unit-art::before,
+body.reduce-motion .battle-stage.is-boss-action .battle-room-wall,
+body.reduce-motion .battle-stage.is-boss-action .battle-boss-visual,
+body.reduce-motion .battle-stage.is-boss-action::after,
+body.reduce-motion .battle-stage.is-boss-impact { animation:none !important; }
