@@ -6992,21 +6992,3 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
 .character-passive-card small { font-size:9px; line-height:1.4; }
 .character-passive-card em { font-size:9px; }
 @media(max-width:520px) { .character-passive-card { grid-template-columns:48px minmax(0,1fr); min-height:86px; padding:7px; gap:7px; } .character-passive-art { width:46px; height:46px; } .character-passive-card small { font-size:8px; } }
-
-/* Build 088: secuencias de héroes de diez cuadros */
-.battle-idle-frame,.hero-preview-frame,.route-salim-frame { animation-name:hero-10-frame-step !important;animation-duration:1.3s !important;animation-timing-function:steps(1,end) !important;animation-iteration-count:infinite !important; }
-@keyframes hero-10-frame-step { 0%,9.99% { opacity:1; } 10%,100% { opacity:0; } }
-.battle-idle-frame.idle-frame-1,.hero-preview-frame.preview-frame-1,.route-frame-1 { animation-delay:0.00s !important; }
-.battle-idle-frame.idle-frame-2,.hero-preview-frame.preview-frame-2,.route-frame-2 { animation-delay:-0.13s !important; }
-.battle-idle-frame.idle-frame-3,.hero-preview-frame.preview-frame-3,.route-frame-3 { animation-delay:-0.26s !important; }
-.battle-idle-frame.idle-frame-4,.hero-preview-frame.preview-frame-4,.route-frame-4 { animation-delay:-0.39s !important; }
-.battle-idle-frame.idle-frame-5,.hero-preview-frame.preview-frame-5,.route-frame-5 { animation-delay:-0.52s !important; }
-.battle-idle-frame.idle-frame-6,.hero-preview-frame.preview-frame-6,.route-frame-6 { animation-delay:-0.65s !important; }
-.battle-idle-frame.idle-frame-7,.hero-preview-frame.preview-frame-7,.route-frame-7 { animation-delay:-0.78s !important; }
-.battle-idle-frame.idle-frame-8,.hero-preview-frame.preview-frame-8,.route-frame-8 { animation-delay:-0.91s !important; }
-.battle-idle-frame.idle-frame-9,.hero-preview-frame.preview-frame-9,.route-frame-9 { animation-delay:-1.04s !important; }
-.battle-idle-frame.idle-frame-10,.hero-preview-frame.preview-frame-10,.route-frame-10 { animation-delay:-1.17s !important; }
-.battle-character-visual.is-png-hero-sprite.hero-sprite-guardian .battle-idle-frame { width:300%;height:300%;max-width:none;max-height:none;object-fit:contain;object-position:center bottom;left:-71%;bottom:-20px; }
-@media(prefers-reduced-motion:reduce) { .battle-idle-frame,.hero-preview-frame,.route-salim-frame { animation:none !important; } .battle-idle-frame.idle-frame-1,.hero-preview-frame.preview-frame-1,.route-frame-1 { opacity:1; } }
-body.reduce-motion .battle-idle-frame,body.reduce-motion .hero-preview-frame,body.reduce-motion .route-salim-frame { animation:none !important; }
-body.reduce-motion .battle-idle-frame.idle-frame-1,body.reduce-motion .hero-preview-frame.preview-frame-1,body.reduce-motion .route-frame-1 { opacity:1; }
