@@ -1,8 +1,9 @@
-## Build 087 — fondos regionales sin mapa antiguo
+## Build 088 — animaciones de héroes ampliadas a diez frames
 
-- Se elimina el fondo panorámico antiguo que quedaba por debajo de los mapas regionales y el recorte CSS que lo desplazaba.
-- Al cambiar entre Institut Camí de Mar, Baix Penedès y Steam, se muestra solo la ilustración correspondiente a la región seleccionada.
-- Se retira del repositorio `assets/maps/treasure-route-map.jpg` al quedar sin uso.
+- Se revisan las cinco carpetas de Pol (guardian), Salim (duelist), Alex (alchemist), Iván (tracker) e Igor (arcanist).
+- Cada una de sus cinco acciones, incluido el reposo, ahora tiene diez PNG consecutivos. Los siete intermedios se generan entre las poses originales para suavizar el movimiento y mantener el arte fuente.
+- Los ataques de héroe reproducen las diez poses a 130 ms por frame; el efecto del ataque se resuelve a mitad de la secuencia. Los ataques enemigos y los jefes conservan su ritmo.
+- Las vistas de personajes, el reposo en combate y el acompañante del mapa usan las secuencias de diez frames.
 
 ---
 
