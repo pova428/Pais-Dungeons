@@ -7,6 +7,9 @@ export const ENEMY_TYPES = {
     "process-wisp":{name:"Eco de proceso",role:"ESPÍRITU DIGITAL",maxHp:46,attack:7,speed:16,mark:"404",ai:"hunter",asset:"process-wisp"},
     "virus-larva":{name:"Larva de virus",role:"PLAGA",maxHp:40,attack:6,speed:12,mark:"!",ai:"hexer",asset:"virus-larva"},
     "code-fragment":{name:"Fragmento de código",role:"ANOMALÍA",maxHp:52,attack:8,speed:8,mark:"//",ai:"bruiser",asset:"code-fragment"},
+    "claude-mini":{name:"Claude",role:"IA CREATIVA",maxHp:46,attack:7,speed:16,mark:"C",ai:"hunter",asset:"process-wisp",animationPack:"programming-ai-minis",animationId:"claude-mini",animationFrames:9,idleFrames:9,animationStates:["idle","attack","hurt","downed"]},
+    "chatgpt-mini":{name:"ChatGPT",role:"IA GENERALISTA",maxHp:40,attack:6,speed:12,mark:"GPT",ai:"hexer",asset:"virus-larva",animationPack:"programming-ai-minis",animationId:"chatgpt-mini",animationFrames:9,idleFrames:9,animationStates:["idle","attack","hurt","downed"]},
+    "perplexity-mini":{name:"Perplexity",role:"IA DE BÚSQUEDA",maxHp:52,attack:8,speed:8,mark:"P",ai:"bruiser",asset:"code-fragment",animationPack:"programming-ai-minis",animationId:"perplexity-mini",animationFrames:9,idleFrames:9,animationStates:["idle","attack","hurt","downed"]},
 
     "archive-mimic":{name:"Mímico de archivo",role:"DEPREDADOR",maxHp:48,attack:7,speed:9,mark:"DB",ai:"support",asset:"archive-mimic"},
     "query-leech":{name:"Sanguijuela SQL",role:"PARÁSITO",maxHp:44,attack:7,speed:14,mark:"SQL",ai:"hunter",asset:"query-leech"},
@@ -23,6 +26,9 @@ export const ENEMY_TYPES = {
     "pin-ghoul":{name:"Necrófago de bolera",role:"BRUTO",maxHp:58,attack:8,speed:11,mark:"9",ai:"bruiser",asset:"pin-ghoul"},
     "lane-phantom":{name:"Fantasma de pista",role:"ESPECTRO",maxHp:50,attack:8,speed:14,mark:"X",ai:"hexer",asset:"lane-phantom"},
     "ball-mauler":{name:"Aplastabolos",role:"BRUTO",maxHp:64,attack:9,speed:7,mark:"●",ai:"bruiser",asset:"ball-mauler"},
+    "pin-crusher":{name:"Pin Crusher",role:"BRUTO",maxHp:58,attack:8,speed:11,mark:"9",ai:"bruiser",asset:"pin-ghoul",animationPack:"bowling-minis",animationId:"pin-crusher",animationFrames:10,idleFrames:10,animationStates:["idle","attack","eliminated","downed"]},
+    "cyber-pin":{name:"Cyber Pin",role:"ESPECTRO",maxHp:50,attack:8,speed:14,mark:"X",ai:"hexer",asset:"lane-phantom",animationPack:"bowling-minis",animationId:"cyber-pin",animationFrames:10,idleFrames:10,animationStates:["idle","attack","eliminated","downed"]},
+    "king-strike":{name:"King Strike",role:"PINO REAL",maxHp:64,attack:9,speed:7,mark:"★",ai:"bruiser",asset:"ball-mauler",animationPack:"bowling-minis",animationId:"king-strike",animationFrames:10,idleFrames:10,animationStates:["idle","attack","eliminated","downed"]},
 
     "asphalt-reaver":{name:"Desollador de asfalto",role:"CAZADOR",maxHp:60,attack:9,speed:14,mark:"N",ai:"hunter",asset:"asphalt-reaver"},
     "signal-crawler":{name:"Rastrero de señal",role:"PARÁSITO",maxHp:52,attack:8,speed:12,mark:"≈",ai:"hexer",asset:"signal-crawler"},
@@ -54,11 +60,11 @@ export const ENEMY_TYPES = {
   };
 
 export const SITE_ENCOUNTERS = {
-    "institute-programming":["process-wisp","virus-larva","code-fragment"],
+    "institute-programming":["claude-mini","chatgpt-mini","perplexity-mini"],
     "institute-database":["archive-mimic","query-leech","null-sentinel"],
     "institute-yard":["ash-hound","yard-haunt","broken-desk"],
     "institute-networks":["router-wraith"],
-    "baix-bowling":["pin-ghoul","lane-phantom","ball-mauler"],
+    "baix-bowling":["pin-crusher","cyber-pin","king-strike"],
     "baix-n340":["asphalt-reaver","signal-crawler","wreck-hound"],
     "baix-cinema":["screen-haunt","frame-mimic","usher-wraith"],
     "baix-sushi":["sushi-chef"],

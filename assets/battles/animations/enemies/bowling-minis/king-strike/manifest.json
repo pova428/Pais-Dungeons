@@ -1,0 +1,33 @@
+{
+  "id": "king-strike",
+  "display_name": "King Strike",
+  "attack_name": "Giro real",
+  "facing": "left",
+  "frame_size": [
+    512,
+    512
+  ],
+  "format": "PNG RGBA transparent",
+  "animations": {
+    "idle": {
+      "frames": 10,
+      "path": "idle/frame-{frame:02d}.png",
+      "label": "Respiración / movimiento en reposo"
+    },
+    "attack": {
+      "frames": 10,
+      "path": "attack/frame-{frame:02d}.png",
+      "label": "Ataque básico"
+    },
+    "eliminated": {
+      "frames": 10,
+      "path": "eliminated/frame-{frame:02d}.png",
+      "label": "Eliminación definitiva"
+    },
+    "downed": {
+      "frames": 10,
+      "path": "downed/frame-{frame:02d}.png",
+      "label": "Derribado"
+    }
+  }
+}

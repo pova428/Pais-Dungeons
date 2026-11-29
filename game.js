@@ -233,6 +233,12 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     saveState();
   }
 
+  function markAnimatedEnemyDamage(enemy,previousHp) {
+    if(!enemy || !enemy.animationPack || Number(enemy.hp)>=Number(previousHp)) return;
+    if(Number(enemy.hp)<=0) enemy.downedAnimationStartedAt=Date.now();
+    else enemy.damageAnimationStartedAt=Date.now();
+  }
+
   function applyEnemyDamage(enemy,amount) {
     const before=Math.max(0,Number(enemy.hp)||0);
     const damage=Math.max(1,Math.round(amount));
@@ -242,6 +248,8 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       if(enemy.boss) {
         if(enemy.hp<=0) enemy.downedAnimationStartedAt=Date.now();
         else enemy.damageAnimationStartedAt=Date.now();
+      } else {
+        markAnimatedEnemyDamage(enemy,before);
       }
       addBattleFloatingNumber("enemy",enemy.id,actual,"damage");
     }
@@ -320,7 +328,9 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   function applyBurnAtEnemyTurn(enemy) {
     if (enemy.burn <= 0 || enemy.hp <= 0) return;
     const burnDamage = Math.max(2,enemy.burnDamage || 5);
+    const previousHp=enemy.hp;
     enemy.hp = Math.max(0,enemy.hp-burnDamage);
+    markAnimatedEnemyDamage(enemy,previousHp);
     enemy.burn -= 1;
     pushBattleLog(enemy.name + " recibe " + burnDamage + " de quemadura.");
     if (enemy.hp <= 0) pushBattleLog(enemy.name + " cae por la quemadura.");
@@ -332,6 +342,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const before=enemy.hp;
     const damage=Math.max(1,Math.round(Number(enemy.poisonDamage)||3));
     enemy.hp=Math.max(0,before-damage);
+    markAnimatedEnemyDamage(enemy,before);
     enemy.poison=turns-1;
     const actual=before-enemy.hp;
     if(actual>0) addBattleFloatingNumber("enemy",enemy.id,actual,"poison");
@@ -660,7 +671,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       case "knockdown":
         if(enemy) {
           applyEnemyDamage(enemy,targetDamage(.9,false));
-          if(enemy.hp>0) { enemy.stun=1; pushBattleLog(enemy.name+" queda derribado."); }
+          if(enemy.hp>0) { enemy.stun=1; enemy.downedAnimationStartedAt=Date.now(); pushBattleLog(enemy.name+" queda derribado."); }
         }
         break;
       case "team-bastion":
@@ -1014,6 +1025,10 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   const BATTLE_BOSS_ATTACK_IMPACT_DELAY = 820;
   const BATTLE_BOSS_ATTACK_RECOVERY_DELAY = 620;
   const BATTLE_FLOATING_NUMBER_DURATION = 1500;
+  const BATTLE_MINI_ATTACK_DURATION = BATTLE_ENEMY_PREPARE_DELAY + BATTLE_ENEMY_IMPACT_DELAY + BATTLE_ENEMY_RECOVERY_DELAY;
+  const BATTLE_MINI_HURT_DURATION = 900;
+  const BATTLE_MINI_DOWNED_DURATION = 1100;
+  const BATTLE_MINI_IDLE_DURATION = 1800;
   const BOSS_HURT_FRAME_COUNT = 10;
   const BOSS_HURT_DURATION = 1000;
   const BOSS_DOWNED_FRAME_COUNT = 3;
@@ -1276,6 +1291,58 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
 
     return '<div class="battle-boss-visual is-idle'+bossClass+extendedClass("idle")+'" aria-hidden="true">'+frames("idle",getBossAnimationFrameCount(enemy,"idle"),"idle-frame")+empty+'</div>';
   }
+  function getEnemyAnimationFrameCount(enemy,sequence) {
+    return enemy && Array.isArray(enemy.animationStates) && enemy.animationStates.includes(sequence)
+      ? Math.max(1,Number(enemy.animationFrames)||Number(enemy.idleFrames)||1)
+      : 0;
+  }
+
+  function renderAnimatedEnemy(enemy,animation) {
+    const states=Array.isArray(enemy.animationStates)?enemy.animationStates:[];
+    const has=(sequence)=>states.includes(sequence);
+    const now=Date.now();
+    let sequence="idle";
+    let startedAt=Number(enemy.idleAnimationStartedAt)||0;
+    let duration=BATTLE_MINI_IDLE_DURATION;
+    let loops=true;
+
+    if(enemy.hp<=0) {
+      sequence=has("eliminated")?"eliminated":"downed";
+      startedAt=Number(enemy.downedAnimationStartedAt)||0;
+      duration=BATTLE_MINI_DOWNED_DURATION;
+      loops=false;
+    } else if(enemy.stun>0 && has("downed")) {
+      sequence="downed";
+      startedAt=Number(enemy.downedAnimationStartedAt)||0;
+      duration=BATTLE_MINI_DOWNED_DURATION;
+      loops=false;
+    } else if(animation && animation.side==="enemy" && animation.actorId===enemy.id && has("attack")) {
+      sequence="attack";
+      startedAt=Number(animation.startedAt)||now;
+      duration=BATTLE_MINI_ATTACK_DURATION;
+      loops=false;
+    } else if(has("hurt")) {
+      const damagedAt=Number(enemy.damageAnimationStartedAt)||0;
+      if(damagedAt && now-damagedAt<BATTLE_MINI_HURT_DURATION) {
+        sequence="hurt";
+        startedAt=damagedAt;
+        duration=BATTLE_MINI_HURT_DURATION;
+        loops=false;
+      }
+    }
+
+    const frameCount=getEnemyAnimationFrameCount(enemy,sequence);
+    if(!frameCount) return "";
+    const elapsed=startedAt?Math.max(0,now-startedAt):0;
+    const isFinalFrame=!loops && elapsed>=duration;
+    const frameClass=frameCount===9?"is-nine-frames":"is-ten-frames";
+    const elapsedDelay=loops?0:Math.min(duration,elapsed);
+    const src="assets/battles/animations/enemies/"+enemy.animationPack+"/"+enemy.animationId+"/spritesheets/"+sequence+".png";
+    return '<div class="battle-minis-visual is-'+sequence+" "+frameClass+(isFinalFrame?" is-final-frame":"")+'" style="--mini-duration:'+duration+'ms;--mini-delay:-'+elapsedDelay+'ms" aria-hidden="true">'+
+      '<img class="battle-minis-sheet" src="'+src+'" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-sprite&quot;)" onerror="this.parentElement.classList.add(&quot;is-missing&quot;)">'+
+      '<span class="battle-mini-fallback">'+enemy.mark+'</span></div>';
+  }
+
   function scheduleBattleActionStep(delay) {
     if (battleActionTimer!==null) window.clearTimeout(battleActionTimer);
     battleActionTimer=window.setTimeout(()=>{
@@ -1896,10 +1963,12 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         const offset=((floatIndex%3)-1)*18;
         return '<span class="battle-floating-number is-'+number.type+'" style="--float-offset:'+offset+'px;animation-delay:-'+animationDelay+'ms" data-float-id="'+number.id+'">'+(number.type==="heal"?"+":number.type==="shield"?"✦ ":"−")+number.amount+(number.type==="shield"?" ESCUDO":number.type==="poison"?" VENENO":"")+'</span>';
       }).join("");
-      const spriteMarkup=isAttacking && !enemy.boss ? '<img class="battle-action-sprite enemy-action-sprite" src="assets/battles/animations/enemies/'+enemy.id+'/attack/frame-0'+animation.frame+'.png" alt="" onerror="this.remove()">' : "";
+      const spriteMarkup=isAttacking && !enemy.boss && !enemy.animationPack ? '<img class="battle-action-sprite enemy-action-sprite" src="assets/battles/animations/enemies/'+enemy.id+'/attack/frame-0'+animation.frame+'.png" alt="" onerror="this.remove()">' : "";
       const enemyVisualMarkup=enemy.boss
         ? renderBossAnimation(enemy,animation)
-        : '<div class="battle-enemy-figure enemy-'+enemy.id+'" style="'+(isAttacking?'animation-delay:-'+Math.min(2200,Math.max(0,Date.now()-(Number(animation.startedAt)||Date.now())))+'ms':'')+'" aria-hidden="true"><img class="battle-enemy-art-image" src="assets/battles/enemies/'+enemy.asset+'.png" alt="" onerror="this.remove()"><i class="enemy-shadow"></i><i class="enemy-body"></i><i class="enemy-spikes"></i><i class="enemy-eyes"></i><b>'+enemy.mark+'</b>'+spriteMarkup+'</div>';
+        : enemy.animationPack
+          ? renderAnimatedEnemy(enemy,animation)
+          : '<div class="battle-enemy-figure enemy-'+enemy.id+'" style="'+(isAttacking?'animation-delay:-'+Math.min(2200,Math.max(0,Date.now()-(Number(animation.startedAt)||Date.now())))+'ms':'')+'" aria-hidden="true"><img class="battle-enemy-art-image" src="assets/battles/enemies/'+enemy.asset+'.png" alt="" onerror="this.remove()"><i class="enemy-shadow"></i><i class="enemy-body"></i><i class="enemy-spikes"></i><b>'+enemy.mark+'</b>'+spriteMarkup+'</div>';
       const spellTargetsThisEnemy=Boolean(animation && animation.side==="ally" && animation.frame<=2 && (animation.targets||[]).some((target)=>target.side==="enemy" && target.id===enemy.id));
       let spellMarkup="";
       if(spellTargetsThisEnemy && animation.actorId==="guardian") {
@@ -1914,13 +1983,13 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         (enemy.poison>0?'<small class="battle-poison-tag">VENENO '+enemy.poison+' TURNOS</small>':"")+
         (enemy.stun>0?'<small class="battle-stun-tag">DERRIBADO · PIERDE TURNO</small>':"");
       const enemyInfoMarkup=enemy.boss
-        ? '<div class="battle-unit-info battle-boss-info"><span class="battle-boss-royal-ornament" aria-hidden="true"><b class="battle-boss-royal-crown">&#9819;</b><i class="battle-boss-side-fire fire-left"></i><i class="battle-boss-side-fire fire-right"></i></span><span class="battle-boss-eyebrow">'+enemy.role+'</span><div class="battle-unit-name"><strong>'+enemy.name+'</strong>'+(enemy.bossTitle?'<em class="battle-boss-title">'+enemy.bossTitle+'</em>':"")+'</div>' +
+        ? '<div class="battle-unit-info battle-boss-info"><span class="battle-boss-royal-ornament" aria-hidden="true"><b class="battle-boss-royal-crown">&#9819;</b><i class="battle-boss-side-fire fire-left"></i><i class="battle-boss-side-fire fire-right"></i></span><span class="battle-boss-eyebrow">'+enemy.role+'</span><div class="battle-unit-name battle-boss-name"><strong>'+enemy.name+'</strong>'+(enemy.bossTitle?'<em class="battle-boss-title">'+enemy.bossTitle+'</em>':"")+'</div>' +
             '<div class="battle-unit-life"><span>♥ VIDA DEL JEFE</span><b>'+enemy.hp+'/'+enemy.maxHp+'</b></div><div class="battle-hp-track enemy-hp-track"><i style="width:'+ratio+'%"></i></div>'+statusMarkup+
           '</div>'
         : '<div class="battle-unit-info"><div class="battle-unit-name"><strong>'+enemy.name+'</strong></div>' +
             '<div class="battle-unit-life"><span>♥ PV</span><b>'+enemy.hp+'/'+enemy.maxHp+'</b></div><div class="battle-hp-track enemy-hp-track"><i style="width:'+ratio+'%"></i></div>'+statusMarkup+
           '</div>';
-      return '<article class="battle-unit battle-enemy battle-enemy-'+enemy.id+(enemy.boss?" is-boss":"")+(enemy.id==="router-wraith"?" battle-enemy-isma":"")+(enemy.hp<=0?" is-fallen":"")+(isTarget?" is-targetable":"")+(activeEnemy?" is-active-turn":"")+(isAttacking?" is-attacking":"")+(isWindingUp?" is-winding-up":"")+(isImpactFrame?" is-impact-frame":"")+(isHit?" is-hit":"")+'" '+targetAttrs+'>' +
+      return '<article class="battle-unit battle-enemy battle-enemy-'+enemy.id+(enemy.boss?" is-boss":"")+(enemy.id==="router-wraith"?" battle-enemy-isma":"")+(enemy.animationPack?" is-animated-enemy":"")+(enemy.hp<=0?" is-fallen":"")+(isTarget?" is-targetable":"")+(activeEnemy?" is-active-turn":"")+(isAttacking?" is-attacking":"")+(isWindingUp?" is-winding-up":"")+(isImpactFrame?" is-impact-frame":"")+(isHit?" is-hit":"")+'" '+targetAttrs+'>' +
         (enemy.boss?enemyInfoMarkup:"")+
         '<div class="battle-unit-art"><span class="battle-unit-index">E0'+(index+1)+'</span>' +
           enemyVisualMarkup+spellMarkup+impactMarkup+floatingMarkup+

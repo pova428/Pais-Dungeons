@@ -6301,3 +6301,77 @@ body.reduce-motion .battle-stage.is-boss-action .battle-room-wall,
 body.reduce-motion .battle-stage.is-boss-action .battle-boss-visual,
 body.reduce-motion .battle-stage.is-boss-action::after,
 body.reduce-motion .battle-stage.is-boss-impact { animation:none !important; }
+
+/* Build 062: los minienemigos usan las secuencias PNG transparentes de sus hojas. */
+.battle-minis-visual {
+  position:absolute;z-index:2;left:50%;bottom:19px;transform:translateX(-50%);
+  width:min(96%,168px);height:min(94%,168px);overflow:hidden;pointer-events:none;
+  filter:drop-shadow(0 5px 5px rgba(0,0,0,.68));
+}
+.battle-minis-sheet {
+  position:absolute;left:0;top:0;width:900%;height:100%;max-width:none;
+  object-fit:fill;image-rendering:pixelated;transform:translateX(0);transform-origin:left center;
+}
+.battle-minis-visual.is-ten-frames .battle-minis-sheet { width:1000%; }
+@keyframes battle-minis-sheet-nine { to { transform:translateX(-88.888889%); } }
+@keyframes battle-minis-sheet-ten { to { transform:translateX(-90%); } }
+.battle-minis-visual.is-idle.is-nine-frames .battle-minis-sheet {
+  animation:battle-minis-sheet-nine var(--mini-duration,1800ms) steps(9,end) infinite;
+}
+.battle-minis-visual.is-idle.is-ten-frames .battle-minis-sheet {
+  animation:battle-minis-sheet-ten var(--mini-duration,1800ms) steps(10,end) infinite;
+}
+.battle-minis-visual.is-attack.is-nine-frames .battle-minis-sheet {
+  animation:battle-minis-sheet-nine var(--mini-duration,1580ms) steps(9,end) 1 both;
+  animation-delay:var(--mini-delay,0ms);
+}
+.battle-minis-visual.is-attack.is-ten-frames .battle-minis-sheet {
+  animation:battle-minis-sheet-ten var(--mini-duration,1580ms) steps(10,end) 1 both;
+  animation-delay:var(--mini-delay,0ms);
+}
+.battle-minis-visual.is-hurt.is-nine-frames .battle-minis-sheet,
+.battle-minis-visual.is-downed.is-nine-frames .battle-minis-sheet,
+.battle-minis-visual.is-eliminated.is-nine-frames .battle-minis-sheet {
+  animation:battle-minis-sheet-nine var(--mini-duration,900ms) steps(9,end) 1 both;
+  animation-delay:var(--mini-delay,0ms);
+}
+.battle-minis-visual.is-hurt.is-ten-frames .battle-minis-sheet,
+.battle-minis-visual.is-downed.is-ten-frames .battle-minis-sheet,
+.battle-minis-visual.is-eliminated.is-ten-frames .battle-minis-sheet {
+  animation:battle-minis-sheet-ten var(--mini-duration,1100ms) steps(10,end) 1 both;
+  animation-delay:var(--mini-delay,0ms);
+}
+.battle-minis-visual.is-final-frame .battle-minis-sheet { animation:none !important; }
+.battle-minis-visual.is-final-frame.is-nine-frames .battle-minis-sheet { transform:translateX(-88.888889%); }
+.battle-minis-visual.is-final-frame.is-ten-frames .battle-minis-sheet { transform:translateX(-90%); }
+.battle-minis-visual.is-missing .battle-minis-sheet { display:none; }
+.battle-mini-fallback {
+  display:none;position:absolute;inset:18%;align-items:center;justify-content:center;
+  color:#f5d29a;background:radial-gradient(circle,#452629 0%,#17131a 70%);
+  border:2px solid #b77749;border-radius:30%;font:900 1.8rem var(--pixel);
+  text-shadow:0 2px #09070a,0 0 10px #f38b4c;
+}
+.battle-minis-visual.is-missing .battle-mini-fallback { display:flex; }
+.battle-minis-visual.is-attack { filter:drop-shadow(0 0 13px rgba(255,126,71,.9)); }
+.battle-minis-visual.is-hurt { filter:drop-shadow(0 0 12px rgba(255,73,66,.95)); }
+.battle-boss-info .battle-boss-name {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;text-align:center;flex-wrap:nowrap;
+}
+.battle-boss-info .battle-boss-name strong {
+  display:block;width:100%;text-align:center;font-size:clamp(18px,2.8vw,30px);
+  line-height:1.1;letter-spacing:.1em;
+}
+.battle-boss-info .battle-boss-title { display:block;width:100%;text-align:center; }
+@media(max-width:900px) {
+  .battle-minis-visual { width:min(94%,142px);height:min(92%,142px);bottom:17px; }
+}
+@media(max-width:600px) {
+  .battle-minis-visual { width:min(96%,104px);height:min(92%,86px);bottom:15px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .battle-minis-sheet { animation:none !important; }
+}
+body.reduce-motion .battle-minis-sheet { animation:none !important; }
+.battle-enemy.is-fallen.is-animated-enemy { opacity:.78;filter:grayscale(.45); }
+.battle-enemy.is-fallen.is-animated-enemy::after { opacity:.72; }
