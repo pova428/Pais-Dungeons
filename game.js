@@ -1733,7 +1733,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const skills = selected.skills.map((skill) => {
       const unlocked = isSkillUnlocked(selected.id,skill,level);
       return '<div class="character-skill ' + (unlocked ? "is-ready" : "is-locked") + '">' +
-        '<span class="character-skill-icon">' + skill.icon + '</span><div><strong>' + skill.name + '</strong><small>' + skill.detail + '</small><em>' +
+        '<span class="character-skill-icon"><img src="assets/skills/' + skill.id + '.png" alt="" loading="lazy"></span><div><strong>' + skill.name + '</strong><small>' + skill.detail + '</small><em>' +
         (unlocked ? "DESBLOQUEADA · NIVEL " + skill.unlockLevel : "SE DESBLOQUEA EN NIVEL " + skill.unlockLevel) +
         '</em></div></div>';
     }).join("");
@@ -2005,7 +2005,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const selected=battle.pendingSkillId===skill.id;
       const helpText=!unlocked ? "Se desbloquea en nivel "+skill.unlockLevel : !enoughMana ? "Necesitas "+skill.manaCost+" PM" : "Usar "+skill.name;
       return '<button class="battle-skill-button '+(unlocked?"is-unlocked":"is-locked")+(selected?" is-selected":"")+'" type="button" data-action="battle-skill" data-skill-id="'+skill.id+'" aria-pressed="'+selected+'" title="'+helpText+'" '+(disabled?"disabled":"")+'>' +
-        '<span class="battle-skill-icon">'+skill.icon+'</span><span class="battle-skill-copy"><strong>'+skill.name+'</strong><small>'+skill.kind+' · NIVEL '+skill.unlockLevel+'</small><em>'+skill.detail+'</em></span>' +
+        '<span class="battle-skill-icon '+(skill.id===BASIC_ATTACK.id?"is-glyph":"")+'">'+(skill.id===BASIC_ATTACK.id?skill.icon:'<img src="assets/skills/'+skill.id+'.png" alt="" loading="lazy">')+'</span><span class="battle-skill-copy"><strong>'+skill.name+'</strong><small>'+skill.kind+' · NIVEL '+skill.unlockLevel+'</small><em>'+skill.detail+'</em></span>' +
         '<span class="battle-skill-cost">'+skill.manaCost+' PM</span></button>';
     }).join("") : '<div class="battle-waiting-message">'+(isVictory?"SALA DESPEJADA":isDefeat?"COMPAÑÍA DERROTADA":"Turno enemigo…")+'</div>';
 

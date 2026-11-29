@@ -6519,3 +6519,66 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
 @media(max-width:600px) {
   .battle-enemies-line.has-boss { height:290px; }
 }
+
+
+/* Build 073: iconos pixel art grandes para las habilidades */
+.character-skill:not(.character-passive-card) {
+  grid-template-columns:78px minmax(0,1fr);
+  gap:12px;
+  min-height:100px;
+}
+.character-skill:not(.character-passive-card) .character-skill-icon {
+  width:74px;
+  height:68px;
+  padding:0;
+  border:0;
+  overflow:hidden;
+  background:transparent;
+}
+.character-skill-icon img,
+.battle-skill-icon img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:fill;
+  image-rendering:pixelated;
+}
+.battle-skill-button {
+  grid-template-columns:66px minmax(0,1fr);
+  min-height:112px;
+  gap:10px;
+}
+.battle-skill-icon:not(.is-glyph) {
+  display:block;
+  width:64px;
+  height:58px;
+  padding:0;
+  overflow:hidden;
+  border:0;
+  background:transparent;
+}
+.battle-skill-icon.is-glyph {
+  display:grid;
+  place-items:center;
+  width:56px;
+  height:56px;
+  border:1px solid rgba(185,139,93,.53);
+  background:rgba(11,8,10,.82);
+}
+@media(max-width:760px) {
+  .character-skill-grid { grid-template-columns:1fr; }
+  .character-skill:not(.character-passive-card) {
+    grid-template-columns:72px minmax(0,1fr);
+    min-height:94px;
+  }
+  .character-skill:not(.character-passive-card) .character-skill-icon {
+    width:68px;
+    height:62px;
+  }
+  .battle-skill-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .battle-skill-button {
+    grid-template-columns:58px minmax(0,1fr);
+    min-height:96px;
+  }
+  .battle-skill-icon:not(.is-glyph) { width:56px;height:52px; }
+}
