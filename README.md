@@ -1,3 +1,16 @@
+## Build 085 — rótulos, ruta de pergamino e imágenes de cada parada
+
+- El nombre de cada región queda como texto integrado sobre el mapa, sin placa ni icono.
+- Se quitan los logos de las paradas. Cada lugar acepta su propia ilustración PNG dentro del área pulsable.
+- El camino se dibuja con trazos quebrados de tinta y tierra, sin círculos.
+- Mantiene los fondos regionales, los estados de cada lugar y los controles del mapa.
+
+### Imágenes de las paradas
+
+Coloca un PNG para cada lugar en `assets/maps/sites/`, usando exactamente uno de estos nombres: `institute-programming.png`, `institute-database.png`, `institute-yard.png`, `institute-networks.png`, `baix-bowling.png`, `baix-n340.png`, `baix-cinema.png`, `baix-sushi.png`, `steam-content-warning.png`, `steam-labyrinthine.png`, `steam-backrooms.png` o `steam-clubs.png`. La ruta completa para cada uno es `assets/maps/sites/<id>.png`; por ejemplo, `assets/maps/sites/baix-bowling.png`. Recomendación: PNG transparente en pixel art, con el elemento principal centrado.
+
+---
+
 ## Build 084 — mapa integrado y espacios para fondos propios
 
 - Los títulos regionales usan placas oscuras pixeladas integradas en cada mapa; el indicador de compañía es más grande.
