@@ -6044,12 +6044,12 @@ body.reduce-motion .battle-boss-visual.is-isma.is-downed .downed-frame-10,
 body.reduce-motion .battle-boss-visual.is-isma.is-defeated .downed-frame-10 { opacity:1; }
 
 
-/* Build 059 — secuencias de diez frames para todos los jefes */
-.battle-boss-visual.is-ten-frame.is-attack .attack-frame {
-  opacity:0; animation-name:boss-attack-frame-window; animation-duration:158ms;
-  animation-timing-function:linear; animation-fill-mode:forwards;
+/* Build 060: el frame activo del ataque lo mantiene el reproductor del combate. */
+.battle-boss-visual.is-attack .boss-attack-layer {
+  animation:none !important; transition:none; visibility:visible;
 }
-@keyframes boss-attack-frame-window { 0%,99.9%{opacity:1}100%{opacity:0} }
+.battle-boss-visual.is-attack .boss-attack-layer.is-current { opacity:1; }
+.battle-boss-visual.is-attack .boss-attack-layer.is-buffer { opacity:0; }
 .battle-boss-visual.is-ten-frame.is-idle .battle-boss-frame {
   animation-duration:2.8s; animation-timing-function:steps(1,end);
   animation-iteration-count:infinite; animation-fill-mode:none;
