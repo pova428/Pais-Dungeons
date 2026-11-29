@@ -1,5 +1,5 @@
 import { characters, XP_THRESHOLDS } from "./src/data/heroes.js";
-import { regions } from "./src/data/world.js?v=081";
+import { regions } from "./src/data/world.js?v=082";
 import {
   EQUIPMENT_ITEMS,
   RARITY_ORDER,
@@ -1808,27 +1808,21 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     }
     const routePositionsByRegion = {
       institute:[{x:15,y:60},{x:38,y:43},{x:62,y:62},{x:85,y:43}],
-      "baix-penedes":[{x:15,y:25},{x:38,y:25},{x:62,y:25},{x:85,y:25}],
+      "baix-penedes":[{x:15,y:38},{x:39,y:67},{x:63,y:39},{x:86,y:67}],
       steam:[{x:15,y:59},{x:38,y:43},{x:62,y:62},{x:85,y:43}]
     };
     const routePositions = routePositionsByRegion[selectedRegion.id] || routePositionsByRegion.institute;
     const selectedIndex = Math.max(0,selectedRegion.sites.findIndex((site) => site.id === selectedSite.id));
     const completedCount = selectedRegion.sites.filter((site) => state.visitedSites.includes(site.id)).length;
     const pathPoints = routePositions.map((point) => ({x:point.x*10,y:point.y*10}));
-    let pathData = "M " + pathPoints[0].x + " " + pathPoints[0].y;
-    for (let pointIndex=1; pointIndex<pathPoints.length; pointIndex++) {
-      const previous = pathPoints[Math.max(0,pointIndex-2)];
-      const from = pathPoints[pointIndex-1];
-      const to = pathPoints[pointIndex];
-      const next = pathPoints[Math.min(pathPoints.length-1,pointIndex+1)];
-      const c1x = from.x + (to.x-previous.x)/6;
-      const c1y = from.y + (to.y-previous.y)/6;
-      const c2x = to.x - (next.x-from.x)/6;
-      const c2y = to.y - (next.y-from.y)/6;
-      pathData += " C " + c1x.toFixed(1) + " " + c1y.toFixed(1) + " " + c2x.toFixed(1) + " " + c2y.toFixed(1) + " " + to.x + " " + to.y;
-    }
     const pathMarkup = '<svg class="treasure-route-thread" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path class="route-thread-shadow" d="' + pathData + '"></path><path class="route-thread-gold" d="' + pathData + '"></path><path class="route-thread-dashes" d="' + pathData + '"></path></svg>';
+      pathPoints.slice(0,-1).map((from,segmentIndex) => {
+        const to=pathPoints[segmentIndex+1];
+        const bend=(to.y-from.y)*.18;
+        const pathData="M "+from.x+" "+from.y+" C "+(from.x+(to.x-from.x)*.34).toFixed(1)+" "+(from.y+bend).toFixed(1)+" "+(from.x+(to.x-from.x)*.66).toFixed(1)+" "+(to.y-bend).toFixed(1)+" "+to.x+" "+to.y;
+        const segmentClass="route-thread-segment"+(segmentIndex<completedCount?" is-completed":"")+(segmentIndex===selectedIndex||segmentIndex+1===selectedIndex?" is-active":"");
+        return '<g class="'+segmentClass+'"><path class="route-thread-shadow" d="'+pathData+'"></path><path class="route-thread-dots" d="'+pathData+'"></path></g>';
+      }).join("")+'</svg>';
     const siteGlyphs = {
       "institute-programming":"</>","institute-database":"▤","institute-yard":"⚽","institute-networks":"⌘",
       "baix-bowling":"🎳","baix-n340":"N-340","baix-cinema":"▣","baix-sushi":"◉",
@@ -1843,7 +1837,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const className = "treasure-stop landmark-stop landmark-" + site.id + (active ? " is-selected" : "") + (completed ? " is-completed" : "") + (locked ? " is-locked" : "") + (site.boss ? " is-boss-stop" : "");
       const action = site.boss ? "select-boss" : "select-site";
       const displayName = site.name === "Programacion" ? "Programación" : site.name;
-      const labelSide = selectedRegion.id === "baix-penedes" ? "top" : siteIndex % 2 === 0 ? "bottom" : "top";
+      const labelSide = siteIndex % 2 === 0 ? "bottom" : "top";
       const glyph = siteGlyphs[site.id] || "✦";
       return '<button class="' + className + '" type="button" data-action="' + action + '" data-region="' + selectedRegion.id + '" data-site="' + site.id + '" data-label-side="' + labelSide + '" style="--stop-x:' + point.x + '%;--stop-y:' + point.y + '%" aria-label="' + displayName + ' · ' + label + (site.boss ? ' · JEFE FINAL' : '') + '" title="' + displayName + ' · ' + label + '"' + (locked ? ' disabled aria-disabled="true"' : '') + '>' +
         '<span class="landmark-object"><span class="landmark-glyph">' + glyph + '</span>' + (completed ? '<span class="landmark-status">✓</span>' : locked ? '<span class="landmark-status">◇</span>' : '') + '</span>' +
@@ -1855,7 +1849,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const selectedMap = '<section class="treasure-map ' + regionClass + '" aria-label="Mapa del tesoro: ' + displayRegionName + '">' +
       '<div class="region-map-art" style="background-image:url(\'assets/maps/regions/' + selectedRegion.id + '.svg\')" aria-hidden="true"></div>' +
       pathMarkup +
-      '<div class="treasure-region-banner"><span>' + (selectedRegion.id === "institute" ? "▤" : selectedRegion.id === "baix-penedes" ? "♧" : "⌘") + '</span><strong>' + displayRegionName + '</strong></div>' +
+      '<div class="treasure-region-banner region-banner-' + selectedRegion.id + '"><span>' + (selectedRegion.id === "institute" ? "▤" : selectedRegion.id === "baix-penedes" ? "♧" : "⌘") + '</span><strong>' + displayRegionName + '</strong></div>' +
       stopsMarkup +
       '<div class="treasure-party-marker" style="--party-x:' + routePositions[selectedIndex].x + '%;--party-y:' + Math.max(16,routePositions[selectedIndex].y-15) + '%" aria-label="Compañía en ' + selectedSite.name + '"><span class="treasure-party-label">COMPAÑÍA</span><span class="treasure-party-faces">' +
       state.party.map((characterId) => characters.find((character) => character.id === characterId)).filter(Boolean).map((character) => '<span class="treasure-party-face" title="' + character.name + '"><img src="' + character.portrait + '" alt="" draggable="false"></span>').join("") +
@@ -1899,7 +1893,8 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const screen=Math.min(count,Math.max(1,Number(loading.currentScreen)||1));
     const elapsed=Math.min(ROOM_LOADING_DURATION,Math.max(0,Date.now()-(Number(loading.startedAt)||Date.now())));
     const folder=site.boss ? "bosses" : "rooms";
-    const image='<img class="room-loading-slide slide-'+screen+'" src="assets/loading/'+folder+'/'+site.id+'/screen-'+screen+'.png" alt="" onerror="this.remove()">';
+    const imagePath='assets/loading/'+folder+'/'+site.id+'/screen-'+screen+'.png';
+    const image='<div class="room-loading-image-slot"><img class="room-loading-slide slide-'+screen+'" src="'+imagePath+'" alt="" onerror="this.remove();this.parentElement.classList.add(\'is-empty\')"><div class="room-loading-image-empty"><span>HUECO PARA EL FONDO</span><code>'+imagePath+'</code></div></div>';
     return '<section class="room-loading-page '+(site.boss?"is-boss-loading":"is-room-loading")+'" role="dialog" aria-modal="true" aria-label="Pantalla de carga">' +
       '<div class="room-loading-art">'+image+'<div class="room-loading-shade"></div><div class="room-loading-copy"><span class="section-eyebrow">'+(site.boss?"ENCUENTRO DE JEFE":"PREPARANDO LA EXPEDICIÓN")+'</span><h2>'+site.name+'</h2><p>'+region.name+' · PANTALLA '+screen+' DE '+count+'</p></div></div>' +
       '<div class="room-loading-progress" aria-hidden="true"><div class="room-loading-progress-fill" style="animation-delay:-'+elapsed+'ms"></div></div>' +
@@ -1929,10 +1924,6 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const bossAttackStageClass=bossAttackActive
       ? " is-boss-action is-boss-"+(bossAttackAnimation.frame===1?"windup":bossAttackAnimation.frame===2?"impact":"recovery")
       : "";
-    const sceneProps=region.id==="institute"
-      ? '<div class="battle-window"><i></i><i></i><i></i><i></i></div><div class="battle-blackboard"><span>'+site.name.toUpperCase()+'</span><b>if (fear) { run(); }</b><small>// SISTEMA EN ESTADO CRÍTICO</small></div><div class="battle-wall-clock"><i></i></div><div class="battle-server-rack"><i></i><i></i><i></i><i></i><b>SYS</b></div><div class="battle-desk desk-one"><i></i><b></b></div><div class="battle-desk desk-two"><i></i><b></b></div>'
-      : '<div class="battle-site-sign"><small>'+region.name.toUpperCase()+'</small><b>'+site.name.toUpperCase()+'</b><i>ÁREA DE ENCUENTRO</i></div><div class="battle-environment-prop prop-left"></div><div class="battle-environment-prop prop-right"></div><div class="battle-environment-glow"></div>';
-
     const orderMarkup=battle.order.map((entry,index)=>{
       const isCurrent=index===battle.turnIndex && !isVictory && !isDefeat;
       const hero=entry.side==="ally" ? characters.find((character)=>character.id===entry.id) : null;
@@ -2081,7 +2072,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         '<div class="battle-round-mark"><small>RONDA</small><strong>'+String(battle.round).padStart(2,"0")+'</strong></div>' +
         '<div class="battle-turn-order"><span>ORDEN DE TURNO</span><div>'+orderMarkup+'</div></div></div>'+
       '<section class="battle-stage'+bossAttackStageClass+(battle.actionAnimation && battle.actionAnimation.frame===2?' is-impacting fx-'+battle.actionAnimation.fx:'')+'" aria-label="Campo de batalla por turnos">'+
-        '<div class="battle-room-wall battle-room-'+site.id+'"><img class="battle-scene-image" src="assets/battles/backgrounds/'+site.id+'.jpg" alt="" onerror="this.remove()"></div>'+stageSpellMarkup+
+        '<div class="battle-room-wall battle-room-'+site.id+'"><img class="battle-scene-image" src="assets/battles/backgrounds/'+site.id+'.jpg" alt="" onerror="this.remove();this.parentElement.classList.add(\'is-empty\')"><div class="battle-image-empty"><span>HUECO PARA EL FONDO DE LA SALA</span><code>assets/battles/backgrounds/'+site.id+'.jpg</code></div></div>'+stageSpellMarkup+
         '<div class="battle-stage-topline"><span>COMPAÑÍA <b>‹</b> ENEMIGOS</span><span>UNA SOLA SALA · ENCUENTRO '+(battle.status==="active"?"ACTIVO":battle.status==="victory"?"COMPLETADO":"FALLIDO")+'</span></div>'+
         '<div class="battle-lineup battle-allies-line'+(battle.enemies.some((enemy)=>enemy.boss)?" has-boss":"")+'">'+allyUnits+'</div>'+
         '<div class="battle-lineup battle-enemies-line'+(battle.enemies.some((enemy)=>enemy.boss)?" has-boss":"")+'">'+enemyUnits+'</div>'+
