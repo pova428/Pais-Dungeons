@@ -6302,10 +6302,10 @@ body.reduce-motion .battle-stage.is-boss-action .battle-boss-visual,
 body.reduce-motion .battle-stage.is-boss-action::after,
 body.reduce-motion .battle-stage.is-boss-impact { animation:none !important; }
 
-/* Build 063: cada salto muestra un fotograma entero de la hoja del minienemigo. */
+/* Build 064: amplía los minienemigos y añade sombra amplia detrás de los jefes. */
 .battle-minis-visual {
   position:absolute;z-index:2;left:50%;bottom:19px;transform:translateX(-50%);
-  width:min(96%,168px);height:min(94%,168px);overflow:hidden;pointer-events:none;
+  width:min(124%,204px);height:min(112%,204px);overflow:hidden;pointer-events:none;
   filter:drop-shadow(0 5px 5px rgba(0,0,0,.68));
 }
 .battle-minis-sheet {
@@ -6364,10 +6364,10 @@ body.reduce-motion .battle-stage.is-boss-impact { animation:none !important; }
 }
 .battle-boss-info .battle-boss-title { display:block;width:100%;text-align:center; }
 @media(max-width:900px) {
-  .battle-minis-visual { width:min(94%,142px);height:min(92%,142px);bottom:17px; }
+  .battle-minis-visual { width:min(116%,176px);height:min(104%,176px);bottom:15px; }
 }
 @media(max-width:600px) {
-  .battle-minis-visual { width:min(96%,104px);height:min(92%,86px);bottom:15px; }
+  .battle-minis-visual { width:min(112%,130px);height:min(108%,100px);bottom:13px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .battle-minis-sheet { animation:none !important; }
@@ -6375,3 +6375,11 @@ body.reduce-motion .battle-stage.is-boss-impact { animation:none !important; }
 body.reduce-motion .battle-minis-sheet { animation:none !important; }
 .battle-enemy.is-fallen.is-animated-enemy { opacity:.78;filter:grayscale(.45); }
 .battle-enemy.is-fallen.is-animated-enemy::after { opacity:.72; }
+
+
+.battle-boss-visual { isolation:isolate; }
+.battle-boss-visual::before {
+  content:"";position:absolute;z-index:0;left:-34%;right:-34%;top:-10%;bottom:-4%;pointer-events:none;
+  background:radial-gradient(ellipse 66% 76% at 50% 60%,rgba(0,0,0,.84) 0%,rgba(0,0,0,.72) 44%,rgba(0,0,0,.46) 72%,rgba(0,0,0,0) 100%);
+}
+.battle-boss-visual .battle-boss-frame,.battle-boss-visual .battle-boss-empty { z-index:1; }
