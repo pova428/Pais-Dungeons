@@ -1,4 +1,4 @@
-## Build 083 — mapa integrado y espacios para fondos propios
+## Build 084 — mapa integrado y espacios para fondos propios
 
 - Los títulos regionales usan placas oscuras pixeladas integradas en cada mapa; el indicador de compañía es más grande.
 - Los caminos del mapa se dibujan como tramos independientes de puntos grandes. En Baix Penedès, Bolera, N-340, Cine y el jefe Sushi quedan escalonados.
