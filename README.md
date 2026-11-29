@@ -1,3 +1,11 @@
+## Build 087 — fondos regionales sin mapa antiguo
+
+- Se elimina el fondo panorámico antiguo que quedaba por debajo de los mapas regionales y el recorte CSS que lo desplazaba.
+- Al cambiar entre Institut Camí de Mar, Baix Penedès y Steam, se muestra solo la ilustración correspondiente a la región seleccionada.
+- Se retira del repositorio `assets/maps/treasure-route-map.jpg` al quedar sin uso.
+
+---
+
 ## Build 086 — pasivas aprobadas e ilustradas
 
 - Se incorporan las cinco ilustraciones pixel art aprobadas para las pasivas de Pol, Salim, Igor, Ivan y Alex.

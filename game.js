@@ -1,5 +1,5 @@
 import { characters, XP_THRESHOLDS } from "./src/data/heroes.js";
-import { regions } from "./src/data/world.js?v=086";
+import { regions } from "./src/data/world.js?v=087";
 import {
   EQUIPMENT_ITEMS,
   RARITY_ORDER,

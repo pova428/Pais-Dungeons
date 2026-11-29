@@ -6602,7 +6602,7 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
 .treasure-map {
   position:relative; isolation:isolate; width:100%; aspect-ratio:16/9; min-height:480px;
   overflow:hidden; border:2px solid #694633;
-  background:#211821 url("assets/maps/treasure-route-map.jpg") center/100% 100% no-repeat;
+  background:#211821;
   box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 0 30px rgba(13,8,10,.38);
 }
 .region-map-art {
@@ -6728,16 +6728,7 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
 }
 
 
-/* Build 076: una zona por mapa y marcadores ilustrados por localización */
-.treasure-map.region-map-institute,
-.treasure-map.region-map-baix-penedes,
-.treasure-map.region-map-steam {
-  background-size:300% 100%;
-  background-repeat:no-repeat;
-}
-.treasure-map.region-map-institute { background-position:0% center; }
-.treasure-map.region-map-baix-penedes { background-position:50% center; }
-.treasure-map.region-map-steam { background-position:100% center; }
+/* Build 087: cada ruta usa solo la ilustración de su región, sin el mapa panorámico antiguo. */
 .treasure-region-banner {
   left:50%!important;
   top:8%;
