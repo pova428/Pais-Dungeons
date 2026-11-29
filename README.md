@@ -1,9 +1,9 @@
-## Build 082 — mapa integrado y espacios para fondos propios
+## Build 083 — mapa integrado y espacios para fondos propios
 
 - Los títulos regionales usan placas oscuras pixeladas integradas en cada mapa; el indicador de compañía es más grande.
 - Los caminos del mapa se dibujan como tramos independientes de puntos grandes. En Baix Penedès, Bolera, N-340, Cine y el jefe Sushi quedan escalonados.
 - Se retiró el mobiliario provisional del escenario de combate. Las imágenes de sala se cargan desde `assets/battles/backgrounds/<id>.jpg`.
-- Cada pantalla de carga muestra un hueco con su ruta exacta hasta que se añada la imagen.
+- Cada pantalla de carga muestra un hueco con su ruta exacta hasta que la imagen esté cargada.
 - Los fondos regionales aprobados siguen en `assets/maps/regions/`.
 
 ### Fondos de combate
