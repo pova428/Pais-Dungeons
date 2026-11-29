@@ -1795,26 +1795,25 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
 
   function renderRoute() {
     const unlockedRegionIndex = getUnlockedRegionIndex(state.visitedSites);
-    if (!isRegionUnlocked(regions.findIndex((region) => region.id === state.selectedRegion), state.visitedSites)) {
-      state.selectedRegion = regions[unlockedRegionIndex].id;
+    let regionIndex = regions.findIndex((region) => region.id === state.selectedRegion);
+    if (!isRegionUnlocked(regionIndex,state.visitedSites)) {
+      regionIndex = unlockedRegionIndex;
+      state.selectedRegion = regions[regionIndex].id;
     }
-    const selectedRegion = regions.find((region) => region.id === state.selectedRegion) || regions[0];
+    const selectedRegion = regions[regionIndex] || regions[0];
     let selectedSite = selectedRegion.sites.find((site) => site.id === state.selectedSite);
     if (!selectedSite) {
-      state.selectedSite = getFirstAvailableSite(selectedRegion, state.visitedSites);
+      state.selectedSite = getFirstAvailableSite(selectedRegion,state.visitedSites);
       selectedSite = selectedRegion.sites.find((site) => site.id === state.selectedSite);
     }
-
-    const routeStops = [];
-    regions.forEach((region, regionIndex) => {
-      region.sites.forEach((site, siteIndex) => routeStops.push({region,regionIndex,site,siteIndex}));
-    });
-    const routePositions = [
-      {x:7.5,y:58},{x:15.7,y:53},{x:23.8,y:60},{x:32,y:54},
-      {x:40.2,y:60},{x:48.4,y:54},{x:56.5,y:60},{x:64.8,y:54},
-      {x:72.5,y:60},{x:80.5,y:54},{x:88.4,y:60},{x:96,y:54}
-    ];
-    const selectedIndex = Math.max(0,routeStops.findIndex((entry) => entry.site.id === selectedSite.id));
+    const routePositionsByRegion = {
+      institute:[{x:15,y:60},{x:38,y:43},{x:62,y:62},{x:85,y:43}],
+      "baix-penedes":[{x:15,y:45},{x:38,y:63},{x:62,y:43},{x:85,y:62}],
+      steam:[{x:15,y:59},{x:38,y:43},{x:62,y:62},{x:85,y:43}]
+    };
+    const routePositions = routePositionsByRegion[selectedRegion.id] || routePositionsByRegion.institute;
+    const selectedIndex = Math.max(0,selectedRegion.sites.findIndex((site) => site.id === selectedSite.id));
+    const completedCount = selectedRegion.sites.filter((site) => state.visitedSites.includes(site.id)).length;
     const pathPoints = routePositions.map((point) => ({x:point.x*10,y:point.y*10}));
     let pathData = "M " + pathPoints[0].x + " " + pathPoints[0].y;
     for (let pointIndex=1; pointIndex<pathPoints.length; pointIndex++) {
@@ -1830,39 +1829,37 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     }
     const pathMarkup = '<svg class="treasure-route-thread" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">' +
       '<path class="route-thread-shadow" d="' + pathData + '"></path><path class="route-thread-gold" d="' + pathData + '"></path><path class="route-thread-dashes" d="' + pathData + '"></path></svg>';
-
-    const stopsMarkup = routeStops.map(({region,regionIndex,site,siteIndex},index) => {
-      const point = routePositions[index];
-      const regionUnlocked = isRegionUnlocked(regionIndex,state.visitedSites);
-      const siteUnlocked = isSiteUnlocked(region,siteIndex,state.visitedSites);
+    const siteGlyphs = {
+      "institute-programming":"</>","institute-database":"▤","institute-yard":"⚽","institute-networks":"⌘",
+      "baix-bowling":"🎳","baix-n340":"N-340","baix-cinema":"▣","baix-sushi":"◉",
+      "steam-content-warning":"▣","steam-labyrinthine":"▦","steam-backrooms":"⌂","steam-clubs":"♣"
+    };
+    const stopsMarkup = selectedRegion.sites.map((site,siteIndex) => {
+      const point = routePositions[siteIndex];
       const completed = state.visitedSites.includes(site.id);
       const active = selectedSite.id === site.id;
-      const locked = !regionUnlocked || !siteUnlocked;
+      const locked = !isSiteUnlocked(selectedRegion,siteIndex,state.visitedSites);
       const label = completed ? "SUPERADO" : locked ? "BLOQUEADO" : active ? "EN CURSO" : "DISPONIBLE";
-      const className = "treasure-stop" + (active ? " is-selected" : "") + (completed ? " is-completed" : "") + (locked ? " is-locked" : "") + (site.boss ? " is-boss-stop" : "");
+      const className = "treasure-stop landmark-stop landmark-" + site.id + (active ? " is-selected" : "") + (completed ? " is-completed" : "") + (locked ? " is-locked" : "") + (site.boss ? " is-boss-stop" : "");
       const action = site.boss ? "select-boss" : "select-site";
       const displayName = site.name === "Programacion" ? "Programación" : site.name;
-      const badge = completed ? "✓" : locked ? "◇" : site.boss ? "♛" : site.icon;
-      const labelSide = index % 2 === 0 ? "bottom" : "top";
-      return '<button class="' + className + '" type="button" data-action="' + action + '" data-region="' + region.id + '" data-site="' + site.id + '" data-label-side="' + labelSide + '" style="--stop-x:' + point.x + '%;--stop-y:' + point.y + '%" aria-label="' + displayName + ' · ' + label + (site.boss ? ' · JEFE FINAL' : '') + '" title="' + displayName + ' · ' + label + '"' + (locked ? ' disabled aria-disabled="true"' : '') + '>' +
-        '<span class="treasure-pin"><span class="treasure-pin-number">' + String(index+1).padStart(2,"0") + '</span><span class="treasure-pin-icon">' + badge + '</span></span>' +
+      const labelSide = siteIndex % 2 === 0 ? "bottom" : "top";
+      const glyph = siteGlyphs[site.id] || "✦";
+      return '<button class="' + className + '" type="button" data-action="' + action + '" data-region="' + selectedRegion.id + '" data-site="' + site.id + '" data-label-side="' + labelSide + '" style="--stop-x:' + point.x + '%;--stop-y:' + point.y + '%" aria-label="' + displayName + ' · ' + label + (site.boss ? ' · JEFE FINAL' : '') + '" title="' + displayName + ' · ' + label + '"' + (locked ? ' disabled aria-disabled="true"' : '') + '>' +
+        '<span class="landmark-object"><span class="landmark-glyph">' + glyph + '</span>' + (completed ? '<span class="landmark-status">✓</span>' : locked ? '<span class="landmark-status">◇</span>' : '') + '</span>' +
         '<span class="treasure-stop-name"><strong>' + displayName + '</strong><small>' + (site.boss ? "JEFE FINAL" : label) + '</small></span></button>';
     }).join("");
-
-    const regionOffsets = [17,50,83];
-    const regionBannerMarkup = regions.map((region,index) => {
-      const title = region.name === "Baix Penedes" ? "Baix Penedès" : region.name;
-      const icon = region.id === "institute" ? "▤" : region.id === "baix-penedes" ? "♧" : "⌘";
-      return '<div class="treasure-region-banner region-banner-' + region.id + '" style="left:' + regionOffsets[index] + '%"><span>' + icon + '</span><strong>' + title + '</strong></div>';
-    }).join("");
-
-    const markerPosition = routePositions[selectedIndex] || routePositions[0];
-    const partyFaces = state.party.map((characterId) => characters.find((character) => character.id === characterId)).filter(Boolean).map((character) =>
-      '<span class="treasure-party-face" title="' + character.name + '"><img src="' + character.portrait + '" alt="" draggable="false"></span>'
-    ).join("");
-    const partyMarker = '<div class="treasure-party-marker" style="--party-x:' + markerPosition.x + '%;--party-y:' + Math.max(16,markerPosition.y-15) + '%" aria-label="Compañía en ' + selectedSite.name + '">' +
-      '<span class="treasure-party-label">COMPAÑÍA</span><span class="treasure-party-faces">' + partyFaces + '</span></div>';
-
+    const displayRegionName = selectedRegion.name === "Baix Penedes" ? "Baix Penedès" : selectedRegion.name;
+    const phaseLabel = "FASE " + String(regionIndex+1).padStart(2,"0") + " / 03";
+    const regionClass = "region-map-" + selectedRegion.id;
+    const selectedMap = '<section class="treasure-map ' + regionClass + '" aria-label="Mapa del tesoro: ' + displayRegionName + '">' +
+      pathMarkup +
+      '<div class="treasure-region-banner"><span>' + (selectedRegion.id === "institute" ? "▤" : selectedRegion.id === "baix-penedes" ? "♧" : "⌘") + '</span><strong>' + displayRegionName + '</strong></div>' +
+      stopsMarkup +
+      '<div class="treasure-party-marker" style="--party-x:' + routePositions[selectedIndex].x + '%;--party-y:' + Math.max(16,routePositions[selectedIndex].y-15) + '%" aria-label="Compañía en ' + selectedSite.name + '"><span class="treasure-party-label">COMPAÑÍA</span><span class="treasure-party-faces">' +
+      state.party.map((characterId) => characters.find((character) => character.id === characterId)).filter(Boolean).map((character) => '<span class="treasure-party-face" title="' + character.name + '"><img src="' + character.portrait + '" alt="" draggable="false"></span>').join("") +
+      '</span></div>' +
+      '</section>';
     const siteCompleted = state.visitedSites.includes(selectedSite.id);
     const detailType = selectedSite.boss ? (siteCompleted ? "JEFE DERROTADO" : "JEFE FINAL") : (siteCompleted ? "LOCALIZACIÓN SUPERADA" : "LOCALIZACIÓN");
     const detailAction = selectedSite.boss
@@ -1870,18 +1867,25 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       : (siteCompleted
           ? '<span class="progress-complete">✓ NIVEL SUPERADO</span>'
           : '<button class="game-action" type="button" data-action="enter-battle" data-site="' + selectedSite.id + '">ENTRAR EN SALA →</button>');
-    const progress = String(selectedIndex+1).padStart(2,"0") + " / " + String(routeStops.length).padStart(2,"0");
-    const selectedName = selectedSite.name === "Programacion" ? "Programación" : selectedSite.name;
-    const selectedRegionName = selectedRegion.name === "Baix Penedes" ? "Baix Penedès" : selectedRegion.name;
-
+    const previousPhase = regionIndex > 0
+      ? '<button class="game-action secondary route-phase-button" type="button" data-action="select-region" data-region="' + regions[regionIndex-1].id + '">← FASE ANTERIOR</button>'
+      : "";
+    const nextPhase = regionIndex < unlockedRegionIndex
+      ? '<button class="game-action route-phase-button" type="button" data-action="select-region" data-region="' + regions[regionIndex+1].id + '">PASAR A LA SIGUIENTE FASE →</button>'
+      : "";
+    const campaignComplete = regionIndex === regions.length-1 && siteCompleted && selectedSite.boss
+      ? '<span class="progress-complete route-campaign-complete">✦ CAMPAÑA COMPLETADA</span>'
+      : "";
+    const progress = String(selectedIndex+1).padStart(2,"0") + " / 04";
+    const phaseNav = previousPhase
+      ? '<div class="route-phase-nav">' + previousPhase + '</div>'
+      : "";
     return '<div class="campaign-page route-campaign-page">' +
-      '<div class="page-heading route-page-heading"><div><span class="section-eyebrow">CAMPAÑA · 3 ZONAS · 12 PARADAS</span><h2>Mapa de rutas</h2></div>' +
-      '<div class="route-map-heading-side"><span class="route-progress-counter">' + progress + '</span><span class="route-legend"><b class="legend-check">✓</b> SUPERADO <b class="legend-current">◉</b> EN CURSO <b class="legend-locked">◇</b> BLOQUEADO</span></div></div>' +
-      '<div class="route-map-scroll"><section class="treasure-map" aria-label="Mapa del tesoro con la ruta de la campaña">' +
-        pathMarkup + regionBannerMarkup + stopsMarkup + partyMarker +
-        '<section class="site-detail treasure-site-detail"><div class="route-selected-site"><span class="section-eyebrow">' + selectedRegionName.toUpperCase() + ' · ' + detailType + '</span><h3>' + selectedName + '</h3><small>' + selectedSite.kind + ' · PARADA ' + progress + '</small></div>' +
-          '<div class="site-detail-actions">' + detailAction + '<button class="game-action secondary" type="button" data-action="prepare-expedition">PREPARAR GRUPO</button></div></section>' +
-      '</section></div>' +
+      '<div class="page-heading route-page-heading"><div><span class="section-eyebrow">' + phaseLabel + ' · ' + completedCount + ' / 04 PARADAS SUPERADAS</span><h2>' + displayRegionName + '</h2></div>' +
+      '<div class="route-map-heading-side">' + phaseNav + '<span class="route-progress-counter">' + progress + '</span><span class="route-legend"><b class="legend-check">✓</b> SUPERADO <b class="legend-current">◉</b> EN CURSO <b class="legend-locked">◇</b> BLOQUEADO</span></div></div>' +
+      '<div class="route-map-scroll">' + selectedMap + '</div>' +
+      '<section class="site-detail treasure-site-detail"><div class="route-selected-site"><span class="section-eyebrow">' + displayRegionName.toUpperCase() + ' · ' + detailType + '</span><h3>' + (selectedSite.name === "Programacion" ? "Programación" : selectedSite.name) + '</h3><small>' + selectedSite.kind + ' · PARADA ' + progress + '</small></div>' +
+        '<div class="site-detail-actions">' + detailAction + '<button class="game-action secondary" type="button" data-action="prepare-expedition">PREPARAR GRUPO</button>' + nextPhase + campaignComplete + '</div></section>' +
       '<p class="campaign-notice">' + state.notice + '</p></div>';
   }
 
