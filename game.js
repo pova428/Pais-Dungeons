@@ -1,5 +1,5 @@
 import { characters, XP_THRESHOLDS } from "./src/data/heroes.js";
-import { regions } from "./src/data/world.js?v=082";
+import { regions } from "./src/data/world.js?v=083";
 import {
   EQUIPMENT_ITEMS,
   RARITY_ORDER,
@@ -1894,7 +1894,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const elapsed=Math.min(ROOM_LOADING_DURATION,Math.max(0,Date.now()-(Number(loading.startedAt)||Date.now())));
     const folder=site.boss ? "bosses" : "rooms";
     const imagePath='assets/loading/'+folder+'/'+site.id+'/screen-'+screen+'.png';
-    const image='<div class="room-loading-image-slot"><img class="room-loading-slide slide-'+screen+'" src="'+imagePath+'" alt="" onerror="this.remove();this.parentElement.classList.add(\'is-empty\')"><div class="room-loading-image-empty"><span>HUECO PARA EL FONDO</span><code>'+imagePath+'</code></div></div>';
+    const image='<div class="room-loading-image-slot"><img class="room-loading-slide slide-'+screen+'" src="'+imagePath+'" alt="" onload="this.parentElement.classList.add(\'has-image\')"><div class="room-loading-image-empty"><span>HUECO PARA EL FONDO</span><code>'+imagePath+'</code></div></div>';
     return '<section class="room-loading-page '+(site.boss?"is-boss-loading":"is-room-loading")+'" role="dialog" aria-modal="true" aria-label="Pantalla de carga">' +
       '<div class="room-loading-art">'+image+'<div class="room-loading-shade"></div><div class="room-loading-copy"><span class="section-eyebrow">'+(site.boss?"ENCUENTRO DE JEFE":"PREPARANDO LA EXPEDICIÓN")+'</span><h2>'+site.name+'</h2><p>'+region.name+' · PANTALLA '+screen+' DE '+count+'</p></div></div>' +
       '<div class="room-loading-progress" aria-hidden="true"><div class="room-loading-progress-fill" style="animation-delay:-'+elapsed+'ms"></div></div>' +
