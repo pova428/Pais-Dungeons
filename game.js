@@ -15,8 +15,8 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
 (() => {
   "use strict";
 
-  // Temporalmente activo para revisar las animaciones y rutas antes de devolver la progresión normal.
-  const ANIMATION_TEST_MODE = true;
+  // Progresión normal: la siguiente fase se desbloquea al completar la zona actual.
+  const ANIMATION_TEST_MODE = false;
   const PNG_HERO_IDS = new Set(["guardian","duelist","arcanist","tracker","alchemist"]);
 
   const screen = document.getElementById("game-screen");
@@ -1410,10 +1410,10 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
 
   function getUnlockedRegionIndex(completedSites) {
     if (ANIMATION_TEST_MODE) return regions.length - 1;
+    const completed = completedSites || state.visitedSites || [];
     let unlocked = 0;
     for (let i = 0; i < regions.length - 1; i += 1) {
-      const boss = regions[i].sites.find((site) => site.boss);
-      if (boss && completedSites.includes(boss.id)) unlocked = i + 1;
+      if (regions[i].sites.every((site) => completed.includes(site.id))) unlocked = i + 1;
       else break;
     }
     return unlocked;
