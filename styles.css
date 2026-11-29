@@ -6898,3 +6898,15 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
 .room-loading-shade { z-index:2; }
 .room-loading-copy { z-index:3; }
 .room-loading-footer,.room-loading-progress { z-index:4; }
+
+
+/* Build 083: muestra las ubicaciones de arte vacías hasta que cargue una imagen. */
+.battle-room-wall { z-index:0 !important; }
+.battle-room-wall.is-empty .battle-image-empty { display:grid !important; }
+.battle-image-empty { z-index:1 !important; }
+.room-loading-image-empty { z-index:1;display:grid; }
+.room-loading-image-slot.has-image .room-loading-image-empty { display:none; }
+.room-loading-shade { z-index:0; }
+.room-loading-copy { z-index:3; }
+.battle-room-wall .battle-image-empty { display:grid !important; }
+.battle-room-wall.has-image .battle-image-empty { display:none !important; }
