@@ -6453,3 +6453,37 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
   .battle-ally.battle-hero-arcanist .battle-character-visual.is-png-hero-sprite { transform:scale(1.24) !important; }
   .battle-ally.battle-hero-tracker .battle-character-visual.is-png-hero-sprite { transform:scale(1.14) !important; }
 }
+
+/* Build 070: sombra ceñida al área del jefe y ajuste vertical de Igor. */
+.battle-enemy.is-boss .battle-unit-art::before,
+.battle-enemy.is-boss .battle-unit-art::after {
+  content:none !important;
+  display:none !important;
+}
+.battle-boss-visual { isolation:isolate;overflow:visible; }
+.battle-boss-visual::before {
+  content:"";position:absolute;z-index:0;left:8%;right:8%;top:5%;bottom:0;
+  pointer-events:none;
+  background:radial-gradient(ellipse 62% 72% at 50% 62%,rgba(0,0,0,.66) 0%,rgba(0,0,0,.44) 42%,rgba(0,0,0,.15) 76%,transparent 100%);
+}
+.battle-stage.is-boss-action::after {
+  background:radial-gradient(ellipse 30% 54% at 78% 48%,rgba(255,43,46,.18),transparent 80%);
+}
+.battle-ally.battle-hero-arcanist .battle-character-visual.is-png-hero-sprite {
+  transform:scale(1.62,1.78) !important;
+}
+@media(max-width:1150px) {
+  .battle-ally.battle-hero-arcanist .battle-character-visual.is-png-hero-sprite {
+    transform:scale(1.45,1.6) !important;
+  }
+}
+@media(max-width:760px) {
+  .battle-ally.battle-hero-arcanist .battle-character-visual.is-png-hero-sprite {
+    transform:scale(1.3,1.44) !important;
+  }
+}
+@media(max-width:420px) {
+  .battle-ally.battle-hero-arcanist .battle-character-visual.is-png-hero-sprite {
+    transform:scale(1.24,1.37) !important;
+  }
+}
