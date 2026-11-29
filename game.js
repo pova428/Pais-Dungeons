@@ -1,5 +1,5 @@
 import { characters, XP_THRESHOLDS } from "./src/data/heroes.js";
-import { regions } from "./src/data/world.js?v=087";
+import { regions } from "./src/data/world.js?v=088";
 import {
   EQUIPMENT_ITEMS,
   RARITY_ORDER,
@@ -773,6 +773,25 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     if(!battle || battle.status!=="active" || !battle.actionAnimation) return;
     const animation=battle.actionAnimation;
 
+    if(animation.side==="ally" && animation.actorId==="guardian") {
+      const currentFrame=Math.min(GUARDIAN_ANIMATION_FRAME_COUNT,Math.max(1,Number(animation.spriteFrame)||1));
+      if(currentFrame<GUARDIAN_ANIMATION_FRAME_COUNT) {
+        animation.spriteFrame=currentFrame+1;
+        if(animation.spriteFrame===4 && !animation.resolved) {
+          const character=characters.find((entry)=>entry.id===animation.actorId);
+          const skill=animation.actionId===BASIC_ATTACK.id ? BASIC_ATTACK : character && character.skills.find((entry)=>entry.id===animation.actionId);
+          if(character && skill) animation.freshShieldIds=resolvePlayerSkillEffect(character,skill,animation.targetId);
+          animation.resolved=true;
+        }
+        animation.frame=animation.spriteFrame<=3 ? 1 : animation.spriteFrame<=7 ? 2 : 3;
+        animation.phaseStartedAt=Date.now();
+        saveState();
+        renderCampaign();
+        scheduleBattleActionStep(getBattleActionRemainingDelay(animation));
+        return;
+      }
+    }
+
     if(animation.frame===1) {
       animation.frame=2;
       animation.phaseStartedAt=Date.now();
@@ -1045,6 +1064,8 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   let roomLoadingTimer = null;
   let bossAttackPlaybackTimer = null;
   const bossAttackPreloadCache = new Map();
+  const heroAnimationPreloadCache = new Map();
+  const GUARDIAN_ANIMATION_FRAME_COUNT = 10;
   const battleFloatTimers = new WeakMap();
   const ROOM_LOADING_DURATION = 30000;
   const BATTLE_ACTION_FRAME_DELAY = 520;
@@ -1071,6 +1092,11 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   }
   function getBattleActionStepDuration(animation) {
     if (!animation) return BATTLE_ACTION_FRAME_DELAY;
+    if (animation.side==="ally" && animation.actorId==="guardian" && animation.spriteFrame) {
+      if(animation.spriteFrame<=3) return 173;
+      if(animation.spriteFrame<=7) return 130;
+      return 147;
+    }
     if (animation.side === "enemy") {
       if (isBossAttackAnimation(animation)) {
         if (animation.frame === 1) return BATTLE_BOSS_ATTACK_PREPARE_DELAY;
@@ -1175,8 +1201,22 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     if(!character) return "";
     const validAction=actionId==="idle" || actionId===BASIC_ATTACK.id || character.skills.some((skill)=>skill.id===actionId);
     const frameNumber=Math.floor(Number(frame));
-    if(!validAction || ![1,2,3].includes(frameNumber)) return "";
-    return "assets/battles/animations/heroes/"+heroId+"/"+actionId+"/frame-0"+frameNumber+".png";
+    const maxFrame=heroId==="guardian" ? GUARDIAN_ANIMATION_FRAME_COUNT : 3;
+    if(!validAction || frameNumber<1 || frameNumber>maxFrame) return "";
+    return "assets/battles/animations/heroes/"+heroId+"/"+actionId+"/frame-"+String(frameNumber).padStart(2,"0")+".png";
+  }
+
+  function preloadGuardianAnimationFrames(heroId,actionId) {
+    if(heroId!=="guardian" || typeof Image!=="function") return;
+    for(let frame=1;frame<=GUARDIAN_ANIMATION_FRAME_COUNT;frame++) {
+      const src=getHeroAnimationFrameUrl(heroId,actionId,frame);
+      if(!src || heroAnimationPreloadCache.has(src)) continue;
+      const preload=new Image();
+      preload.decoding="async";
+      heroAnimationPreloadCache.set(src,preload);
+      preload.onerror=()=>heroAnimationPreloadCache.delete(src);
+      preload.src=src;
+    }
   }
 
   function getBossAnimationFrameCount(enemy,sequence) {
@@ -1385,6 +1425,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   function startBattleAction(side,actorId,actionId,targetId,targetType) {
     const battle=state && state.battle;
     if (!battle || battle.status!=="active" || battle.actionAnimation) return;
+    if(side==="ally" && actorId==="guardian") preloadGuardianAnimationFrames(actorId,actionId);
     const targets=[];
     if (side==="ally") {
       const actor=characters.find((entry)=>entry.id===actorId);
@@ -1405,7 +1446,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     }
     battle.actionAnimation={
       side,actorId,actionId,targetId:targetId || null,targetType:targetType || null,
-      frame:1,startedAt:Date.now(),phaseStartedAt:Date.now(),resolved:false,targets,fx:getBattleAnimationFx(actionId,side,actorId),
+      frame:1,spriteFrame:side==="ally" && actorId==="guardian" ? 1 : null,startedAt:Date.now(),phaseStartedAt:Date.now(),resolved:false,targets,fx:getBattleAnimationFx(actionId,side,actorId),
       freshShieldIds:[]
     };
     battle.pendingSkillId=null;
@@ -1757,10 +1798,11 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     }).join("");
     const portraitImage = selected.portrait ? '<img class="character-portrait-art" src="' + selected.portrait + '" alt="Retrato pixel art de ' + selected.name + ' ' + selected.title + '" loading="eager" onerror="this.remove()">' : "";
     const hasPngHeroAnimations=PNG_HERO_IDS.has(selected.id);
+    const previewFrameCount=selected.id==="guardian" ? GUARDIAN_ANIMATION_FRAME_COUNT : 3;
     const spriteMarkup = hasPngHeroAnimations
-      ? '<div class="hero-png-preview'+(" hero-preview-"+selected.id+(selected.id==="guardian"?" is-guardian-png":""))+'" aria-label="Animación pixel art de '+selected.name+'">'+[1,2,3].map((frame)=>'<img class="hero-preview-frame preview-frame-'+frame+'" src="assets/battles/animations/heroes/'+selected.id+'/idle/frame-0'+frame+'.png" alt="" draggable="false" onload="this.parentElement.parentElement.classList.add(&quot;has-png-sprite&quot;)" onerror="this.remove()">').join("")+'</div>'
+      ? '<div class="hero-png-preview'+(" hero-preview-"+selected.id+(selected.id==="guardian"?" is-guardian-png":""))+'" aria-label="Animación pixel art de '+selected.name+'">'+Array.from({length:previewFrameCount},(_,index)=>index+1).map((frame)=>'<img class="hero-preview-frame preview-frame-'+frame+'" src="assets/battles/animations/heroes/'+selected.id+'/idle/frame-'+String(frame).padStart(2,"0")+'.png" alt="" draggable="false" onload="this.parentElement.parentElement.classList.add(&quot;has-png-sprite&quot;)" onerror="this.remove()">').join("")+'</div>'
       : selected.sprites ? '<img class="sprite-load-probe" src="' + selected.sprites + '" alt="" onload="this.parentElement.classList.add(&quot;has-sprite&quot;);this.remove()" onerror="this.parentElement.classList.add(&quot;no-sprite&quot;);this.remove()"><div class="character-sprite-animation" style="background-image:url(' + selected.sprites + ')"></div>' : "";
-    const spriteNote = hasPngHeroAnimations ? "REPOSO PNG ×3 · ATAQUES PNG ×3" : "ANIMACIONES POR AÑADIR";
+    const spriteNote = hasPngHeroAnimations ? (selected.id==="guardian" ? "REPOSO PNG ×10 · ATAQUES PNG ×10" : "REPOSO PNG ×3 · ATAQUES PNG ×3") : "ANIMACIONES POR AÑADIR";
     const skills = selected.skills.map((skill) => {
       const unlocked = isSkillUnlocked(selected.id,skill,level);
       return '<div class="character-skill ' + (unlocked ? "is-ready" : "is-locked") + '">' +
@@ -1986,9 +2028,11 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         const offset=((floatIndex%3)-1)*18;
         return '<span class="battle-floating-number is-'+number.type+'" style="--float-offset:'+offset+'px;animation-delay:-'+animationDelay+'ms" data-float-id="'+number.id+'">'+(number.type==="heal"?"+":number.type==="shield"?"✦ ":"−")+number.amount+(number.type==="shield"?" ESCUDO":"")+'</span>';
       }).join("");
-      const spriteMarkup=isAttacking ? '<img class="battle-action-sprite hero-action-sprite" src="'+getHeroAnimationFrameUrl(id,animation.actionId,animation.frame)+'" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-action-sprite&quot;)" onerror="this.remove()">' : "";
+      const heroSpriteFrame=isAttacking ? (id==="guardian" ? animation.spriteFrame : animation.frame) : 1;
+      const spriteMarkup=isAttacking ? '<img class="battle-action-sprite hero-action-sprite" src="'+getHeroAnimationFrameUrl(id,animation.actionId,heroSpriteFrame)+'" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-action-sprite&quot;)" onerror="this.remove()">' : "";
+      const idleFrameCount=id==="guardian" ? GUARDIAN_ANIMATION_FRAME_COUNT : 3;
       const idleMarkup=!isAttacking && !isHit && currentHp>0
-        ? '<div class="battle-idle-frames" aria-hidden="true">'+[1,2,3].map((frame)=>'<img class="battle-idle-frame idle-frame-'+frame+'" src="'+getHeroAnimationFrameUrl(id,"idle",frame)+'" alt="" draggable="false" onload="this.parentElement.dataset.loaded=String((Number(this.parentElement.dataset.loaded)||0)+1);if(Number(this.parentElement.dataset.loaded)>=3)this.parentElement.parentElement.classList.add(&quot;has-idle-sprite&quot;)" onerror="this.remove()">').join("")+'</div>'
+        ? '<div class="battle-idle-frames" aria-hidden="true">'+Array.from({length:idleFrameCount},(_,index)=>index+1).map((frame)=>'<img class="battle-idle-frame idle-frame-'+frame+'" src="'+getHeroAnimationFrameUrl(id,"idle",frame)+'" alt="" draggable="false" onload="this.parentElement.dataset.loaded=String((Number(this.parentElement.dataset.loaded)||0)+1);if(Number(this.parentElement.dataset.loaded)>=3)this.parentElement.parentElement.classList.add(&quot;has-idle-sprite&quot;)" onerror="this.remove()">').join("")+'</div>'
         : "";
       const supportTargetsThisAlly=Boolean(animation && animation.side==="ally" && animation.frame<=2 && (animation.targets||[]).some((target)=>target.side==="ally" && target.id===id));
       let supportFxMarkup="";

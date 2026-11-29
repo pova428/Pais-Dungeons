@@ -1,3 +1,11 @@
+## Build 088 — Pol ampliado a diez cuadros
+
+- Se amplían a diez PNG las animaciones de Pol (`guardian`): reposo, ataque básico, `arcane-bolt`, `burn-mark` y `nova`.
+- Se conservan las tres poses originales sin alterar sus píxeles; se distribuyen en diez posiciones con retenciones equilibradas. El reposo vuelve al primer cuadro para cerrar el bucle.
+- El juego reproduce diez cuadros solo para Pol. Salim, Igor, Iván, Alex, los enemigos y los jefes conservan su animación y ritmo actuales.
+
+---
+
 ## Build 087 — fondos regionales sin mapa antiguo
 
 - Se elimina el fondo panorámico antiguo que quedaba por debajo de los mapas regionales y el recorte CSS que lo desplazaba.
