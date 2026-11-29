@@ -1808,7 +1808,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     }
     const routePositionsByRegion = {
       institute:[{x:15,y:60},{x:38,y:43},{x:62,y:62},{x:85,y:43}],
-      "baix-penedes":[{x:15,y:45},{x:38,y:63},{x:62,y:43},{x:85,y:62}],
+      "baix-penedes":[{x:15,y:34},{x:38,y:34},{x:62,y:34},{x:85,y:34}],
       steam:[{x:15,y:59},{x:38,y:43},{x:62,y:62},{x:85,y:43}]
     };
     const routePositions = routePositionsByRegion[selectedRegion.id] || routePositionsByRegion.institute;
@@ -1843,7 +1843,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const className = "treasure-stop landmark-stop landmark-" + site.id + (active ? " is-selected" : "") + (completed ? " is-completed" : "") + (locked ? " is-locked" : "") + (site.boss ? " is-boss-stop" : "");
       const action = site.boss ? "select-boss" : "select-site";
       const displayName = site.name === "Programacion" ? "Programación" : site.name;
-      const labelSide = siteIndex % 2 === 0 ? "bottom" : "top";
+      const labelSide = selectedRegion.id === "baix-penedes" ? "top" : siteIndex % 2 === 0 ? "bottom" : "top";
       const glyph = siteGlyphs[site.id] || "✦";
       return '<button class="' + className + '" type="button" data-action="' + action + '" data-region="' + selectedRegion.id + '" data-site="' + site.id + '" data-label-side="' + labelSide + '" style="--stop-x:' + point.x + '%;--stop-y:' + point.y + '%" aria-label="' + displayName + ' · ' + label + (site.boss ? ' · JEFE FINAL' : '') + '" title="' + displayName + ' · ' + label + '"' + (locked ? ' disabled aria-disabled="true"' : '') + '>' +
         '<span class="landmark-object"><span class="landmark-glyph">' + glyph + '</span>' + (completed ? '<span class="landmark-status">✓</span>' : locked ? '<span class="landmark-status">◇</span>' : '') + '</span>' +
