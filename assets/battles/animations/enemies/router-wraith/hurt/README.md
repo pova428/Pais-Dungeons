@@ -1,9 +1,8 @@
-# Espectro del router · Daño recibido
+# Isma · daño recibido
 
-Sube aquí 10 frames PNG consecutivos. Cada frame se reproduce durante 100 ms cuando el jefe recibe daño.
+Esta carpeta usa 10 frames consecutivos al recibir daño. Cada frame permanece 100 ms.
 
-Ruta: `assets/battles/animations/enemies/router-wraith/hurt/`
+Nombres: `frame-01.png` a `frame-10.png`.
+Ruta: `assets/battles/animations/enemies/router-wraith/hurt/`.
 
-Nombres exactos: `frame-01.png` … `frame-10.png`. Formato PNG RGBA transparente de 512 × 512 px o 512 × 640 px. Mantén la misma escala y la misma línea de suelo en todos los frames. El jefe debe mirar hacia la izquierda.
-
-Pulsa **Add file → Upload files** para subirlos a esta carpeta y haz Commit changes en `main`.
+PNG transparente de 128 × 128 px. Mantén el mismo encuadre en todos los frames; Isma mira hacia la izquierda.

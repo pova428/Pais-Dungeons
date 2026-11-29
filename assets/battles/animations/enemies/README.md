@@ -1,28 +1,21 @@
 # Animaciones de enemigos
 
 Los enemigos normales usan una animación de ataque de tres PNG:
-
 `assets/battles/animations/enemies/<enemy-id>/attack/frame-01.png` hasta `frame-03.png`.
 
 ## Jefes
 
-Los jefes ya no muestran la figura provisional ni una imagen estática. Su sprite se carga de estas carpetas y cada jefe usa un único enemigo en la sala:
+Cada sala de jefe contiene un solo enemigo. La plantilla general usa tres frames de reposo y tres por ataque; todos los jefes tienen diez frames de daño recibido.
 
-- `router-wraith` — Espectro del router (Redes)
-- `sushi-chef` — El chef de la última mesa
-- `club-master` — Maestro de Clubes
+### Isma · Redes
 
-Dentro de la carpeta de cada jefe, prepara estas secuencias:
+Isma conserva el identificador interno `router-wraith` para mantener las rutas del juego. Su carpeta contiene:
 
-- `idle/`: 3 frames de respiración; se repiten en bucle.
-- `attack/`, `attack-2/` y `attack-3/`: 3 frames por ataque. El jefe los alterna en orden en cada turno.
-- `hurt/`: 10 frames al recibir daño; cada frame dura 100 ms.
-- `downed/`: 3 frames al caer. La última pose queda visible al terminar.
+- `idle/frame-01.png`: pose neutral, con respiración suave aplicada por el juego.
+- `attack/`, `attack-2/`, `attack-3/`: diez frames cada uno; se reproducen en orden durante el ataque.
+- `hurt/`: diez frames consecutivos al recibir daño, 100 ms por frame.
+- `downed/`: diez frames al ser derrotado; al finalizar queda visible el frame 10.
 
-Ejemplo para el jefe de Redes: `assets/battles/animations/enemies/router-wraith/idle/frame-01.png`. Las carpetas ya están preparadas con un README en cada ruta.
+Todos los PNG de Isma son transparentes, de 128 × 128 px, y miran hacia la izquierda. La barra de vida pertenece al panel del jefe en la parte superior; no la dibujes dentro de los sprites.
 
-## Formato
-
-Usa PNG RGBA transparente de 512 × 512 px o 512 × 640 px. Conserva el mismo lienzo, tamaño, escala y línea de suelo en todos los frames de una secuencia. Los enemigos miran hacia la izquierda. No dibujes números, barras de vida ni destellos del combate en el sprite.
-
-En los ataques, los frames son preparación, impacto y recuperación. El daño recibido tiene diez frames seguidos; el derribo se reproduce una vez y termina en la pose final. Sube los PNG con los nombres exactos de la guía a su carpeta correspondiente desde **Add file → Upload files** y haz Commit changes en `main`.
+Los otros jefes conservan su secuencia de tres frames para reposo, ataques y derribo. Mantén en cada secuencia un lienzo y una línea de suelo consistentes.

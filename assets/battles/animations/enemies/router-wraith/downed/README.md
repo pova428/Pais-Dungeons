@@ -1,9 +1,8 @@
-# Espectro del router · Derribado
+# Isma · derribado
 
-Sube aquí 3 frames PNG. La secuencia se reproduce una vez y la pose del frame 03 queda visible al terminar.
+Esta carpeta usa 10 frames al derrotar al jefe. La secuencia se reproduce una vez durante 1,4 segundos y la pose final del frame 10 queda visible.
 
-Ruta: `assets/battles/animations/enemies/router-wraith/downed/`
+Nombres: `frame-01.png` a `frame-10.png`.
+Ruta: `assets/battles/animations/enemies/router-wraith/downed/`.
 
-Nombres exactos: `frame-01.png` … `frame-03.png`. Formato PNG RGBA transparente de 512 × 512 px o 512 × 640 px. Mantén la misma escala y la misma línea de suelo en todos los frames. El jefe debe mirar hacia la izquierda.
-
-Pulsa **Add file → Upload files** para subirlos a esta carpeta y haz Commit changes en `main`.
+PNG transparente de 128 × 128 px. Mantén el mismo encuadre en todos los frames; Isma mira hacia la izquierda.

@@ -1013,6 +1013,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   const BOSS_HURT_DURATION = 1000;
   const BOSS_DOWNED_FRAME_COUNT = 3;
   const BOSS_DOWNED_DURATION = 1140;
+  const BOSS_ACTION_DURATION = BATTLE_ENEMY_PREPARE_DELAY + BATTLE_ENEMY_IMPACT_DELAY + BATTLE_ENEMY_RECOVERY_DELAY;
   function getBattleActionStepDuration(animation) {
     if (!animation) return BATTLE_ACTION_FRAME_DELAY;
     if (animation.side === "enemy") {
@@ -1118,29 +1119,51 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     return "assets/battles/animations/heroes/"+heroId+"/"+actionId+"/frame-0"+frameNumber+".png";
   }
 
+  function getBossAnimationFrameCount(enemy,sequence) {
+    if(sequence==="hurt") return BOSS_HURT_FRAME_COUNT;
+    if(sequence==="idle") return Math.max(1,Number(enemy && enemy.idleFrames)||3);
+    return Math.max(1,Number(enemy && enemy.animationFrames)||3);
+  }
+
+  function getBossAnimationDuration(enemy,sequence) {
+    if(sequence==="hurt") return BOSS_HURT_DURATION;
+    if(sequence==="downed") return Math.max(1,Number(enemy && enemy.downedDuration)||BOSS_DOWNED_DURATION);
+    return BOSS_ACTION_DURATION;
+  }
+
   function getBossAnimationFrameUrl(enemy,sequence,frame) {
     const allowedSequences=["idle","attack","attack-2","attack-3","hurt","downed"];
-    const maxFrame=sequence==="hurt"?BOSS_HURT_FRAME_COUNT:3;
+    const maxFrame=getBossAnimationFrameCount(enemy,sequence);
     const frameNumber=Math.floor(Number(frame));
     if(!enemy || !enemy.boss || !allowedSequences.includes(sequence) || frameNumber<1 || frameNumber>maxFrame) return "";
     return "assets/battles/animations/enemies/"+enemy.id+"/"+sequence+"/frame-"+String(frameNumber).padStart(2,"0")+".png";
   }
 
   function renderBossAnimation(enemy,animation) {
-    const image=(sequence,frame,className)=>{
+    const image=(sequence,frame,className,inlineStyle)=>{
       const src=getBossAnimationFrameUrl(enemy,sequence,frame);
-      return '<img class="battle-boss-frame '+className+'" src="'+src+'" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-sprite&quot;)" onerror="this.remove()">';
+      return '<img class="battle-boss-frame '+className+'" src="'+src+'" alt="" draggable="false"'+(inlineStyle?' style="'+inlineStyle+'"':"")+' onload="this.parentElement.classList.add(&quot;has-sprite&quot;)" onerror="this.remove()">';
     };
+    const bossClass=enemy.id==="router-wraith"?" is-isma":"";
     const empty='<div class="battle-boss-empty"><span>ANIMACIÓN PENDIENTE</span><small>assets/battles/animations/enemies/'+enemy.id+'/</small></div>';
-    const frames=(sequence,count,prefix)=>Array.from({length:count},(_,index)=>image(sequence,index+1,prefix+"-"+String(index+1).padStart(2,"0"))).join("");
+    const frames=(sequence,count,prefix,elapsed=0)=>Array.from({length:count},(_,index)=>{
+      const frame=index+1;
+      const frameClass=prefix+"-"+String(frame).padStart(2,"0");
+      const frameDelay=sequence.startsWith("attack")?(index*BOSS_ACTION_DURATION/count)-elapsed:0;
+      const style=sequence.startsWith("attack")?"--boss-frame-delay:"+frameDelay+"ms":"";
+      return image(sequence,frame,frameClass,style);
+    }).join("");
 
     if(enemy.hp<=0) {
       const started=Number(enemy.downedAnimationStartedAt)||0;
-      const elapsed=started?Math.max(0,Date.now()-started):BOSS_DOWNED_DURATION;
-      if(elapsed>=BOSS_DOWNED_DURATION) {
-        return '<div class="battle-boss-visual is-defeated" aria-hidden="true">'+image("downed",BOSS_DOWNED_FRAME_COUNT,"downed-frame-03")+empty+'</div>';
+      const duration=getBossAnimationDuration(enemy,"downed");
+      const elapsed=started?Math.max(0,Date.now()-started):duration;
+      const frameCount=getBossAnimationFrameCount(enemy,"downed");
+      if(elapsed>=duration) {
+        const finalFrame=String(frameCount).padStart(2,"0");
+        return '<div class="battle-boss-visual is-defeated'+bossClass+'" aria-hidden="true">'+image("downed",frameCount,"downed-frame-"+finalFrame)+empty+'</div>';
       }
-      return '<div class="battle-boss-visual is-downed" style="--boss-sequence-delay:-'+elapsed+'ms" aria-hidden="true">'+frames("downed",BOSS_DOWNED_FRAME_COUNT,"downed-frame")+empty+'</div>';
+      return '<div class="battle-boss-visual is-downed'+bossClass+'" style="--boss-sequence-delay:-'+elapsed+'ms;--boss-sequence-duration:'+duration+'ms" aria-hidden="true">'+frames("downed",frameCount,"downed-frame")+empty+'</div>';
     }
 
     const attackMatch=animation && animation.side==="enemy" && animation.actorId===enemy.id
@@ -1149,19 +1172,25 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     if(attackMatch) {
       const attackNumber=Number(attackMatch[1]);
       const folder=attackNumber===1?"attack":"attack-"+attackNumber;
+      const frameCount=getBossAnimationFrameCount(enemy,folder);
+      if(frameCount>3) {
+        const started=Number(animation.startedAt)||Date.now();
+        const elapsed=Math.max(0,Math.min(BOSS_ACTION_DURATION,Date.now()-started));
+        return '<div class="battle-boss-visual is-attack'+bossClass+'" aria-hidden="true">'+frames(folder,frameCount,"attack-frame",elapsed)+empty+'</div>';
+      }
       const frame=Math.min(3,Math.max(1,Number(animation.frame)||1));
-      return '<div class="battle-boss-visual is-attack" aria-hidden="true">'+image(folder,frame,"attack-frame")+empty+'</div>';
+      return '<div class="battle-boss-visual is-attack'+bossClass+'" aria-hidden="true">'+image(folder,frame,"attack-frame")+empty+'</div>';
     }
 
     const damagedAt=Number(enemy.damageAnimationStartedAt)||0;
-    const hurtElapsed=damagedAt?Math.max(0,Date.now()-damagedAt):BOSS_HURT_DURATION;
-    if(damagedAt && hurtElapsed<BOSS_HURT_DURATION) {
-      return '<div class="battle-boss-visual is-hurt" style="--boss-sequence-delay:-'+hurtElapsed+'ms" aria-hidden="true">'+frames("hurt",BOSS_HURT_FRAME_COUNT,"hurt-frame")+empty+'</div>';
+    const hurtDuration=getBossAnimationDuration(enemy,"hurt");
+    const hurtElapsed=damagedAt?Math.max(0,Date.now()-damagedAt):hurtDuration;
+    if(damagedAt && hurtElapsed<hurtDuration) {
+      return '<div class="battle-boss-visual is-hurt'+bossClass+'" style="--boss-sequence-delay:-'+hurtElapsed+'ms" aria-hidden="true">'+frames("hurt",getBossAnimationFrameCount(enemy,"hurt"),"hurt-frame")+empty+'</div>';
     }
 
-    return '<div class="battle-boss-visual is-idle" aria-hidden="true">'+frames("idle",3,"idle-frame")+empty+'</div>';
+    return '<div class="battle-boss-visual is-idle'+bossClass+'" aria-hidden="true">'+frames("idle",getBossAnimationFrameCount(enemy,"idle"),"idle-frame")+empty+'</div>';
   }
-
   function scheduleBattleActionStep(delay) {
     if (battleActionTimer!==null) window.clearTimeout(battleActionTimer);
     battleActionTimer=window.setTimeout(()=>{
@@ -1789,16 +1818,23 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       if(spellTargetsThisEnemy && animation.actorId==="arcanist" && animation.actionId==="life-drain") spellMarkup=animation.frame===1?'<div class="battle-spell-vfx spell-life-sip"><i></i><b></b></div>':'<div class="battle-spell-vfx spell-hit-burst spell-hit-drain"><i></i><b></b></div>';
       if(spellTargetsThisEnemy && animation.actorId==="alchemist" && animation.actionId==="field-finish") spellMarkup=animation.frame===1?'<div class="battle-spell-vfx spell-poison-cloud"><i></i><b></b></div>':'<div class="battle-spell-vfx spell-hit-burst spell-hit-poison"><i></i><b></b></div>';
       const impactMarkup=isHit ? '<span class="battle-impact-burst effect-'+animation.fx+'"></span>' : "";
-      return '<article class="battle-unit battle-enemy battle-enemy-'+enemy.id+(enemy.boss?" is-boss":"")+(enemy.hp<=0?" is-fallen":"")+(isTarget?" is-targetable":"")+(activeEnemy?" is-active-turn":"")+(isAttacking?" is-attacking":"")+(isWindingUp?" is-winding-up":"")+(isImpactFrame?" is-impact-frame":"")+(isHit?" is-hit":"")+'" '+targetAttrs+'>' +
+      const statusMarkup=
+        (enemy.burn>0?'<small class="battle-status-tag">QUEMADURA '+enemy.burn+'</small>':"")+
+        (enemy.poison>0?'<small class="battle-poison-tag">VENENO '+enemy.poison+' TURNOS</small>':"")+
+        (enemy.stun>0?'<small class="battle-stun-tag">DERRIBADO · PIERDE TURNO</small>':"");
+      const enemyInfoMarkup=enemy.boss
+        ? '<div class="battle-unit-info battle-boss-info"><span class="battle-boss-eyebrow">'+enemy.role+'</span><div class="battle-unit-name"><strong>'+enemy.name+'</strong></div>' +
+            '<div class="battle-unit-life"><span>♥ VIDA DEL JEFE</span><b>'+enemy.hp+'/'+enemy.maxHp+'</b></div><div class="battle-hp-track enemy-hp-track"><i style="width:'+ratio+'%"></i></div>'+statusMarkup+
+          '</div>'
+        : '<div class="battle-unit-info"><div class="battle-unit-name"><strong>'+enemy.name+'</strong></div>' +
+            '<div class="battle-unit-life"><span>♥ PV</span><b>'+enemy.hp+'/'+enemy.maxHp+'</b></div><div class="battle-hp-track enemy-hp-track"><i style="width:'+ratio+'%"></i></div>'+statusMarkup+
+          '</div>';
+      return '<article class="battle-unit battle-enemy battle-enemy-'+enemy.id+(enemy.boss?" is-boss":"")+(enemy.id==="router-wraith"?" battle-enemy-isma":"")+(enemy.hp<=0?" is-fallen":"")+(isTarget?" is-targetable":"")+(activeEnemy?" is-active-turn":"")+(isAttacking?" is-attacking":"")+(isWindingUp?" is-winding-up":"")+(isImpactFrame?" is-impact-frame":"")+(isHit?" is-hit":"")+'" '+targetAttrs+'>' +
+        (enemy.boss?enemyInfoMarkup:"")+
         '<div class="battle-unit-art"><span class="battle-unit-index">E0'+(index+1)+'</span>' +
           enemyVisualMarkup+spellMarkup+impactMarkup+floatingMarkup+
           '<span class="battle-unit-role">'+enemy.role+'</span></div>' +
-        '<div class="battle-unit-info"><div class="battle-unit-name"><strong>'+enemy.name+'</strong></div>' +
-          '<div class="battle-unit-life"><span>♥ PV</span><b>'+enemy.hp+'/'+enemy.maxHp+'</b></div><div class="battle-hp-track enemy-hp-track"><i style="width:'+ratio+'%"></i></div>' +
-          (enemy.burn>0?'<small class="battle-status-tag">QUEMADURA '+enemy.burn+'</small>':"")+
-          (enemy.poison>0?'<small class="battle-poison-tag">VENENO '+enemy.poison+' TURNOS</small>':"")+
-          (enemy.stun>0?'<small class="battle-stun-tag">DERRIBADO · PIERDE TURNO</small>':"")+
-        '</div></article>';
+        (enemy.boss?"":enemyInfoMarkup)+'</article>';
     }).join("");
 
     const availableSkills=activeHero ? [BASIC_ATTACK].concat(activeHero.skills) : [];
@@ -1840,10 +1876,10 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       '<section class="battle-stage '+(battle.actionAnimation && battle.actionAnimation.frame===2?'is-impacting fx-'+battle.actionAnimation.fx:'')+'" aria-label="Campo de batalla por turnos">'+
         '<div class="battle-room-wall battle-room-'+site.id+'"><img class="battle-scene-image" src="assets/battles/backgrounds/'+site.id+'.jpg" alt="" onerror="this.remove()"></div>'+stageSpellMarkup+
         '<div class="battle-stage-topline"><span>COMPAÑÍA <b>‹</b> ENEMIGOS</span><span>UNA SOLA SALA · ENCUENTRO '+(battle.status==="active"?"ACTIVO":battle.status==="victory"?"COMPLETADO":"FALLIDO")+'</span></div>'+
-        '<div class="battle-lineup battle-allies-line">'+allyUnits+'</div>'+
-        '<div class="battle-lineup battle-enemies-line">'+enemyUnits+'</div>'+
+        '<div class="battle-lineup battle-allies-line'+(battle.enemies.some((enemy)=>enemy.boss)?" has-boss":"")+'">'+allyUnits+'</div>'+
+        '<div class="battle-lineup battle-enemies-line'+(battle.enemies.some((enemy)=>enemy.boss)?" has-boss":"")+'">'+enemyUnits+'</div>'+
         '<div class="battle-ground-line"></div>'+
-        '<div class="battle-stage-foot"><span>ALIADOS · '+getAliveParty().length+'/04</span><span>ENEMIGOS · '+battle.enemies.filter((enemy)=>enemy.hp>0).length+'/03</span><span>MANÁ Y VIDA INDIVIDUALES</span></div>'+
+        '<div class="battle-stage-foot"><span>ALIADOS · '+getAliveParty().length+'/04</span><span>ENEMIGOS · '+battle.enemies.filter((enemy)=>enemy.hp>0).length+'/'+battle.enemies.length+'</span><span>MANÁ Y VIDA INDIVIDUALES</span></div>'+
       '</section>'+
       '<section class="battle-actions-area" aria-live="polite">'+
         commandPanel+

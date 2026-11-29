@@ -1,9 +1,8 @@
-# Espectro del router · Ataque 3
+# Isma · ataque 3: cables
 
-Sube aquí 3 frames PNG: preparación, impacto y recuperación. Este es el tercer ataque de la rotación del jefe.
+Esta carpeta usa los 10 frames del ataque de cables. El juego los reproduce en secuencia durante el turno del jefe.
 
-Ruta: `assets/battles/animations/enemies/router-wraith/attack-3/`
+Nombres: `frame-01.png` a `frame-10.png`.
+Ruta: `assets/battles/animations/enemies/router-wraith/attack-3/`.
 
-Nombres exactos: `frame-01.png` … `frame-03.png`. Formato PNG RGBA transparente de 512 × 512 px o 512 × 640 px. Mantén la misma escala y la misma línea de suelo en todos los frames. El jefe debe mirar hacia la izquierda.
-
-Pulsa **Add file → Upload files** para subirlos a esta carpeta y haz Commit changes en `main`.
+PNG transparente de 128 × 128 px. Mantén el mismo encuadre en todos los frames; Isma mira hacia la izquierda.

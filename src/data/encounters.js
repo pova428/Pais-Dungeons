@@ -16,7 +16,7 @@ export const ENEMY_TYPES = {
     "yard-haunt":{name:"Aparición del patio",role:"ESPECTRO",maxHp:48,attack:7,speed:11,mark:"✦",ai:"hexer",asset:"yard-haunt"},
     "broken-desk":{name:"Pupitre roto",role:"BRUTO",maxHp:60,attack:9,speed:7,mark:"▰",ai:"bruiser",asset:"broken-desk"},
 
-    "router-wraith":{name:"Espectro del router",role:"JEFE · REDES",maxHp:250,attack:14,speed:13,mark:"R",ai:"boss",asset:"router-wraith",boss:true},
+    "router-wraith":{name:"Isma",role:"JEFE · REDES",maxHp:250,attack:14,speed:13,mark:"IS",ai:"boss",asset:"router-wraith",boss:true,animationFrames:10,idleFrames:1,downedDuration:1400},
     "cable-stalker":{name:"Acechador de cable",role:"CAZADOR",maxHp:52,attack:8,speed:17,mark:"~",ai:"hunter",asset:"cable-stalker"},
     "firewall-drone":{name:"Dron cortafuegos",role:"SOPORTE",maxHp:56,attack:8,speed:9,mark:"FW",ai:"support",asset:"firewall-drone"},
 

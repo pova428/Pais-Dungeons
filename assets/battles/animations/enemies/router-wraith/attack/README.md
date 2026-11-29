@@ -1,11 +1,8 @@
-# Espectro del router · Ataque 1
+# Isma · ataque 1: escaneo
 
-Esta carpeta es la primera secuencia de ataque del jefe. Sube tres PNG RGBA transparentes con estos nombres:
+Esta carpeta usa los 10 frames del escaneo. El juego los reproduce en secuencia durante el turno del jefe.
 
-- `frame-01.png` — preparación.
-- `frame-02.png` — impacto.
-- `frame-03.png` — recuperación.
-
-El juego alterna automáticamente los tres ataques en orden. Para la segunda y tercera secuencia, usa las carpetas `../attack-2/` y `../attack-3/`. Mantén el mismo lienzo, escala y línea de suelo; el enemigo mira hacia la izquierda.
-
+Nombres: `frame-01.png` a `frame-10.png`.
 Ruta: `assets/battles/animations/enemies/router-wraith/attack/`.
+
+PNG transparente de 128 × 128 px. Mantén el mismo encuadre en todos los frames; Isma mira hacia la izquierda.

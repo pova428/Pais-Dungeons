@@ -1,9 +1,6 @@
-# Espectro del router · Respiración
+# Isma · respiración
 
-Sube aquí 3 frames PNG: respiración neutra, inspiración y espiración. Se repiten en bucle.
+Coloca aquí `frame-01.png`, la pose neutral tomada del primer frame de escaneo. No hay más frames de reposo en el material recibido; el juego añade una respiración suave a esta pose.
 
-Ruta: `assets/battles/animations/enemies/router-wraith/idle/`
-
-Nombres exactos: `frame-01.png` … `frame-03.png`. Formato PNG RGBA transparente de 512 × 512 px o 512 × 640 px. Mantén la misma escala y la misma línea de suelo en todos los frames. El jefe debe mirar hacia la izquierda.
-
-Pulsa **Add file → Upload files** para subirlos a esta carpeta y haz Commit changes en `main`.
+Ruta: `assets/battles/animations/enemies/router-wraith/idle/`.
+PNG transparente de 128 × 128 px. Isma mira hacia la izquierda.
