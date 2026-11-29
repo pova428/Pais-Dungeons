@@ -6605,7 +6605,7 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
   background:#211821 url("assets/maps/treasure-route-map.jpg") center/100% 100% no-repeat;
   box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 0 30px rgba(13,8,10,.38);
 }
-.site-map-art {
+.region-map-art {
   position:absolute;
   inset:0;
   z-index:0;
