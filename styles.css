@@ -6383,3 +6383,20 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
   background:radial-gradient(ellipse 66% 76% at 50% 60%,rgba(0,0,0,.84) 0%,rgba(0,0,0,.72) 44%,rgba(0,0,0,.46) 72%,rgba(0,0,0,0) 100%);
 }
 .battle-boss-visual .battle-boss-frame,.battle-boss-visual .battle-boss-empty { z-index:1; }
+
+
+/* Build 065: oscurece también el aura ambiental detrás de cualquier jefe. */
+.battle-enemy.is-boss .battle-unit-art {
+  overflow:visible;
+  background:radial-gradient(ellipse 86% 84% at 50% 62%,rgba(0,0,0,.86) 0%,rgba(0,0,0,.74) 43%,rgba(0,0,0,.46) 70%,rgba(0,0,0,0) 100%) !important;
+}
+.battle-enemy.is-boss .battle-unit-art::after {
+  content:"";position:absolute;z-index:1;left:-30%;right:-30%;top:-10%;bottom:-4%;pointer-events:none;
+  background:radial-gradient(ellipse 68% 78% at 50% 60%,rgba(0,0,0,.76) 0%,rgba(0,0,0,.65) 45%,rgba(0,0,0,.38) 73%,rgba(0,0,0,0) 100%);
+}
+.battle-enemy.battle-enemy-isma .battle-unit-art::before {
+  border-color:rgba(30,20,22,.52);
+  background:radial-gradient(ellipse,rgba(0,0,0,.34),rgba(0,0,0,.22) 48%,transparent 76%);
+  box-shadow:0 0 30px rgba(0,0,0,.34),inset 0 0 24px rgba(0,0,0,.28);
+}
+.battle-enemy.is-boss .battle-boss-visual { z-index:2; }
