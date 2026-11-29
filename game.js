@@ -1,5 +1,5 @@
 import { characters, XP_THRESHOLDS } from "./src/data/heroes.js";
-import { regions } from "./src/data/world.js";
+import { regions } from "./src/data/world.js?v=081";
 import {
   EQUIPMENT_ITEMS,
   RARITY_ORDER,
@@ -1808,7 +1808,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     }
     const routePositionsByRegion = {
       institute:[{x:15,y:60},{x:38,y:43},{x:62,y:62},{x:85,y:43}],
-      "baix-penedes":[{x:15,y:34},{x:38,y:34},{x:62,y:34},{x:85,y:34}],
+      "baix-penedes":[{x:15,y:25},{x:38,y:25},{x:62,y:25},{x:85,y:25}],
       steam:[{x:15,y:59},{x:38,y:43},{x:62,y:62},{x:85,y:43}]
     };
     const routePositions = routePositionsByRegion[selectedRegion.id] || routePositionsByRegion.institute;
