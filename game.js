@@ -1,5 +1,5 @@
 import { characters, XP_THRESHOLDS } from "./src/data/heroes.js";
-import { regions } from "./src/data/world.js?v=084";
+import { regions } from "./src/data/world.js?v=085";
 import {
   EQUIPMENT_ITEMS,
   RARITY_ORDER,
@@ -1821,13 +1821,8 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         const bend=(to.y-from.y)*.18;
         const pathData="M "+from.x+" "+from.y+" C "+(from.x+(to.x-from.x)*.34).toFixed(1)+" "+(from.y+bend).toFixed(1)+" "+(from.x+(to.x-from.x)*.66).toFixed(1)+" "+(to.y-bend).toFixed(1)+" "+to.x+" "+to.y;
         const segmentClass="route-thread-segment"+(segmentIndex<completedCount?" is-completed":"")+(segmentIndex===selectedIndex||segmentIndex+1===selectedIndex?" is-active":"");
-        return '<g class="'+segmentClass+'"><path class="route-thread-shadow" d="'+pathData+'"></path><path class="route-thread-dots" d="'+pathData+'"></path></g>';
+        return '<g class="'+segmentClass+'"><path class="route-thread-shadow" d="'+pathData+'"></path><path class="route-thread-trail" d="'+pathData+'"></path><path class="route-thread-worn" d="'+pathData+'"></path></g>';
       }).join("")+'</svg>';
-    const siteGlyphs = {
-      "institute-programming":"</>","institute-database":"▤","institute-yard":"⚽","institute-networks":"⌘",
-      "baix-bowling":"🎳","baix-n340":"N-340","baix-cinema":"▣","baix-sushi":"◉",
-      "steam-content-warning":"▣","steam-labyrinthine":"▦","steam-backrooms":"⌂","steam-clubs":"♣"
-    };
     const stopsMarkup = selectedRegion.sites.map((site,siteIndex) => {
       const point = routePositions[siteIndex];
       const completed = state.visitedSites.includes(site.id);
@@ -1838,9 +1833,8 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const action = site.boss ? "select-boss" : "select-site";
       const displayName = site.name === "Programacion" ? "Programación" : site.name;
       const labelSide = siteIndex % 2 === 0 ? "bottom" : "top";
-      const glyph = siteGlyphs[site.id] || "✦";
       return '<button class="' + className + '" type="button" data-action="' + action + '" data-region="' + selectedRegion.id + '" data-site="' + site.id + '" data-label-side="' + labelSide + '" style="--stop-x:' + point.x + '%;--stop-y:' + point.y + '%" aria-label="' + displayName + ' · ' + label + (site.boss ? ' · JEFE FINAL' : '') + '" title="' + displayName + ' · ' + label + '"' + (locked ? ' disabled aria-disabled="true"' : '') + '>' +
-        '<span class="landmark-object"><span class="landmark-glyph">' + glyph + '</span>' + (completed ? '<span class="landmark-status">✓</span>' : locked ? '<span class="landmark-status">◇</span>' : '') + '</span>' +
+        '<span class="landmark-object site-image-slot"><img class="site-map-image" src="assets/maps/sites/' + site.id + '.png" alt="" draggable="false" onload="this.parentElement.classList.add(\'has-image\')" onerror="this.style.display=\'none\'"><span class="site-image-empty"><i>FALTA IMAGEN</i><code>' + site.id + '.png</code></span></span>' +
         '<span class="treasure-stop-name"><strong>' + displayName + '</strong><small>' + (site.boss ? "JEFE FINAL" : label) + '</small></span></button>';
     }).join("");
     const displayRegionName = selectedRegion.name === "Baix Penedes" ? "Baix Penedès" : selectedRegion.name;
@@ -1849,7 +1843,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const selectedMap = '<section class="treasure-map ' + regionClass + '" aria-label="Mapa del tesoro: ' + displayRegionName + '">' +
       '<div class="region-map-art" style="background-image:url(\'assets/maps/regions/' + selectedRegion.id + '.svg\')" aria-hidden="true"></div>' +
       pathMarkup +
-      '<div class="treasure-region-banner region-banner-' + selectedRegion.id + '"><span>' + (selectedRegion.id === "institute" ? "▤" : selectedRegion.id === "baix-penedes" ? "♧" : "⌘") + '</span><strong>' + displayRegionName + '</strong></div>' +
+      '<div class="treasure-region-title region-title-' + selectedRegion.id + '"><strong>' + displayRegionName + '</strong></div>' +
       stopsMarkup +
       '<div class="treasure-party-marker" style="--party-x:' + routePositions[selectedIndex].x + '%;--party-y:' + Math.max(16,routePositions[selectedIndex].y-15) + '%" aria-label="Compañía en ' + selectedSite.name + '"><span class="treasure-party-label">COMPAÑÍA</span><span class="treasure-party-faces">' +
       state.party.map((characterId) => characters.find((character) => character.id === characterId)).filter(Boolean).map((character) => '<span class="treasure-party-face" title="' + character.name + '"><img src="' + character.portrait + '" alt="" draggable="false"></span>').join("") +
