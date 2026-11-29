@@ -1,21 +1,15 @@
 # Animaciones de enemigos
 
-Los enemigos normales usan una animación de ataque de tres PNG:
-`assets/battles/animations/enemies/<enemy-id>/attack/frame-01.png` hasta `frame-03.png`.
+Los enemigos normales usan tres PNG para atacar. Cada sala de jefe contiene un solo enemigo.
 
-## Jefes
+## Isma · Redes
 
-Cada sala de jefe contiene un solo enemigo. La plantilla general usa tres frames de reposo y tres por ataque; todos los jefes tienen diez frames de daño recibido.
+El identificador interno `router-wraith` se conserva para no romper las rutas guardadas. Isma usa una pose de reposo con respiración suave, 10 frames en cada uno de sus tres ataques, 10 frames al recibir daño y 10 al caer. Sus PNG transparentes son de 128 × 128 px y miran hacia la izquierda.
 
-### Isma · Redes
+## Tako-Tán · Sushi
 
-Isma conserva el identificador interno `router-wraith` para mantener las rutas del juego. Su carpeta contiene:
+El identificador interno `sushi-chef` se conserva. Tako-Tán, «El Pulpo Picantán», usa 10 frames en reposo, sus tres ataques, el daño recibido y el derribo. Los PNG transparentes son de 512 × 512 px y miran hacia la izquierda.
 
-- `idle/frame-01.png`: pose neutral, con respiración suave aplicada por el juego.
-- `attack/`, `attack-2/`, `attack-3/`: diez frames cada uno; se reproducen en orden durante el ataque.
-- `hurt/`: diez frames consecutivos al recibir daño, 100 ms por frame.
-- `downed/`: diez frames al ser derrotado; al finalizar queda visible el frame 10.
+En ambos jefes, la animación de ataque recorre los diez frames durante la acción completa; el daño y el derribo son secuencias de una sola reproducción. La barra de vida se dibuja en el panel superior del jefe y no dentro de los sprites.
 
-Todos los PNG de Isma son transparentes, de 128 × 128 px, y miran hacia la izquierda. La barra de vida pertenece al panel del jefe en la parte superior; no la dibujes dentro de los sprites.
-
-Los otros jefes conservan su secuencia de tres frames para reposo, ataques y derribo. Mantén en cada secuencia un lienzo y una línea de suelo consistentes.
+Los otros jefes mantienen sus secuencias actuales de tres frames para reposo, ataques y derribo, y diez frames de daño.

@@ -1,9 +1,7 @@
-# El chef de la última mesa · Respiración
+# Tako-Tán · reposo
 
-Sube aquí 3 frames PNG: respiración neutra, inspiración y espiración. Se repiten en bucle.
+Diez frames de respiración y pequeños movimientos de tentáculos. Se reproducen en bucle.
 
 Ruta: `assets/battles/animations/enemies/sushi-chef/idle/`
-
-Nombres exactos: `frame-01.png` … `frame-03.png`. Formato PNG RGBA transparente de 512 × 512 px o 512 × 640 px. Mantén la misma escala y la misma línea de suelo en todos los frames. El jefe debe mirar hacia la izquierda.
-
-Pulsa **Add file → Upload files** para subirlos a esta carpeta y haz Commit changes en `main`.
+Archivos: `frame-01.png` a `frame-10.png`.
+PNG transparente de 512 × 512 px; mirar hacia la izquierda.

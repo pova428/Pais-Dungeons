@@ -32,7 +32,7 @@ export const ENEMY_TYPES = {
     "frame-mimic":{name:"Mímico de fotograma",role:"SOPORTE",maxHp:58,attack:9,speed:10,mark:"F",ai:"support",asset:"frame-mimic"},
     "usher-wraith":{name:"Acomodador espectral",role:"CAZADOR",maxHp:52,attack:10,speed:16,mark:"U",ai:"hunter",asset:"usher-wraith"},
 
-    "sushi-chef":{name:"El chef de la última mesa",role:"JEFE · SUSHI",maxHp:290,attack:16,speed:14,mark:"寿",ai:"boss",asset:"sushi-chef",boss:true},
+    "sushi-chef":{name:"Tako-Tán",bossTitle:"El Pulpo Picantán",role:"JEFE · SUSHI",maxHp:290,attack:16,speed:14,mark:"寿",ai:"boss",asset:"sushi-chef",boss:true,animationFrames:10,idleFrames:10,downedDuration:1400},
     "wasabi-fiend":{name:"Demonio de wasabi",role:"CAZADOR",maxHp:61,attack:9,speed:17,mark:"辣",ai:"hunter",asset:"wasabi-fiend"},
     "soy-shadow":{name:"Sombra de soja",role:"ESPECTRO",maxHp:66,attack:9,speed:10,mark:"影",ai:"hexer",asset:"soy-shadow"},
 

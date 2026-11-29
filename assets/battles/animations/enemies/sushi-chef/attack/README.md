@@ -1,11 +1,7 @@
-# El chef de la última mesa · Ataque 1
+# Tako-Tán · ataque 1: tentáculos furiosos
 
-Esta carpeta es la primera secuencia de ataque del jefe. Sube tres PNG RGBA transparentes con estos nombres:
+Diez frames del barrido y combo de tentáculos. Se reproducen de principio a fin durante el turno del jefe.
 
-- `frame-01.png` — preparación.
-- `frame-02.png` — impacto.
-- `frame-03.png` — recuperación.
-
-El juego alterna automáticamente los tres ataques en orden. Para la segunda y tercera secuencia, usa las carpetas `../attack-2/` y `../attack-3/`. Mantén el mismo lienzo, escala y línea de suelo; el enemigo mira hacia la izquierda.
-
-Ruta: `assets/battles/animations/enemies/sushi-chef/attack/`.
+Ruta: `assets/battles/animations/enemies/sushi-chef/attack/`
+Archivos: `frame-01.png` a `frame-10.png`.
+PNG transparente de 512 × 512 px; mirar hacia la izquierda.

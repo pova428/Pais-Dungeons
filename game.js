@@ -1144,13 +1144,14 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const src=getBossAnimationFrameUrl(enemy,sequence,frame);
       return '<img class="battle-boss-frame '+className+'" src="'+src+'" alt="" draggable="false"'+(inlineStyle?' style="'+inlineStyle+'"':"")+' onload="this.parentElement.classList.add(&quot;has-sprite&quot;)" onerror="this.remove()">';
     };
-    const bossClass=enemy.id==="router-wraith"?" is-isma":"";
+    const bossClass=enemy.id==="router-wraith"?" is-isma":enemy.id==="sushi-chef"?" is-tako":"";
+    const extendedClass=(sequence)=>getBossAnimationFrameCount(enemy,sequence)>3?" is-ten-frame":"";
     const empty='<div class="battle-boss-empty"><span>ANIMACIÓN PENDIENTE</span><small>assets/battles/animations/enemies/'+enemy.id+'/</small></div>';
     const frames=(sequence,count,prefix,elapsed=0)=>Array.from({length:count},(_,index)=>{
       const frame=index+1;
       const frameClass=prefix+"-"+String(frame).padStart(2,"0");
       const frameDelay=sequence.startsWith("attack")?(index*BOSS_ACTION_DURATION/count)-elapsed:0;
-      const style=sequence.startsWith("attack")?"--boss-frame-delay:"+frameDelay+"ms":"";
+      const style=sequence.startsWith("attack")?"animation-delay:"+frameDelay+"ms":"";
       return image(sequence,frame,frameClass,style);
     }).join("");
 
@@ -1161,9 +1162,9 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const frameCount=getBossAnimationFrameCount(enemy,"downed");
       if(elapsed>=duration) {
         const finalFrame=String(frameCount).padStart(2,"0");
-        return '<div class="battle-boss-visual is-defeated'+bossClass+'" aria-hidden="true">'+image("downed",frameCount,"downed-frame-"+finalFrame)+empty+'</div>';
+        return '<div class="battle-boss-visual is-defeated'+bossClass+extendedClass("downed")+'" aria-hidden="true">'+image("downed",frameCount,"downed-frame-"+finalFrame)+empty+'</div>';
       }
-      return '<div class="battle-boss-visual is-downed'+bossClass+'" style="--boss-sequence-delay:-'+elapsed+'ms;--boss-sequence-duration:'+duration+'ms" aria-hidden="true">'+frames("downed",frameCount,"downed-frame")+empty+'</div>';
+      return '<div class="battle-boss-visual is-downed'+bossClass+extendedClass("downed")+'" style="--boss-sequence-delay:-'+elapsed+'ms;--boss-sequence-duration:'+duration+'ms" aria-hidden="true">'+frames("downed",frameCount,"downed-frame")+empty+'</div>';
     }
 
     const attackMatch=animation && animation.side==="enemy" && animation.actorId===enemy.id
@@ -1176,10 +1177,10 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       if(frameCount>3) {
         const started=Number(animation.startedAt)||Date.now();
         const elapsed=Math.max(0,Math.min(BOSS_ACTION_DURATION,Date.now()-started));
-        return '<div class="battle-boss-visual is-attack'+bossClass+'" aria-hidden="true">'+frames(folder,frameCount,"attack-frame",elapsed)+empty+'</div>';
+        return '<div class="battle-boss-visual is-attack'+bossClass+extendedClass(folder)+'" aria-hidden="true">'+frames(folder,frameCount,"attack-frame",elapsed)+empty+'</div>';
       }
       const frame=Math.min(3,Math.max(1,Number(animation.frame)||1));
-      return '<div class="battle-boss-visual is-attack'+bossClass+'" aria-hidden="true">'+image(folder,frame,"attack-frame")+empty+'</div>';
+      return '<div class="battle-boss-visual is-attack'+bossClass+extendedClass(folder)+'" aria-hidden="true">'+image(folder,frame,"attack-frame")+empty+'</div>';
     }
 
     const damagedAt=Number(enemy.damageAnimationStartedAt)||0;
@@ -1189,7 +1190,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       return '<div class="battle-boss-visual is-hurt'+bossClass+'" style="--boss-sequence-delay:-'+hurtElapsed+'ms" aria-hidden="true">'+frames("hurt",getBossAnimationFrameCount(enemy,"hurt"),"hurt-frame")+empty+'</div>';
     }
 
-    return '<div class="battle-boss-visual is-idle'+bossClass+'" aria-hidden="true">'+frames("idle",getBossAnimationFrameCount(enemy,"idle"),"idle-frame")+empty+'</div>';
+    return '<div class="battle-boss-visual is-idle'+bossClass+extendedClass("idle")+'" aria-hidden="true">'+frames("idle",getBossAnimationFrameCount(enemy,"idle"),"idle-frame")+empty+'</div>';
   }
   function scheduleBattleActionStep(delay) {
     if (battleActionTimer!==null) window.clearTimeout(battleActionTimer);
@@ -1823,7 +1824,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         (enemy.poison>0?'<small class="battle-poison-tag">VENENO '+enemy.poison+' TURNOS</small>':"")+
         (enemy.stun>0?'<small class="battle-stun-tag">DERRIBADO · PIERDE TURNO</small>':"");
       const enemyInfoMarkup=enemy.boss
-        ? '<div class="battle-unit-info battle-boss-info"><span class="battle-boss-eyebrow">'+enemy.role+'</span><div class="battle-unit-name"><strong>'+enemy.name+'</strong></div>' +
+        ? '<div class="battle-unit-info battle-boss-info"><span class="battle-boss-eyebrow">'+enemy.role+'</span><div class="battle-unit-name"><strong>'+enemy.name+'</strong>'+(enemy.bossTitle?'<em class="battle-boss-title">'+enemy.bossTitle+'</em>':"")+'</div>' +
             '<div class="battle-unit-life"><span>♥ VIDA DEL JEFE</span><b>'+enemy.hp+'/'+enemy.maxHp+'</b></div><div class="battle-hp-track enemy-hp-track"><i style="width:'+ratio+'%"></i></div>'+statusMarkup+
           '</div>'
         : '<div class="battle-unit-info"><div class="battle-unit-name"><strong>'+enemy.name+'</strong></div>' +
