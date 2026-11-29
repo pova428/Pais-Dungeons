@@ -6910,3 +6910,6 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
 .room-loading-copy { z-index:3; }
 .battle-room-wall .battle-image-empty { display:grid !important; }
 .battle-room-wall.has-image .battle-image-empty { display:none !important; }
+
+/* Build 084: deja despejada la franja de personajes en el hueco de arte. */
+.battle-image-empty { align-content:start !important; padding-top:56px !important; }
