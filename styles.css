@@ -5985,17 +5985,17 @@ body.reduce-motion .battle-boss-visual.is-downed .downed-frame-03 { opacity:1;an
  .battle-boss-visual.is-isma.is-downed .downed-frame-09 { animation-name:isma-downed-09; }
  .battle-boss-visual.is-isma.is-downed .downed-frame-10 { animation-name:isma-downed-10; }
 @media(max-width:900px) {
-  .battle-allies-line.has-boss { left:1%; width:98%; }
+   .battle-allies-line.has-boss { left:1%; width:98%; bottom:38px; }
   .battle-enemies-line.has-boss {
     left:20%; right:20%; width:60%;
-    top:48px; bottom:auto; height:230px;
+    top:48px; bottom:auto; height:246px;
   }
   .battle-enemy.is-boss .battle-boss-info { padding:6px 10px 8px; }
    .battle-enemy.is-boss .battle-unit-art { padding-top:88px; }
   .battle-enemy.is-boss .battle-boss-visual { top:84px; }
 }
 @media(max-width:600px) {
-  .battle-enemies-line.has-boss { left:14%; right:14%; width:72%; top:45px; height:205px; }
+   .battle-enemies-line.has-boss { left:10%; right:10%; width:80%; top:45px; height:258px; }
    .battle-enemy.is-boss .battle-boss-info { padding:4px 7px 6px; }
   .battle-enemy.is-boss .battle-boss-visual { top:76px; }
   .battle-boss-eyebrow { font-size:8px; }
