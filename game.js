@@ -1010,15 +1010,27 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   const BATTLE_ENEMY_PREPARE_DELAY = 620;
   const BATTLE_ENEMY_IMPACT_DELAY = 520;
   const BATTLE_ENEMY_RECOVERY_DELAY = 440;
+  const BATTLE_BOSS_ATTACK_PREPARE_DELAY = 840;
+  const BATTLE_BOSS_ATTACK_IMPACT_DELAY = 820;
+  const BATTLE_BOSS_ATTACK_RECOVERY_DELAY = 620;
   const BATTLE_FLOATING_NUMBER_DURATION = 1500;
   const BOSS_HURT_FRAME_COUNT = 10;
   const BOSS_HURT_DURATION = 1000;
   const BOSS_DOWNED_FRAME_COUNT = 3;
   const BOSS_DOWNED_DURATION = 1140;
-  const BOSS_ACTION_DURATION = BATTLE_ENEMY_PREPARE_DELAY + BATTLE_ENEMY_IMPACT_DELAY + BATTLE_ENEMY_RECOVERY_DELAY;
+  const BOSS_ACTION_DURATION = BATTLE_BOSS_ATTACK_PREPARE_DELAY + BATTLE_BOSS_ATTACK_IMPACT_DELAY + BATTLE_BOSS_ATTACK_RECOVERY_DELAY;
+  function isBossAttackAnimation(animation) {
+    const battle=state && state.battle;
+    return Boolean(animation && animation.side==="enemy" && /^boss-attack-[123]$/.test(String(animation.actionId||"")) && battle && battle.enemies.some((enemy)=>enemy.boss && enemy.id===animation.actorId));
+  }
   function getBattleActionStepDuration(animation) {
     if (!animation) return BATTLE_ACTION_FRAME_DELAY;
     if (animation.side === "enemy") {
+      if (isBossAttackAnimation(animation)) {
+        if (animation.frame === 1) return BATTLE_BOSS_ATTACK_PREPARE_DELAY;
+        if (animation.frame === 2) return BATTLE_BOSS_ATTACK_IMPACT_DELAY;
+        return BATTLE_BOSS_ATTACK_RECOVERY_DELAY;
+      }
       if (animation.frame === 1) return BATTLE_ENEMY_PREPARE_DELAY;
       if (animation.frame === 2) return BATTLE_ENEMY_IMPACT_DELAY;
       return BATTLE_ENEMY_RECOVERY_DELAY;
@@ -1797,6 +1809,11 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       : null;
     const isVictory=battle.status==="victory";
     const isDefeat=battle.status==="defeat";
+    const bossAttackAnimation=battle.actionAnimation;
+    const bossAttackActive=isBossAttackAnimation(bossAttackAnimation);
+    const bossAttackStageClass=bossAttackActive
+      ? " is-boss-action is-boss-"+(bossAttackAnimation.frame===1?"windup":bossAttackAnimation.frame===2?"impact":"recovery")
+      : "";
     const sceneProps=region.id==="institute"
       ? '<div class="battle-window"><i></i><i></i><i></i><i></i></div><div class="battle-blackboard"><span>'+site.name.toUpperCase()+'</span><b>if (fear) { run(); }</b><small>// SISTEMA EN ESTADO CRÍTICO</small></div><div class="battle-wall-clock"><i></i></div><div class="battle-server-rack"><i></i><i></i><i></i><i></i><b>SYS</b></div><div class="battle-desk desk-one"><i></i><b></b></div><div class="battle-desk desk-two"><i></i><b></b></div>'
       : '<div class="battle-site-sign"><small>'+region.name.toUpperCase()+'</small><b>'+site.name.toUpperCase()+'</b><i>ÁREA DE ENCUENTRO</i></div><div class="battle-environment-prop prop-left"></div><div class="battle-environment-prop prop-right"></div><div class="battle-environment-glow"></div>';
@@ -1897,7 +1914,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         (enemy.poison>0?'<small class="battle-poison-tag">VENENO '+enemy.poison+' TURNOS</small>':"")+
         (enemy.stun>0?'<small class="battle-stun-tag">DERRIBADO · PIERDE TURNO</small>':"");
       const enemyInfoMarkup=enemy.boss
-        ? '<div class="battle-unit-info battle-boss-info"><span class="battle-boss-eyebrow">'+enemy.role+'</span><div class="battle-unit-name"><strong>'+enemy.name+'</strong>'+(enemy.bossTitle?'<em class="battle-boss-title">'+enemy.bossTitle+'</em>':"")+'</div>' +
+        ? '<div class="battle-unit-info battle-boss-info"><span class="battle-boss-royal-ornament" aria-hidden="true"><b class="battle-boss-royal-crown">&#9819;</b><i class="battle-boss-side-fire fire-left"></i><i class="battle-boss-side-fire fire-right"></i></span><span class="battle-boss-eyebrow">'+enemy.role+'</span><div class="battle-unit-name"><strong>'+enemy.name+'</strong>'+(enemy.bossTitle?'<em class="battle-boss-title">'+enemy.bossTitle+'</em>':"")+'</div>' +
             '<div class="battle-unit-life"><span>♥ VIDA DEL JEFE</span><b>'+enemy.hp+'/'+enemy.maxHp+'</b></div><div class="battle-hp-track enemy-hp-track"><i style="width:'+ratio+'%"></i></div>'+statusMarkup+
           '</div>'
         : '<div class="battle-unit-info"><div class="battle-unit-name"><strong>'+enemy.name+'</strong></div>' +
@@ -1947,7 +1964,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       '<div class="battle-topbar"><div><span class="section-eyebrow">'+region.name.toUpperCase()+' · '+site.name.toUpperCase()+'</span><h2>Campo de batalla</h2></div>' +
         '<div class="battle-round-mark"><small>RONDA</small><strong>'+String(battle.round).padStart(2,"0")+'</strong></div>' +
         '<div class="battle-turn-order"><span>ORDEN DE TURNO</span><div>'+orderMarkup+'</div></div></div>'+
-      '<section class="battle-stage '+(battle.actionAnimation && battle.actionAnimation.frame===2?'is-impacting fx-'+battle.actionAnimation.fx:'')+'" aria-label="Campo de batalla por turnos">'+
+      '<section class="battle-stage'+bossAttackStageClass+(battle.actionAnimation && battle.actionAnimation.frame===2?' is-impacting fx-'+battle.actionAnimation.fx:'')+'" aria-label="Campo de batalla por turnos">'+
         '<div class="battle-room-wall battle-room-'+site.id+'"><img class="battle-scene-image" src="assets/battles/backgrounds/'+site.id+'.jpg" alt="" onerror="this.remove()"></div>'+stageSpellMarkup+
         '<div class="battle-stage-topline"><span>COMPAÑÍA <b>‹</b> ENEMIGOS</span><span>UNA SOLA SALA · ENCUENTRO '+(battle.status==="active"?"ACTIVO":battle.status==="victory"?"COMPLETADO":"FALLIDO")+'</span></div>'+
         '<div class="battle-lineup battle-allies-line'+(battle.enemies.some((enemy)=>enemy.boss)?" has-boss":"")+'">'+allyUnits+'</div>'+
