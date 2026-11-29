@@ -1810,9 +1810,9 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       region.sites.forEach((site, siteIndex) => routeStops.push({region,regionIndex,site,siteIndex}));
     });
     const routePositions = [
-      {x:7.5,y:60},{x:15.7,y:49},{x:23.8,y:63},{x:32,y:53},
-      {x:40.2,y:62},{x:48.4,y:48},{x:56.5,y:63},{x:64.8,y:52},
-      {x:72.5,y:62},{x:80.5,y:48},{x:88.4,y:62},{x:96,y:51}
+      {x:7.5,y:58},{x:15.7,y:53},{x:23.8,y:60},{x:32,y:54},
+      {x:40.2,y:60},{x:48.4,y:54},{x:56.5,y:60},{x:64.8,y:54},
+      {x:72.5,y:60},{x:80.5,y:54},{x:88.4,y:60},{x:96,y:54}
     ];
     const selectedIndex = Math.max(0,routeStops.findIndex((entry) => entry.site.id === selectedSite.id));
     const pathPoints = routePositions.map((point) => ({x:point.x*10,y:point.y*10}));
@@ -1879,9 +1879,9 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       '<div class="route-map-heading-side"><span class="route-progress-counter">' + progress + '</span><span class="route-legend"><b class="legend-check">✓</b> SUPERADO <b class="legend-current">◉</b> EN CURSO <b class="legend-locked">◇</b> BLOQUEADO</span></div></div>' +
       '<div class="route-map-scroll"><section class="treasure-map" aria-label="Mapa del tesoro con la ruta de la campaña">' +
         pathMarkup + regionBannerMarkup + stopsMarkup + partyMarker +
+        '<section class="site-detail treasure-site-detail"><div class="route-selected-site"><span class="section-eyebrow">' + selectedRegionName.toUpperCase() + ' · ' + detailType + '</span><h3>' + selectedName + '</h3><small>' + selectedSite.kind + ' · PARADA ' + progress + '</small></div>' +
+          '<div class="site-detail-actions">' + detailAction + '<button class="game-action secondary" type="button" data-action="prepare-expedition">PREPARAR GRUPO</button></div></section>' +
       '</section></div>' +
-      '<section class="site-detail treasure-site-detail"><div class="route-selected-site"><span class="section-eyebrow">' + selectedRegionName.toUpperCase() + ' · ' + detailType + '</span><h3>' + selectedName + '</h3><small>' + selectedSite.kind + ' · PARADA ' + progress + '</small></div>' +
-        '<div class="site-detail-actions">' + detailAction + '<button class="game-action secondary" type="button" data-action="prepare-expedition">PREPARAR GRUPO</button></div></section>' +
       '<p class="campaign-notice">' + state.notice + '</p></div>';
   }
 

@@ -6695,3 +6695,23 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
 @media(prefers-reduced-motion:reduce) {
   .route-thread-dashes,.treasure-party-marker { animation:none; }
 }
+
+
+/* Ajustes BUILD 075: curva más suave y acceso a la sala siempre visible */
+.treasure-site-detail {
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:9;
+  min-height:88px;
+  margin:0;
+  padding:11px 18px;
+  border:0;
+  border-top:2px solid rgba(221,177,101,.78);
+  background:linear-gradient(90deg,rgba(15,10,14,.97),rgba(24,16,18,.94) 58%,rgba(14,10,15,.97));
+  box-shadow:0 -8px 24px rgba(7,5,8,.42),inset 0 1px 0 rgba(255,224,165,.16);
+}
+@media(max-width:760px) {
+  .treasure-site-detail { min-height:110px; padding:10px 12px; }
+}
