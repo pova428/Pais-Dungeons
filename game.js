@@ -1,5 +1,5 @@
 import { characters, XP_THRESHOLDS } from "./src/data/heroes.js";
-import { regions } from "./src/data/world.js?v=085";
+import { regions } from "./src/data/world.js?v=086";
 import {
   EQUIPMENT_ITEMS,
   RARITY_ORDER,
@@ -258,16 +258,43 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     return actual;
   }
 
+  function isPassiveActive(heroId) {
+    return (Number(state.levels[heroId])||1)>=3;
+  }
+
+  function applyRoundStartPassives() {
+    const igor=characters.find((entry)=>entry.id==="arcanist");
+    if(!igor || !state.party.includes(igor.id) || !isPassiveActive(igor.id)) return;
+    const candidates=getAliveParty().map((id)=>{
+      const character=characters.find((entry)=>entry.id===id);
+      const maxHp=getEffectiveCharacterStats(character,state.levels[id]||1).hp;
+      const current=Math.max(0,Number(state.hp[id])||0);
+      return {id,current,maxHp,ratio:current/maxHp};
+    }).filter((entry)=>entry.current<entry.maxHp).sort((a,b)=>a.ratio-b.ratio);
+    if(!candidates.length) return;
+    const target=candidates[0];
+    const amount=Math.max(1,Math.round(target.maxHp*.08));
+    const restored=healHero(target.id,amount);
+    if(restored>0) pushBattleLog("Apoyo constante: Igor cura "+restored+" PV a "+characters.find((entry)=>entry.id===target.id).name+".");
+  }
+
   function applyHeroDamage(heroId,amount) {
     const character=characters.find((entry)=>entry.id===heroId);
     if(!character) return 0;
     const level=state.levels[heroId]||1;
     const maxHp=getEffectiveCharacterStats(character,level).hp;
     let damage=Math.max(1,Math.round(amount));
+    if(heroId==="alchemist" && isPassiveActive(heroId) && Math.random()<.2) {
+      pushBattleLog("Reflejos rápidos: Alex esquiva el ataque.");
+      return 0;
+    }
     const curse=state.battle.debuffs[heroId];
     if(curse && curse.turns>0) {
       damage=Math.ceil(damage*(1+(curse.damageTaken||.18)));
       pushBattleLog(character.name+" sufre daño amplificado por la maldición.");
+    }
+    if(heroId!=="tracker" && state.party.includes("tracker") && isPassiveActive("tracker")) {
+      damage=Math.max(1,Math.ceil(damage*.85));
     }
     const battle=state.battle;
     const shield=battle.shields[heroId]||0;
@@ -446,6 +473,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         battle.turnIndex=0;
         battle.currentTurnStarted=null;
         pushBattleLog("Comienza la ronda "+battle.round+".");
+        applyRoundStartPassives();
         if(!battle.order.length) { setBattleDefeat(); break; }
       }
       const actor=battle.order[battle.turnIndex];
@@ -612,8 +640,11 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const ally=characters.find((entry)=>entry.id===targetId && state.party.includes(entry.id) && (Number(state.hp[entry.id])||0)>0);
     const freshShieldIds=new Set();
     const damageMultiplier=battle.buffs[character.id] && battle.buffs[character.id].attack>0 ? 1+battle.buffs[character.id].attack : 1;
-    const targetDamage=(ratio,magic)=>{
-      const raw=Math.max(1,Math.round((magic?stats.magic:stats.attack)*ratio*damageMultiplier));
+    const targetDamage=(ratio,magic,targetEnemy=enemy)=>{
+      let passiveMultiplier=1;
+      if(character.id==="guardian" && isPassiveActive(character.id) && (Number(state.hp[character.id])||0)/stats.hp<=.4) passiveMultiplier*=1.25;
+      if(character.id==="duelist" && isPassiveActive(character.id) && targetEnemy && targetEnemy.hp/targetEnemy.maxHp<=.5) passiveMultiplier*=1.25;
+      const raw=Math.max(1,Math.round((magic?stats.magic:stats.attack)*ratio*damageMultiplier*passiveMultiplier));
       if(stats.critChance>0 && Math.random()<stats.critChance) {
         pushBattleLog("¡Golpe crítico de "+character.name+"!");
         return Math.round(raw*1.5);
@@ -642,7 +673,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         break;
       case "brothers":
         battle.enemies.filter((entry)=>entry.hp>0).slice(0,3).forEach((entry)=>{
-          for(let hit=0;hit<2 && entry.hp>0;hit++) applyEnemyDamage(entry,targetDamage(.5,false));
+          for(let hit=0;hit<2 && entry.hp>0;hit++) applyEnemyDamage(entry,targetDamage(.5,false,entry));
         });
         break;
       case "antivirus":
@@ -694,7 +725,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         break;
       case "field-finish":
         battle.enemies.filter((entry)=>entry.hp>0).forEach((entry)=>{
-          applyEnemyDamage(entry,targetDamage(.85,false)+1);
+          applyEnemyDamage(entry,targetDamage(.85,false,entry)+1);
           if(entry.hp>0) { entry.poison=2; entry.poisonDamage=Math.max(3,Math.round(stats.attack*.35)); pushBattleLog(entry.name+" queda envenenado durante 2 turnos."); }
         });
         break;
@@ -1785,7 +1816,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
             equipmentMarkup+
             '<div class="character-skill-heading"><span>HABILIDADES</span><small>DESBLOQUEO EN NIVELES 1 · 4 · 10</small></div>' +
             '<div class="character-skill-grid">' + skills +
-              '<div class="character-skill character-passive-card is-locked"><span class="character-skill-icon">✧</span><div><strong>Pasiva · Por diseñar</strong><small>Espacio reservado para la habilidad pasiva del héroe.</small><em>SE DESBLOQUEARÁ EN NIVEL 3</em></div></div>' +
+              '<div class="character-skill character-passive-card '+(level>=3?"is-ready":"is-locked")+'"><span class="character-passive-art"><img src="'+selected.passive.icon+'" alt="Ilustración de '+selected.passive.name+'" loading="lazy"></span><div><strong>'+selected.passive.name+'</strong><small>'+selected.passive.detail+'</small><em>'+(level>=3?"PASIVA ACTIVA":"SE DESBLOQUEA EN NIVEL 3")+'</em></div></div>' +
             '</div>' +
             '<details class="character-progression"><summary>PROGRESIÓN COMPLETA · NIVELES 1–10</summary><div class="progression-grid">' + levelSteps + '</div></details>' +
             '<div class="character-asset-note">' + spriteNote + '</div>' +

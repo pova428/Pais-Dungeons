@@ -1,3 +1,10 @@
+## Build 086 — pasivas aprobadas e ilustradas
+
+- Se incorporan las cinco ilustraciones pixel art aprobadas para las pasivas de Pol, Salim, Igor, Ivan y Alex.
+- Las pasivas se desbloquean en el nivel 3 y sus efectos se aplican en combate: daño de supervivencia para Pol, golpe oportunista de Salim, curación de Igor al inicio de cada ronda, protección de Ivan y esquiva de Alex.
+
+---
+
 ## Build 085 — rótulos, ruta de pergamino e imágenes de cada parada
 
 - El nombre de cada región queda como texto integrado sobre el mapa, sin placa ni icono.
