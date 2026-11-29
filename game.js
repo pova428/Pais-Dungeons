@@ -16,7 +16,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   "use strict";
 
   // Progresión normal: la siguiente fase se desbloquea al completar la zona actual.
-  const ANIMATION_TEST_MODE = false;
+  const ANIMATION_TEST_MODE = true;
   const PNG_HERO_IDS = new Set(["guardian","duelist","arcanist","tracker","alchemist"]);
 
   const screen = document.getElementById("game-screen");
@@ -1853,6 +1853,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const phaseLabel = "FASE " + String(regionIndex+1).padStart(2,"0") + " / 03";
     const regionClass = "region-map-" + selectedRegion.id;
     const selectedMap = '<section class="treasure-map ' + regionClass + '" aria-label="Mapa del tesoro: ' + displayRegionName + '">' +
+      '<div class="site-map-art" style="background-image:url(\'assets/maps/sites/' + selectedSite.id + '.svg\')" aria-hidden="true"></div>' +
       pathMarkup +
       '<div class="treasure-region-banner"><span>' + (selectedRegion.id === "institute" ? "▤" : selectedRegion.id === "baix-penedes" ? "♧" : "⌘") + '</span><strong>' + displayRegionName + '</strong></div>' +
       stopsMarkup +
