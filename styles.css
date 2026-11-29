@@ -6582,3 +6582,116 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
   }
   .battle-skill-icon:not(.is-glyph) { width:56px;height:52px; }
 }
+
+
+/* Build 074: mapa continuo del tesoro, con paradas interactivas */
+.route-campaign-page { max-width:1500px; }
+.route-page-heading { align-items:center; margin-bottom:12px; }
+.route-map-heading-side { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:18px; }
+.route-progress-counter {
+  display:inline-flex; align-items:center; justify-content:center; min-width:108px;
+  padding:9px 14px; border:1px solid rgba(212,164,91,.65); background:linear-gradient(135deg,rgba(52,35,30,.94),rgba(17,12,16,.97));
+  color:#f3d78f; font:700 18px var(--pixel); letter-spacing:.08em; box-shadow:inset 0 0 0 1px rgba(10,8,9,.55);
+}
+.route-legend { display:flex; align-items:center; gap:7px; color:#c9b995; font:700 9px var(--pixel); letter-spacing:.05em; }
+.route-legend b { display:inline-grid; place-items:center; width:17px;height:17px; border-radius:50%; font-size:11px; }
+.route-legend .legend-check { color:#b9ef7d; border:1px solid #80bc50; background:rgba(38,75,34,.65); }
+.route-legend .legend-current { color:#ffe19a; border:1px solid #eec653; text-shadow:0 0 8px #ffbc31; }
+.route-legend .legend-locked { color:#999098; border:1px solid #776d76; }
+.route-map-scroll { width:100%; overflow:visible; }
+.treasure-map {
+  position:relative; isolation:isolate; width:100%; aspect-ratio:16/9; min-height:480px;
+  overflow:hidden; border:2px solid #694633;
+  background:#211821 url("assets/maps/treasure-route-map.jpg") center/100% 100% no-repeat;
+  box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 0 30px rgba(13,8,10,.38);
+}
+.treasure-map::before {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(180deg,rgba(13,8,13,.12),transparent 20%,transparent 76%,rgba(13,8,13,.17));
+}
+.treasure-route-thread { position:absolute; inset:0; width:100%; height:100%; z-index:2; overflow:visible; pointer-events:none; }
+.treasure-route-thread path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.route-thread-shadow { stroke:rgba(31,15,13,.85); stroke-width:18; }
+.route-thread-gold { stroke:#e2a83e; stroke-width:9; filter:drop-shadow(0 0 .45% #ffc850); }
+.route-thread-dashes { stroke:#ffe5a2; stroke-width:.32%; stroke-dasharray:1.1% 1.15%; opacity:.92; animation:treasure-thread-flow 26s linear infinite; }
+@keyframes treasure-thread-flow { to { stroke-dashoffset:-900; } }
+.treasure-region-banner {
+  position:absolute; top:10%; z-index:3; display:flex; align-items:center; justify-content:center; gap:10px;
+  width:25%; min-height:47px; padding:5px 12px; transform:translateX(-50%);
+  border:1px solid rgba(112,70,39,.88); border-bottom:3px solid #9b6636;
+  background:linear-gradient(100deg,rgba(214,176,110,.94),rgba(244,218,157,.95),rgba(200,157,92,.94));
+  color:#2a1713; box-shadow:0 5px 10px rgba(20,10,9,.34),inset 0 0 0 2px rgba(255,230,177,.48);
+  text-align:center;
+}
+.treasure-region-banner > span { display:grid; place-items:center; width:31px;height:31px; border:2px solid #70442d; border-radius:50%; color:#f5d695; background:#30202a; font:20px var(--serif); }
+.treasure-region-banner strong { font:700 clamp(10px,1.25vw,17px) var(--pixel); letter-spacing:.045em; text-shadow:0 1px rgba(255,255,255,.4); }
+.region-banner-institute { border-bottom-color:#8c4946; }
+.region-banner-baix-penedes { border-bottom-color:#94753c; }
+.region-banner-steam { border-bottom-color:#714d90; }
+.treasure-stop {
+  position:absolute; left:var(--stop-x); top:var(--stop-y); z-index:5; display:flex; flex-direction:column; align-items:center;
+  width:134px; padding:0; transform:translate(-50%,-50%); border:0; background:transparent; color:#f2e0bd;
+  font-family:var(--pixel); text-align:center; cursor:pointer; transition:filter .16s,transform .16s; touch-action:manipulation;
+}
+.treasure-stop:hover:not(:disabled),.treasure-stop:focus-visible { z-index:8; transform:translate(-50%,-50%) scale(1.06); outline:none; }
+.treasure-stop:focus-visible .treasure-pin { outline:2px solid #fff0b8; outline-offset:3px; }
+.treasure-pin {
+  position:relative; display:grid; place-items:center; width:56px;height:56px; flex:0 0 56px;
+  border:3px double #d2ac68; border-radius:50%; color:#f3d58d;
+  background:radial-gradient(circle at 37% 27%,#55402f,#211b21 72%);
+  box-shadow:0 4px 9px rgba(11,7,9,.58),inset 0 0 0 3px rgba(14,10,13,.7),0 0 0 2px rgba(232,190,106,.38);
+}
+.treasure-pin-number { position:absolute; top:-12px; left:50%; z-index:2; display:grid; place-items:center; width:25px;height:22px; transform:translateX(-50%); border:1px solid #e8c276; border-radius:50%; background:#231920; color:#fff0c4; font:700 10px var(--pixel); box-shadow:0 2px 4px rgba(0,0,0,.6); }
+.treasure-pin-icon { display:grid; place-items:center; width:38px;height:38px; color:#f0cf8c; font:700 20px var(--pixel); text-shadow:1px 2px #281b18; }
+.treasure-stop-name { display:grid; gap:2px; width:max-content; max-width:132px; min-width:90px; padding:4px 7px; border:1px solid rgba(118,78,43,.93); background:rgba(18,12,15,.92); color:#f0ddb8; box-shadow:0 3px 7px rgba(9,5,7,.7),inset 0 0 0 1px rgba(232,195,122,.18); }
+.treasure-stop-name strong { font:700 9px/1.24 var(--pixel); overflow-wrap:anywhere; text-shadow:1px 1px #171015; }
+.treasure-stop-name small { color:#d2ad70; font:700 7px/1.2 var(--pixel); letter-spacing:.045em; }
+.treasure-stop[data-label-side="top"] .treasure-stop-name { order:-1; margin-bottom:5px; }
+.treasure-stop[data-label-side="bottom"] .treasure-stop-name { margin-top:5px; }
+.treasure-stop.is-selected .treasure-pin { border-color:#fff0a8; color:#fff0a8; background:radial-gradient(circle at 35% 25%,#8c6a32,#32221d 76%); box-shadow:0 0 0 4px rgba(255,212,91,.33),0 0 20px 5px rgba(255,190,61,.8),inset 0 0 0 3px rgba(14,10,13,.7); }
+.treasure-stop.is-selected .treasure-stop-name { border-color:#f0c661; box-shadow:0 0 12px rgba(255,197,72,.55),inset 0 0 0 1px rgba(255,229,163,.35); }
+.treasure-stop.is-completed .treasure-pin { border-color:#b2db73; color:#c5f08c; background:radial-gradient(circle at 36% 24%,#4b793b,#1e2b23 76%); }
+.treasure-stop.is-completed .treasure-stop-name small { color:#b5df7e; }
+.treasure-stop.is-locked { cursor:not-allowed; filter:grayscale(.78) brightness(.7); opacity:.82; }
+.treasure-stop.is-locked .treasure-stop-name { color:#c3b9ad; }
+.treasure-stop.is-boss-stop .treasure-pin { border:3px double #ff8a69; color:#ffe0a8; background:radial-gradient(circle at 40% 25%,#8e342d,#30151e 75%); box-shadow:0 0 0 3px rgba(175,46,38,.45),0 0 18px 4px rgba(208,52,37,.6),inset 0 0 0 3px rgba(14,10,13,.7); }
+.treasure-stop.is-boss-stop .treasure-stop-name { border-color:#d45e46; }
+.treasure-stop.is-selected.is-boss-stop .treasure-pin { box-shadow:0 0 0 4px rgba(255,200,91,.4),0 0 24px 6px rgba(232,64,44,.87),inset 0 0 0 3px rgba(14,10,13,.7); }
+.treasure-party-marker {
+  position:absolute; left:var(--party-x); top:var(--party-y); z-index:7; display:grid; justify-items:center; gap:2px;
+  padding:3px 6px 5px; transform:translate(-50%,-100%); border:1px solid #e4bd6b; border-radius:5px;
+  background:linear-gradient(180deg,rgba(34,22,24,.94),rgba(12,9,13,.95)); box-shadow:0 0 13px rgba(255,199,70,.72); pointer-events:none;
+  animation:treasure-party-step 2.5s ease-in-out infinite;
+}
+.treasure-party-marker::after { content:""; position:absolute; left:50%; bottom:-7px; width:11px;height:11px; transform:translateX(-50%) rotate(45deg); border-right:1px solid #e4bd6b; border-bottom:1px solid #e4bd6b; background:#170f13; }
+.treasure-party-label { color:#f2d992; font:700 7px var(--pixel); letter-spacing:.12em; }
+.treasure-party-faces { display:flex; align-items:center; justify-content:center; }
+.treasure-party-face { width:24px;height:27px; margin-left:-3px; overflow:hidden; border:1px solid #e8bd66; border-radius:50% 50% 4px 4px; background:#2c1e23; }
+.treasure-party-face:first-child { margin-left:0; }
+.treasure-party-face img { display:block; width:100%;height:100%; object-fit:cover; image-rendering:pixelated; }
+@keyframes treasure-party-step { 0%,100% { margin-top:0; } 50% { margin-top:-3px; } }
+.treasure-site-detail { grid-template-columns:minmax(0,1fr) auto; align-items:center; min-height:92px; }
+.route-selected-site h3 { margin:5px 0 3px; color:#eddaaf; font:700 20px var(--pixel); }
+.route-selected-site > small { color:#bd9368; font:700 9px var(--pixel); letter-spacing:.04em; }
+.treasure-site-detail .site-detail-actions { justify-content:flex-end; flex-wrap:wrap; }
+@media(max-width:760px) {
+  .route-page-heading { align-items:flex-start; }
+  .route-map-heading-side { justify-content:flex-start; gap:9px; }
+  .route-progress-counter { min-width:80px; padding:7px 9px; font-size:14px; }
+  .route-legend { gap:4px; font-size:7px; }
+  .route-map-scroll { overflow-x:auto; padding-bottom:5px; }
+  .treasure-map { width:1000px; max-width:none; min-height:562px; }
+  .treasure-region-banner { width:24%; top:10%; }
+  .treasure-region-banner strong { font-size:12px; }
+  .treasure-stop { width:128px; }
+  .treasure-pin { width:52px;height:52px;flex-basis:52px; }
+  .treasure-pin-icon { width:35px;height:35px;font-size:17px; }
+  .treasure-stop-name { max-width:124px; }
+  .treasure-stop-name strong { font-size:8px; }
+  .treasure-party-face { width:21px;height:24px; }
+  .treasure-site-detail { grid-template-columns:1fr; }
+  .treasure-site-detail .site-detail-actions { justify-content:flex-start; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .route-thread-dashes,.treasure-party-marker { animation:none; }
+}

@@ -1797,7 +1797,6 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const unlockedRegionIndex = getUnlockedRegionIndex(state.visitedSites);
     if (!isRegionUnlocked(regions.findIndex((region) => region.id === state.selectedRegion), state.visitedSites)) {
       state.selectedRegion = regions[unlockedRegionIndex].id;
-      state.selectedSite = getFirstAvailableSite(regions[unlockedRegionIndex], state.visitedSites);
     }
     const selectedRegion = regions.find((region) => region.id === state.selectedRegion) || regions[0];
     let selectedSite = selectedRegion.sites.find((site) => site.id === state.selectedSite);
@@ -1805,40 +1804,84 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       state.selectedSite = getFirstAvailableSite(selectedRegion, state.visitedSites);
       selectedSite = selectedRegion.sites.find((site) => site.id === state.selectedSite);
     }
-    const bossSelected = Boolean(selectedSite.boss);
-    const cards = regions.map((region) => {
-      const regionIndex = regions.findIndex((entry) => entry.id === region.id);
-      const regionUnlocked = isRegionUnlocked(regionIndex, state.visitedSites);
-      const selected = region.id === selectedRegion.id;
-      const sites = region.sites.map((site, siteIndex) => {
-        const siteUnlocked = isSiteUnlocked(region, siteIndex, state.visitedSites);
-        const completed = state.visitedSites.includes(site.id);
-        const active = state.selectedSite === site.id;
-        const locked = !regionUnlocked || !siteUnlocked;
-        const action = site.boss ? "select-boss" : "select-site";
-        const status = completed ? "SUPERADO" : locked ? "BLOQUEADO" : site.boss ? "JEFE FINAL" : "DISPONIBLE";
-        return '<button class="site-node ' + (active ? "is-selected " : "") + (site.boss ? "boss-node " : "") + (locked ? "is-locked" : "") + '" type="button" data-action="' + action + '" data-region="' + region.id + '" data-site="' + site.id + '" ' + (locked ? 'disabled aria-disabled="true"' : "") + '>' +
-          '<span class="node-number">' + (completed ? "✓" : locked ? "🔒" : site.icon) + '</span><span><strong>' + site.name + '</strong><small>' + status + '</small></span></button>';
-      }).join("");
-      return '<article class="region-column ' + (selected ? "is-selected " : "") + (regionUnlocked ? "" : "is-locked") + '">' +
-        '<div class="region-topline"><span>ZONA ' + region.index + '</span><span>' + (regionUnlocked ? region.short : "🔒 CERRADA") + '</span></div>' +
-        '<h3>' + region.name + '</h3>' +
-        (regionUnlocked ? '<div class="region-route-prompt">ELIGE UNA SALA DEL MAPA</div>' : '<div class="region-seal">🔒 BLOQUEADA</div>') +
-        '<div class="route-sites">' + sites + '</div>' +
-      '</article>';
+
+    const routeStops = [];
+    regions.forEach((region, regionIndex) => {
+      region.sites.forEach((site, siteIndex) => routeStops.push({region,regionIndex,site,siteIndex}));
+    });
+    const routePositions = [
+      {x:7.5,y:60},{x:15.7,y:49},{x:23.8,y:63},{x:32,y:53},
+      {x:40.2,y:62},{x:48.4,y:48},{x:56.5,y:63},{x:64.8,y:52},
+      {x:72.5,y:62},{x:80.5,y:48},{x:88.4,y:62},{x:96,y:51}
+    ];
+    const selectedIndex = Math.max(0,routeStops.findIndex((entry) => entry.site.id === selectedSite.id));
+    const pathPoints = routePositions.map((point) => ({x:point.x*10,y:point.y*10}));
+    let pathData = "M " + pathPoints[0].x + " " + pathPoints[0].y;
+    for (let pointIndex=1; pointIndex<pathPoints.length; pointIndex++) {
+      const previous = pathPoints[Math.max(0,pointIndex-2)];
+      const from = pathPoints[pointIndex-1];
+      const to = pathPoints[pointIndex];
+      const next = pathPoints[Math.min(pathPoints.length-1,pointIndex+1)];
+      const c1x = from.x + (to.x-previous.x)/6;
+      const c1y = from.y + (to.y-previous.y)/6;
+      const c2x = to.x - (next.x-from.x)/6;
+      const c2y = to.y - (next.y-from.y)/6;
+      pathData += " C " + c1x.toFixed(1) + " " + c1y.toFixed(1) + " " + c2x.toFixed(1) + " " + c2y.toFixed(1) + " " + to.x + " " + to.y;
+    }
+    const pathMarkup = '<svg class="treasure-route-thread" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path class="route-thread-shadow" d="' + pathData + '"></path><path class="route-thread-gold" d="' + pathData + '"></path><path class="route-thread-dashes" d="' + pathData + '"></path></svg>';
+
+    const stopsMarkup = routeStops.map(({region,regionIndex,site,siteIndex},index) => {
+      const point = routePositions[index];
+      const regionUnlocked = isRegionUnlocked(regionIndex,state.visitedSites);
+      const siteUnlocked = isSiteUnlocked(region,siteIndex,state.visitedSites);
+      const completed = state.visitedSites.includes(site.id);
+      const active = selectedSite.id === site.id;
+      const locked = !regionUnlocked || !siteUnlocked;
+      const label = completed ? "SUPERADO" : locked ? "BLOQUEADO" : active ? "EN CURSO" : "DISPONIBLE";
+      const className = "treasure-stop" + (active ? " is-selected" : "") + (completed ? " is-completed" : "") + (locked ? " is-locked" : "") + (site.boss ? " is-boss-stop" : "");
+      const action = site.boss ? "select-boss" : "select-site";
+      const displayName = site.name === "Programacion" ? "Programación" : site.name;
+      const badge = completed ? "✓" : locked ? "◇" : site.boss ? "♛" : site.icon;
+      const labelSide = index % 2 === 0 ? "bottom" : "top";
+      return '<button class="' + className + '" type="button" data-action="' + action + '" data-region="' + region.id + '" data-site="' + site.id + '" data-label-side="' + labelSide + '" style="--stop-x:' + point.x + '%;--stop-y:' + point.y + '%" aria-label="' + displayName + ' · ' + label + (site.boss ? ' · JEFE FINAL' : '') + '" title="' + displayName + ' · ' + label + '"' + (locked ? ' disabled aria-disabled="true"' : '') + '>' +
+        '<span class="treasure-pin"><span class="treasure-pin-number">' + String(index+1).padStart(2,"0") + '</span><span class="treasure-pin-icon">' + badge + '</span></span>' +
+        '<span class="treasure-stop-name"><strong>' + displayName + '</strong><small>' + (site.boss ? "JEFE FINAL" : label) + '</small></span></button>';
     }).join("");
+
+    const regionOffsets = [17,50,83];
+    const regionBannerMarkup = regions.map((region,index) => {
+      const title = region.name === "Baix Penedes" ? "Baix Penedès" : region.name;
+      const icon = region.id === "institute" ? "▤" : region.id === "baix-penedes" ? "♧" : "⌘";
+      return '<div class="treasure-region-banner region-banner-' + region.id + '" style="left:' + regionOffsets[index] + '%"><span>' + icon + '</span><strong>' + title + '</strong></div>';
+    }).join("");
+
+    const markerPosition = routePositions[selectedIndex] || routePositions[0];
+    const partyFaces = state.party.map((characterId) => characters.find((character) => character.id === characterId)).filter(Boolean).map((character) =>
+      '<span class="treasure-party-face" title="' + character.name + '"><img src="' + character.portrait + '" alt="" draggable="false"></span>'
+    ).join("");
+    const partyMarker = '<div class="treasure-party-marker" style="--party-x:' + markerPosition.x + '%;--party-y:' + Math.max(16,markerPosition.y-15) + '%" aria-label="Compañía en ' + selectedSite.name + '">' +
+      '<span class="treasure-party-label">COMPAÑÍA</span><span class="treasure-party-faces">' + partyFaces + '</span></div>';
+
     const siteCompleted = state.visitedSites.includes(selectedSite.id);
-    const salimInParty = state.party.includes("duelist");
-    const routeCompanion = salimInParty ? '<div class="route-salim"><div class="route-salim-png" aria-hidden="true">'+[1,2,3].map((frame)=>'<img class="route-salim-frame route-frame-'+frame+'" src="assets/battles/animations/heroes/duelist/idle/frame-0'+frame+'.png" alt="" draggable="false" onerror="this.remove()">').join("")+'</div><span>SALIM <em>«EL MORO»</em></span></div>' : '';
     const detailType = selectedSite.boss ? (siteCompleted ? "JEFE DERROTADO" : "JEFE FINAL") : (siteCompleted ? "LOCALIZACIÓN SUPERADA" : "LOCALIZACIÓN");
     const detailAction = selectedSite.boss
       ? (siteCompleted ? '<span class="progress-complete">✓ JEFE SUPERADO</span>' : '<button class="game-action" type="button" data-action="enter-battle" data-site="' + selectedSite.id + '">ENTRAR AL JEFE →</button>')
       : (siteCompleted
           ? '<span class="progress-complete">✓ NIVEL SUPERADO</span>'
           : '<button class="game-action" type="button" data-action="enter-battle" data-site="' + selectedSite.id + '">ENTRAR EN SALA →</button>');
-    return '<div class="campaign-page"><div class="page-heading"><div><span class="section-eyebrow">PROGRESO ' + (unlockedRegionIndex + 1) + ' / 3 ZONAS</span><h2>Mapa de rutas</h2></div><span class="route-legend">🔒 CERRADO · ✓ SUPERADO</span></div>' +
-      '<div class="route-layout">' + cards + '</div>' +
-      '<section class="site-detail"><div><span class="section-eyebrow">' + selectedRegion.name.toUpperCase() + ' · ' + detailType + '</span><h3>' + selectedSite.name + '</h3></div>' + routeCompanion + '<div class="site-detail-actions">' + detailAction + '<button class="game-action secondary" type="button" data-action="prepare-expedition">PREPARAR GRUPO</button></div></section>' +
+    const progress = String(selectedIndex+1).padStart(2,"0") + " / " + String(routeStops.length).padStart(2,"0");
+    const selectedName = selectedSite.name === "Programacion" ? "Programación" : selectedSite.name;
+    const selectedRegionName = selectedRegion.name === "Baix Penedes" ? "Baix Penedès" : selectedRegion.name;
+
+    return '<div class="campaign-page route-campaign-page">' +
+      '<div class="page-heading route-page-heading"><div><span class="section-eyebrow">CAMPAÑA · 3 ZONAS · 12 PARADAS</span><h2>Mapa de rutas</h2></div>' +
+      '<div class="route-map-heading-side"><span class="route-progress-counter">' + progress + '</span><span class="route-legend"><b class="legend-check">✓</b> SUPERADO <b class="legend-current">◉</b> EN CURSO <b class="legend-locked">◇</b> BLOQUEADO</span></div></div>' +
+      '<div class="route-map-scroll"><section class="treasure-map" aria-label="Mapa del tesoro con la ruta de la campaña">' +
+        pathMarkup + regionBannerMarkup + stopsMarkup + partyMarker +
+      '</section></div>' +
+      '<section class="site-detail treasure-site-detail"><div class="route-selected-site"><span class="section-eyebrow">' + selectedRegionName.toUpperCase() + ' · ' + detailType + '</span><h3>' + selectedName + '</h3><small>' + selectedSite.kind + ' · PARADA ' + progress + '</small></div>' +
+        '<div class="site-detail-actions">' + detailAction + '<button class="game-action secondary" type="button" data-action="prepare-expedition">PREPARAR GRUPO</button></div></section>' +
       '<p class="campaign-notice">' + state.notice + '</p></div>';
   }
 
