@@ -6302,7 +6302,7 @@ body.reduce-motion .battle-stage.is-boss-action .battle-boss-visual,
 body.reduce-motion .battle-stage.is-boss-action::after,
 body.reduce-motion .battle-stage.is-boss-impact { animation:none !important; }
 
-/* Build 062: los minienemigos usan las secuencias PNG transparentes de sus hojas. */
+/* Build 063: cada salto muestra un fotograma entero de la hoja del minienemigo. */
 .battle-minis-visual {
   position:absolute;z-index:2;left:50%;bottom:19px;transform:translateX(-50%);
   width:min(96%,168px);height:min(94%,168px);overflow:hidden;pointer-events:none;
@@ -6316,29 +6316,29 @@ body.reduce-motion .battle-stage.is-boss-impact { animation:none !important; }
 @keyframes battle-minis-sheet-nine { to { transform:translateX(-88.888889%); } }
 @keyframes battle-minis-sheet-ten { to { transform:translateX(-90%); } }
 .battle-minis-visual.is-idle.is-nine-frames .battle-minis-sheet {
-  animation:battle-minis-sheet-nine var(--mini-duration,1800ms) steps(9,end) infinite;
+  animation:battle-minis-sheet-nine var(--mini-duration,1800ms) steps(8,end) infinite;
 }
 .battle-minis-visual.is-idle.is-ten-frames .battle-minis-sheet {
-  animation:battle-minis-sheet-ten var(--mini-duration,1800ms) steps(10,end) infinite;
+  animation:battle-minis-sheet-ten var(--mini-duration,1800ms) steps(9,end) infinite;
 }
 .battle-minis-visual.is-attack.is-nine-frames .battle-minis-sheet {
-  animation:battle-minis-sheet-nine var(--mini-duration,1580ms) steps(9,end) 1 both;
+  animation:battle-minis-sheet-nine var(--mini-duration,1580ms) steps(8,end) 1 both;
   animation-delay:var(--mini-delay,0ms);
 }
 .battle-minis-visual.is-attack.is-ten-frames .battle-minis-sheet {
-  animation:battle-minis-sheet-ten var(--mini-duration,1580ms) steps(10,end) 1 both;
+  animation:battle-minis-sheet-ten var(--mini-duration,1580ms) steps(9,end) 1 both;
   animation-delay:var(--mini-delay,0ms);
 }
 .battle-minis-visual.is-hurt.is-nine-frames .battle-minis-sheet,
 .battle-minis-visual.is-downed.is-nine-frames .battle-minis-sheet,
 .battle-minis-visual.is-eliminated.is-nine-frames .battle-minis-sheet {
-  animation:battle-minis-sheet-nine var(--mini-duration,900ms) steps(9,end) 1 both;
+  animation:battle-minis-sheet-nine var(--mini-duration,900ms) steps(8,end) 1 both;
   animation-delay:var(--mini-delay,0ms);
 }
 .battle-minis-visual.is-hurt.is-ten-frames .battle-minis-sheet,
 .battle-minis-visual.is-downed.is-ten-frames .battle-minis-sheet,
 .battle-minis-visual.is-eliminated.is-ten-frames .battle-minis-sheet {
-  animation:battle-minis-sheet-ten var(--mini-duration,1100ms) steps(10,end) 1 both;
+  animation:battle-minis-sheet-ten var(--mini-duration,1100ms) steps(9,end) 1 both;
   animation-delay:var(--mini-delay,0ms);
 }
 .battle-minis-visual.is-final-frame .battle-minis-sheet { animation:none !important; }
