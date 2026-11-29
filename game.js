@@ -1990,11 +1990,10 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
             '<div class="battle-unit-life"><span>♥ PV</span><b>'+enemy.hp+'/'+enemy.maxHp+'</b></div><div class="battle-hp-track enemy-hp-track"><i style="width:'+ratio+'%"></i></div>'+statusMarkup+
           '</div>';
       return '<article class="battle-unit battle-enemy battle-enemy-'+enemy.id+(enemy.boss?" is-boss":"")+(enemy.id==="router-wraith"?" battle-enemy-isma":"")+(enemy.animationPack?" is-animated-enemy":"")+(enemy.hp<=0?" is-fallen":"")+(isTarget?" is-targetable":"")+(activeEnemy?" is-active-turn":"")+(isAttacking?" is-attacking":"")+(isWindingUp?" is-winding-up":"")+(isImpactFrame?" is-impact-frame":"")+(isHit?" is-hit":"")+'" '+targetAttrs+'>' +
-        (enemy.boss?enemyInfoMarkup:"")+
         '<div class="battle-unit-art"><span class="battle-unit-index">E0'+(index+1)+'</span>' +
           enemyVisualMarkup+spellMarkup+impactMarkup+floatingMarkup+
           '<span class="battle-unit-role">'+enemy.role+'</span></div>' +
-        (enemy.boss?"":enemyInfoMarkup)+'</article>';
+        enemyInfoMarkup+'</article>';
     }).join("");
 
     const availableSkills=activeHero ? [BASIC_ATTACK].concat(activeHero.skills) : [];
