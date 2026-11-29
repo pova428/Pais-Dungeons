@@ -6434,3 +6434,22 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
   .battle-enemy.battle-enemy-lane-phantom .battle-enemy-figure,
   .battle-enemy.battle-enemy-ball-mauler .battle-enemy-figure { transform:scale(.82); }
 }
+/* Build 069: aumenta ligeramente el tamaño de los cuatro personajes en combate. */
+.battle-ally .battle-character-visual.is-png-hero-sprite { transform:scale(1.1) !important;transform-origin:center bottom; }
+.battle-ally.battle-hero-arcanist .battle-character-visual.is-png-hero-sprite { transform:scale(1.62) !important; }
+.battle-ally.battle-hero-tracker .battle-character-visual.is-png-hero-sprite { transform:scale(1.4) !important; }
+@media(max-width:900px) {
+  .battle-ally .battle-character-visual.is-png-hero-sprite { transform:scale(1.08) !important; }
+  .battle-ally.battle-hero-arcanist .battle-character-visual.is-png-hero-sprite { transform:scale(1.45) !important; }
+  .battle-ally.battle-hero-tracker .battle-character-visual.is-png-hero-sprite { transform:scale(1.3) !important; }
+}
+@media(max-width:600px) {
+  .battle-ally .battle-character-visual.is-png-hero-sprite { transform:scale(1.06) !important; }
+  .battle-ally.battle-hero-arcanist .battle-character-visual.is-png-hero-sprite { transform:scale(1.3) !important; }
+  .battle-ally.battle-hero-tracker .battle-character-visual.is-png-hero-sprite { transform:scale(1.19) !important; }
+}
+@media(max-width:420px) {
+  .battle-ally .battle-character-visual.is-png-hero-sprite { transform:scale(1.04) !important; }
+  .battle-ally.battle-hero-arcanist .battle-character-visual.is-png-hero-sprite { transform:scale(1.24) !important; }
+  .battle-ally.battle-hero-tracker .battle-character-visual.is-png-hero-sprite { transform:scale(1.14) !important; }
+}
