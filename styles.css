@@ -6403,3 +6403,34 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
   animation:none;
 }
 .battle-enemy.is-boss .battle-boss-visual { z-index:2; }
+/* Build 068: amplía los enemigos de Programación y Bolera en combate. */
+.battle-enemy.battle-enemy-process-wisp .battle-enemy-figure,
+.battle-enemy.battle-enemy-virus-larva .battle-enemy-figure,
+.battle-enemy.battle-enemy-code-fragment .battle-enemy-figure,
+.battle-enemy.battle-enemy-pin-ghoul .battle-enemy-figure,
+.battle-enemy.battle-enemy-lane-phantom .battle-enemy-figure,
+.battle-enemy.battle-enemy-ball-mauler .battle-enemy-figure { transform:scale(1.5); }
+@media(max-width:1150px) {
+  .battle-enemy.battle-enemy-process-wisp .battle-enemy-figure,
+  .battle-enemy.battle-enemy-virus-larva .battle-enemy-figure,
+  .battle-enemy.battle-enemy-code-fragment .battle-enemy-figure,
+  .battle-enemy.battle-enemy-pin-ghoul .battle-enemy-figure,
+  .battle-enemy.battle-enemy-lane-phantom .battle-enemy-figure,
+  .battle-enemy.battle-enemy-ball-mauler .battle-enemy-figure { transform:scale(1.28); }
+}
+@media(max-width:900px) {
+  .battle-enemy.battle-enemy-process-wisp .battle-enemy-figure,
+  .battle-enemy.battle-enemy-virus-larva .battle-enemy-figure,
+  .battle-enemy.battle-enemy-code-fragment .battle-enemy-figure,
+  .battle-enemy.battle-enemy-pin-ghoul .battle-enemy-figure,
+  .battle-enemy.battle-enemy-lane-phantom .battle-enemy-figure,
+  .battle-enemy.battle-enemy-ball-mauler .battle-enemy-figure { transform:scale(1.06); }
+}
+@media(max-width:600px) {
+  .battle-enemy.battle-enemy-process-wisp .battle-enemy-figure,
+  .battle-enemy.battle-enemy-virus-larva .battle-enemy-figure,
+  .battle-enemy.battle-enemy-code-fragment .battle-enemy-figure,
+  .battle-enemy.battle-enemy-pin-ghoul .battle-enemy-figure,
+  .battle-enemy.battle-enemy-lane-phantom .battle-enemy-figure,
+  .battle-enemy.battle-enemy-ball-mauler .battle-enemy-figure { transform:scale(.82); }
+}
