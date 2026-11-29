@@ -1853,7 +1853,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const phaseLabel = "FASE " + String(regionIndex+1).padStart(2,"0") + " / 03";
     const regionClass = "region-map-" + selectedRegion.id;
     const selectedMap = '<section class="treasure-map ' + regionClass + '" aria-label="Mapa del tesoro: ' + displayRegionName + '">' +
-      '<div class="site-map-art" style="background-image:url(\'assets/maps/sites/' + selectedSite.id + '.svg\')" aria-hidden="true"></div>' +
+      '<div class="region-map-art" style="background-image:url(\'assets/maps/regions/' + selectedRegion.id + '.svg\')" aria-hidden="true"></div>' +
       pathMarkup +
       '<div class="treasure-region-banner"><span>' + (selectedRegion.id === "institute" ? "▤" : selectedRegion.id === "baix-penedes" ? "♧" : "⌘") + '</span><strong>' + displayRegionName + '</strong></div>' +
       stopsMarkup +
