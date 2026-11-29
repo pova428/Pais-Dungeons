@@ -6605,6 +6605,17 @@ body.reduce-motion .battle-minis-sheet { animation:none !important; }
   background:#211821 url("assets/maps/treasure-route-map.jpg") center/100% 100% no-repeat;
   box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 0 30px rgba(13,8,10,.38);
 }
+.site-map-art {
+  position:absolute;
+  inset:0;
+  z-index:0;
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  image-rendering:pixelated;
+  filter:saturate(.92) brightness(.86);
+  transition:background-image .22s ease,filter .2s ease;
+}
 .treasure-map::before {
   content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
   background:linear-gradient(180deg,rgba(13,8,13,.12),transparent 20%,transparent 76%,rgba(13,8,13,.17));
