@@ -1882,7 +1882,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         const completed = region.sites.every((site) => state.visitedSites.includes(site.id));
         const count = region.sites.filter((site) => state.visitedSites.includes(site.id)).length;
         const label = region.id === "la-refe" ? (unlocked ? "JEFE FINAL" : "BLOQUEADO") : (unlocked ? "ENTRAR" : "BLOQUEADO");
-        return '<button class="route-world-hotspot hotspot-' + region.id + (unlocked ? " is-unlocked" : " is-locked") + (completed ? " is-completed" : "") + '" type="button" data-action="route-open-region" data-region="' + region.id + '" aria-label="' + region.name + (unlocked ? " · Entrar" : " · Bloqueado") + '"' + (unlocked ? "" : " disabled aria-disabled="true"") + '>' +
+        return '<button class="route-world-hotspot hotspot-' + region.id + (unlocked ? " is-unlocked" : " is-locked") + (completed ? " is-completed" : "") + '" type="button" data-action="route-open-region" data-region="' + region.id + '" aria-label="' + region.name + (unlocked ? " · Entrar" : " · Bloqueado") + '"' + (unlocked ? "" : ' disabled aria-disabled="true"') + '>' +
           '<span class="route-hotspot-status">' + (unlocked ? label + (completed ? " ✓" : "") : "🔒 " + label) + '</span>' +
         '</button>';
       }).join("");
