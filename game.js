@@ -1891,10 +1891,10 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         '<div class="route-world-map" role="group" aria-label="Mapa del mundo de PAIS DUNGEON">' +
           '<div class="route-world-map-stage">' +
             '<div class="route-world-map-art" aria-hidden="true">' +
-              '<img src="assets/maps/world-map-tiles/tile-1.avif" alt="" draggable="false" onerror="this.parentElement.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
-              '<img src="assets/maps/world-map-tiles/tile-2.avif" alt="" draggable="false" onerror="this.parentElement.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
-              '<img src="assets/maps/world-map-tiles/tile-3.avif" alt="" draggable="false" onerror="this.parentElement.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
-              '<img src="assets/maps/world-map-tiles/tile-4.avif" alt="" draggable="false" onerror="this.parentElement.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+              '<img src="assets/maps/world-map-tiles/tile-1.webp?v=095" alt="" draggable="false" onerror="this.dataset.failed=&quot;true&quot;;this.style.display=&quot;none&quot;;if(this.parentElement.querySelectorAll(&quot;img:not([data-failed])&quot;).length===0)this.parentElement.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+              '<img src="assets/maps/world-map-tiles/tile-2.webp?v=095" alt="" draggable="false" onerror="this.dataset.failed=&quot;true&quot;;this.style.display=&quot;none&quot;;if(this.parentElement.querySelectorAll(&quot;img:not([data-failed])&quot;).length===0)this.parentElement.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+              '<img src="assets/maps/world-map-tiles/tile-3.webp?v=095" alt="" draggable="false" onerror="this.dataset.failed=&quot;true&quot;;this.style.display=&quot;none&quot;;if(this.parentElement.querySelectorAll(&quot;img:not([data-failed])&quot;).length===0)this.parentElement.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+              '<img src="assets/maps/world-map-tiles/tile-4.webp?v=095" alt="" draggable="false" onerror="this.dataset.failed=&quot;true&quot;;this.style.display=&quot;none&quot;;if(this.parentElement.querySelectorAll(&quot;img:not([data-failed])&quot;).length===0)this.parentElement.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
             '</div>' +
             hotspots +
           '</div>' +
