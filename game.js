@@ -1889,8 +1889,13 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       return '<div class="route-fullscreen-page route-cover-screen">' +
         '<button class="route-back-button" type="button" data-action="route-back">← VOLVER</button>' +
         '<div class="route-world-map" role="group" aria-label="Mapa del mundo de PAIS DUNGEON">' +
-          '<img class="route-world-map-art" src="assets/maps/world-map.webp" alt="Mapa de las cuatro zonas de PAIS DUNGEON" draggable="false" onerror="this.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
-          '<span class="route-map-cover-placeholder" aria-hidden="true">FALTA EL MAPA DEL MUNDO · assets/maps/world-map.webp</span>' +
+          '<div class="route-world-map-art" aria-hidden="true">' +
+            '<img src="assets/maps/world-map-tiles/tile-1.webp" alt="" draggable="false" onerror="this.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+            '<img src="assets/maps/world-map-tiles/tile-2.webp" alt="" draggable="false" onerror="this.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+            '<img src="assets/maps/world-map-tiles/tile-3.webp" alt="" draggable="false" onerror="this.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+            '<img src="assets/maps/world-map-tiles/tile-4.webp" alt="" draggable="false" onerror="this.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+          '</div>' +
+          '<span class="route-map-cover-placeholder" aria-hidden="true">NO SE HA PODIDO CARGAR EL MAPA DEL MUNDO</span>' +
           hotspots +
         '</div>' +
       '</div>';
