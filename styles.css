@@ -7517,3 +7517,150 @@ body.route-locked-scroll {
   pointer-events:none;
 }
 .route-world-map.is-placeholder .route-world-map-art { display:none; }
+
+
+/* Build 092: mapa de zona y destinos en una columna vertical. */
+.route-zone-minimap {
+  position:relative;
+  flex:0 0 clamp(76px,13vh,126px);
+  width:100%;
+  max-height:126px;
+  min-height:76px;
+  margin:0 0 clamp(6px,.8vh,10px);
+  overflow:hidden;
+  border:1px solid rgba(172,130,94,.48);
+  background:rgba(9,7,10,.88);
+}
+.route-zone-minimap img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  image-rendering:pixelated;
+}
+.route-zone-minimap.is-pending img { display:none; }
+.route-minimap-caption {
+  position:absolute;
+  right:8px;
+  bottom:7px;
+  padding:4px 7px;
+  border:1px solid rgba(190,148,96,.5);
+  color:#e7d2ab;
+  background:rgba(10,8,11,.83);
+  font:700 7px var(--mono);
+  letter-spacing:.1em;
+}
+.route-minimap-empty {
+  display:none;
+  position:absolute;
+  inset:0;
+  align-items:center;
+  justify-content:center;
+  color:rgba(206,179,143,.62);
+  font:700 8px var(--pixel);
+  letter-spacing:.08em;
+  text-align:center;
+}
+.route-zone-minimap.is-pending .route-minimap-empty { display:flex; }
+.route-region-single {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  overflow:hidden;
+}
+.route-region-single .route-region-sites {
+  display:grid;
+  flex:1 1 0;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:repeat(4,minmax(0,1fr));
+  min-height:0;
+  overflow:hidden;
+}
+.route-region-single .route-site-option {
+  display:grid;
+  grid-template-columns:minmax(90px,18%) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
+  min-height:0;
+  height:100%;
+}
+.route-region-single .route-site-art-slot {
+  height:100%;
+  min-height:0;
+}
+.route-region-single .route-site-art-slot img {
+  object-fit:cover;
+  image-rendering:auto;
+}
+.route-region-single .route-site-copy {
+  align-items:flex-start;
+  justify-content:center;
+}
+.route-region-single .route-site-option.is-boss-stop {
+  border:1px solid rgba(202,92,76,.8);
+  background:linear-gradient(100deg,rgba(57,24,27,.96),rgba(22,13,18,.98));
+}
+.route-region-single .route-site-option.is-boss-stop .route-site-copy strong {
+  color:#f1c49c;
+}
+.route-region-single.is-final-zone .route-zone-minimap {
+  flex-basis:clamp(72px,12vh,112px);
+}
+.route-region-single.is-final-zone .route-region-sites {
+  grid-template-rows:minmax(0,1fr);
+}
+.route-region-single.is-final-zone .route-site-option {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:stretch;
+  width:min(620px,100%);
+  max-width:620px;
+  margin:0 auto;
+  padding:clamp(8px,1vw,14px);
+}
+.route-region-single.is-final-zone .route-site-art-slot {
+  flex:1 1 0;
+  width:100%;
+  min-height:0;
+}
+.route-region-single.is-final-zone .route-site-copy {
+  flex:0 0 auto;
+  align-items:center;
+  text-align:center;
+  padding:7px 4px 3px;
+}
+.route-region-single.is-final-zone .route-site-copy strong {
+  font-size:clamp(15px,1.8vw,23px);
+}
+.route-region-single.is-final-zone .route-site-copy small {
+  color:#f2a0a0;
+  font-size:clamp(7px,.65vw,9px);
+  letter-spacing:.1em;
+}
+.route-region-single.is-final-zone .route-site-art-placeholder {
+  font-size:8px;
+}
+@media(max-width:760px) {
+  .route-zone-minimap {
+    flex-basis:clamp(62px,11vh,90px);
+    min-height:62px;
+    margin-bottom:5px;
+  }
+  .route-minimap-caption { right:5px;bottom:4px;font-size:6px; }
+  .route-minimap-empty { font-size:6px; }
+  .route-region-single .route-region-sites { gap:4px; }
+  .route-region-single .route-site-option {
+    grid-template-columns:clamp(66px,19vw,108px) minmax(0,1fr);
+    padding:3px 4px;
+  }
+  .route-region-single .route-site-copy { gap:3px; }
+  .route-region-single .route-site-copy strong { font-size:clamp(8px,2.4vw,12px); }
+  .route-region-single .route-site-copy small { font-size:6px; }
+  .route-region-single.is-final-zone .route-site-option {
+    display:flex;
+    flex-direction:column;
+    grid-template-columns:none;
+  }
+  .route-region-single.is-final-zone .route-site-copy strong { font-size:16px; }
+}
