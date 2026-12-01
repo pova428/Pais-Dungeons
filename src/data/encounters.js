@@ -54,7 +54,8 @@ export const ENEMY_TYPES = {
     "yellow-mimic":{name:"Mímico amarillo",role:"SOPORTE",maxHp:70,attack:10,speed:11,mark:"Y",ai:"support",asset:"yellow-mimic"},
     "ceiling-watcher":{name:"Vigía del techo",role:"ESPECTRO",maxHp:76,attack:11,speed:8,mark:"⌃",ai:"hexer",asset:"ceiling-watcher"},
 
-    "club-master":{name:"Maestro de Clubes",role:"JEFE FINAL · STEAM",maxHp:330,attack:18,speed:15,mark:"DJ",ai:"boss",asset:"club-master",boss:true},
+    "club-master":{name:"Maestro de Clubes",role:"JEFE · STEAM",maxHp:330,attack:18,speed:15,mark:"DJ",ai:"boss",asset:"club-master",boss:true},
+    "la-refe-boss":{name:"La Refe",role:"JEFE FINAL · LA REFE",maxHp:520,attack:22,speed:17,mark:"LR",ai:"boss",asset:"club-master",boss:true,animationFrames:3,idleFrames:1,downedDuration:1800},
     "bass-brute":{name:"Bruto del bajo",role:"BRUTO",maxHp:78,attack:11,speed:8,mark:"♬",ai:"bruiser",asset:"bass-brute"},
     "strobe-witch":{name:"Bruja estroboscópica",role:"ESPECTRO",maxHp:74,attack:10,speed:17,mark:"✧",ai:"hexer",asset:"strobe-witch"}
   };
@@ -71,5 +72,6 @@ export const SITE_ENCOUNTERS = {
     "steam-content-warning":["camera-stalker","clip-fiend","recording-ghost"],
     "steam-labyrinthine":["maze-binder","thorn-minotaur","wall-crawler"],
     "steam-backrooms":["faceless-runner","yellow-mimic","ceiling-watcher"],
-    "steam-clubs":["club-master"]
+    "steam-clubs":["club-master"],
+    "la-refe-final":["la-refe-boss"]
   };
