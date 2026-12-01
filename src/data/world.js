@@ -34,5 +34,14 @@ export const regions = [
         {id:"steam-backrooms",name:"Escape Backrooms",kind:"ZONA LIMINAL",description:"Habitaciones amarillentas, luces que zumban y corredores que se repiten. El camino de vuelta parece haberse borrado.",icon:"Ⅲ"},
         {id:"steam-clubs",name:"Clubes",kind:"JEFE FINAL",description:"La última sala de Steam. Las luces, el ruido y las sombras anuncian el desafío que cierra la tercera ruta.",icon:"Ⅳ",boss:true}
       ]
+    }    },
+    {
+      id:"la-refe", index:"IV", name:"La Refe", short:"LA REFE", atmosphere:"La última noche. No hay salida después de esta puerta.",
+      description:"Una discoteca convertida en fortaleza. La música retumba entre focos rojos y violetas; al fondo espera el último enemigo de la compañía.",
+      boss:"La Refe", bossRole:"JEFE FINAL",
+      bossDescription:"El último combate de PAIS DUNGEON. Supera La Refe para poner fin a la maldición.",
+      sites:[
+        {id:"la-refe-final",name:"La Refe",kind:"JEFE FINAL · FIN DE CAMPAÑA",description:"La discoteca final. Cruza sus puertas y enfréntate al último jefe de la aventura.",icon:"IV",boss:true}
+      ]
     }
   ];
