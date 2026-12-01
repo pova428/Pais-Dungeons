@@ -1057,6 +1057,8 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   });
 
   let state = null;
+  let routeView = "cover";
+  let routeReturnTab = "bastion";
   let lastFocusedElement = null;
   let battleTurnTimer = null;
   let battleActionTimer = null;
@@ -1699,6 +1701,10 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
 
   function switchTab(tab) {
     if (!state) return;
+    if (tab === "route") {
+      routeReturnTab = state.tab === "route" ? routeReturnTab : state.tab;
+      routeView = "cover";
+    }
     state.tab = tab;
     document.querySelectorAll(".campaign-tab").forEach((button) => {
       button.classList.toggle("is-active", button.dataset.tab === tab);
@@ -1730,6 +1736,11 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       state.tab === "route" ? "MAPA DE LAS TIERRAS MALDITAS" :
       state.tab === "rest" ? "CÁMARA DEL ÚLTIMO FAROL" : state.tab === "collection" ? "CATÁLOGO DE RELIQUIAS · COLECCIÓN" : "MERCADO DEL BASTIÓN · MERCADER Y GACHAPÓN";
     const campaignTabs = document.querySelector(".campaign-tabs");
+    const routeFullscreen = state.tab === "route" && !state.roomLoading;
+    const campaignScreen = document.getElementById("campaign-screen");
+    if (campaignScreen) campaignScreen.classList.toggle("route-fullscreen", routeFullscreen);
+    document.documentElement.classList.toggle("route-locked-scroll", routeFullscreen);
+    document.body.classList.toggle("route-locked-scroll", routeFullscreen);
     if (campaignTabs) campaignTabs.hidden = state.tab === "battle" || Boolean(state.roomLoading);
     document.querySelectorAll(".campaign-tab").forEach((button) => button.classList.toggle("is-active",button.dataset.tab === state.tab));
     if (state.roomLoading) campaignMain.innerHTML = renderRoomLoading();
@@ -1867,6 +1878,19 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   }
 
   function renderRoute() {
+    if (routeView === "cover") {
+      return '<div class="route-fullscreen-page route-cover-screen">' +
+        '<button class="route-back-button" type="button" data-action="route-back">← VOLVER</button>' +
+        '<button class="route-map-cover" type="button" data-action="route-open-sites" aria-label="Abrir la selección de destinos">' +
+          '<img src="assets/maps/world-map.png" alt="Mapa global de PAIS DUNGEON" draggable="false" onload="this.parentElement.classList.add(&quot;has-map-image&quot;)" onerror="this.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+          '<span class="route-map-cover-placeholder" aria-hidden="true">ESPACIO RESERVADO PARA LA IMAGEN DEL MAPA</span>' +
+        '</button>' +
+      '</div>';
+    }
+    return renderRouteSiteSelector();
+  }
+
+  function renderRouteSiteSelector() {
     const unlockedRegionIndex = getUnlockedRegionIndex(state.visitedSites);
     let regionIndex = regions.findIndex((region) => region.id === state.selectedRegion);
     if (!isRegionUnlocked(regionIndex,state.visitedSites)) {
@@ -1879,76 +1903,55 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       state.selectedSite = getFirstAvailableSite(selectedRegion,state.visitedSites);
       selectedSite = selectedRegion.sites.find((site) => site.id === state.selectedSite);
     }
-    const routePositionsByRegion = {
-      institute:[{x:15,y:60},{x:38,y:43},{x:62,y:62},{x:85,y:43}],
-      "baix-penedes":[{x:15,y:38},{x:39,y:67},{x:63,y:39},{x:86,y:67}],
-      steam:[{x:15,y:59},{x:38,y:43},{x:62,y:62},{x:85,y:43}]
-    };
-    const routePositions = routePositionsByRegion[selectedRegion.id] || routePositionsByRegion.institute;
     const selectedIndex = Math.max(0,selectedRegion.sites.findIndex((site) => site.id === selectedSite.id));
-    const completedCount = selectedRegion.sites.filter((site) => state.visitedSites.includes(site.id)).length;
-    const pathPoints = routePositions.map((point) => ({x:point.x*10,y:point.y*10}));
-    const pathMarkup = '<svg class="treasure-route-thread" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">' +
-      pathPoints.slice(0,-1).map((from,segmentIndex) => {
-        const to=pathPoints[segmentIndex+1];
-        const bend=(to.y-from.y)*.18;
-        const pathData="M "+from.x+" "+from.y+" C "+(from.x+(to.x-from.x)*.34).toFixed(1)+" "+(from.y+bend).toFixed(1)+" "+(from.x+(to.x-from.x)*.66).toFixed(1)+" "+(to.y-bend).toFixed(1)+" "+to.x+" "+to.y;
-        const segmentClass="route-thread-segment"+(segmentIndex<completedCount?" is-completed":"")+(segmentIndex===selectedIndex||segmentIndex+1===selectedIndex?" is-active":"");
-        return '<g class="'+segmentClass+'"><path class="route-thread-shadow" d="'+pathData+'"></path><path class="route-thread-trail" d="'+pathData+'"></path><path class="route-thread-worn" d="'+pathData+'"></path></g>';
-      }).join("")+'</svg>';
-    const stopsMarkup = selectedRegion.sites.map((site,siteIndex) => {
-      const point = routePositions[siteIndex];
-      const completed = state.visitedSites.includes(site.id);
-      const active = selectedSite.id === site.id;
-      const locked = !isSiteUnlocked(selectedRegion,siteIndex,state.visitedSites);
-      const label = completed ? "SUPERADO" : locked ? "BLOQUEADO" : active ? "EN CURSO" : "DISPONIBLE";
-      const className = "treasure-stop landmark-stop landmark-" + site.id + (active ? " is-selected" : "") + (completed ? " is-completed" : "") + (locked ? " is-locked" : "") + (site.boss ? " is-boss-stop" : "");
-      const action = site.boss ? "select-boss" : "select-site";
-      const displayName = site.name === "Programacion" ? "Programación" : site.name;
-      const labelSide = siteIndex % 2 === 0 ? "bottom" : "top";
-      return '<button class="' + className + '" type="button" data-action="' + action + '" data-region="' + selectedRegion.id + '" data-site="' + site.id + '" data-label-side="' + labelSide + '" style="--stop-x:' + point.x + '%;--stop-y:' + point.y + '%" aria-label="' + displayName + ' · ' + label + (site.boss ? ' · JEFE FINAL' : '') + '" title="' + displayName + ' · ' + label + '"' + (locked ? ' disabled aria-disabled="true"' : '') + '>' +
-        '<span class="landmark-object site-image-slot"><img class="site-map-image" src="assets/maps/sites/' + site.id + '.png" alt="" draggable="false" onload="this.parentElement.classList.add(\'has-image\')" onerror="this.style.display=\'none\'"><span class="site-image-empty"><i>FALTA IMAGEN</i><code>' + site.id + '.png</code></span></span>' +
-        '<span class="treasure-stop-name"><strong>' + displayName + '</strong><small>' + (site.boss ? "JEFE FINAL" : label) + '</small></span></button>';
-    }).join("");
-    const displayRegionName = selectedRegion.name === "Baix Penedes" ? "Baix Penedès" : selectedRegion.name;
-    const phaseLabel = "FASE " + String(regionIndex+1).padStart(2,"0") + " / 03";
-    const regionClass = "region-map-" + selectedRegion.id;
-    const selectedMap = '<section class="treasure-map ' + regionClass + '" aria-label="Mapa del tesoro: ' + displayRegionName + '">' +
-      '<div class="region-map-art" style="background-image:url(\'assets/maps/regions/' + selectedRegion.id + '.svg\')" aria-hidden="true"></div>' +
-      pathMarkup +
-      '<div class="treasure-region-title region-title-' + selectedRegion.id + '"><strong>' + displayRegionName + '</strong></div>' +
-      stopsMarkup +
-      '<div class="treasure-party-marker" style="--party-x:' + routePositions[selectedIndex].x + '%;--party-y:' + Math.max(16,routePositions[selectedIndex].y-15) + '%" aria-label="Compañía en ' + selectedSite.name + '"><span class="treasure-party-label">COMPAÑÍA</span><span class="treasure-party-faces">' +
-      state.party.map((characterId) => characters.find((character) => character.id === characterId)).filter(Boolean).map((character) => '<span class="treasure-party-face" title="' + character.name + '"><img src="' + character.portrait + '" alt="" draggable="false"></span>').join("") +
-      '</span></div>' +
+    const selectedSiteCompleted = state.visitedSites.includes(selectedSite.id);
+    const regionColumns = regions.map((region,regionPosition) => {
+      const regionUnlocked = isRegionUnlocked(regionPosition,state.visitedSites);
+      const completedCount = region.sites.filter((site) => state.visitedSites.includes(site.id)).length;
+      const displayRegionName = region.name === "Baix Penedes" ? "Baix Penedès" : region.name;
+      const regionStatus = regionUnlocked ? completedCount + " / 04 PARADAS SUPERADAS" : "BLOQUEADA";
+      const siteButtons = region.sites.map((site,siteIndex) => {
+        const completed = state.visitedSites.includes(site.id);
+        const active = selectedSite.id === site.id;
+        const locked = !regionUnlocked || !isSiteUnlocked(region,siteIndex,state.visitedSites);
+        const label = completed ? "SUPERADO" : locked ? "BLOQUEADO" : active ? "SELECCIONADO" : "DISPONIBLE";
+        const displayName = site.name === "Programacion" ? "Programación" : site.name;
+        const action = site.boss ? "select-boss" : "select-site";
+        const className = "route-site-option" + (active ? " is-selected" : "") + (completed ? " is-completed" : "") + (locked ? " is-locked" : "") + (site.boss ? " is-boss-stop" : "");
+        return '<button class="' + className + '" type="button" data-action="' + action + '" data-region="' + region.id + '" data-site="' + site.id + '" aria-label="' + displayName + ' · ' + label + (site.boss ? ' · JEFE FINAL' : '') + '" aria-pressed="' + String(active) + '" title="' + displayName + ' · ' + label + '"' + (locked ? ' disabled aria-disabled="true"' : '') + '>' +
+          '<span class="route-site-art-slot"><img src="assets/maps/sites/' + site.id + '.png" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-image&quot;)" onerror="this.style.display=&quot;none&quot;"><span class="route-site-art-placeholder">IMAGEN PENDIENTE</span></span>' +
+          '<span class="route-site-copy"><strong>' + displayName + '</strong><small>' + (site.boss ? "JEFE FINAL · " : "") + label + '</small></span>' +
+        '</button>';
+      }).join("");
+      return '<section class="route-region-column' + (regionUnlocked ? "" : " is-locked") + '" aria-label="' + displayRegionName + '">' +
+        '<header class="route-region-heading"><strong>' + region.index + ' · ' + displayRegionName + '</strong><small>' + regionStatus + '</small></header>' +
+        '<div class="route-region-sites">' + siteButtons + '</div>' +
       '</section>';
-    const siteCompleted = state.visitedSites.includes(selectedSite.id);
-    const detailType = selectedSite.boss ? (siteCompleted ? "JEFE DERROTADO" : "JEFE FINAL") : (siteCompleted ? "LOCALIZACIÓN SUPERADA" : "LOCALIZACIÓN");
+    }).join("");
+
+    const progress = String(selectedIndex+1).padStart(2,"0") + " / 04";
+    const detailType = selectedSite.boss ? (selectedSiteCompleted ? "JEFE DERROTADO" : "JEFE FINAL") : (selectedSiteCompleted ? "LOCALIZACIÓN SUPERADA" : "LOCALIZACIÓN");
+    const displaySelectedRegion = selectedRegion.name === "Baix Penedes" ? "Baix Penedès" : selectedRegion.name;
     const detailAction = selectedSite.boss
-      ? (siteCompleted ? '<span class="progress-complete">✓ JEFE SUPERADO</span>' : '<button class="game-action" type="button" data-action="enter-battle" data-site="' + selectedSite.id + '">ENTRAR AL JEFE →</button>')
-      : (siteCompleted
+      ? (selectedSiteCompleted ? '<span class="progress-complete">✓ JEFE SUPERADO</span>' : '<button class="game-action" type="button" data-action="enter-battle" data-site="' + selectedSite.id + '">ENTRAR AL JEFE →</button>')
+      : (selectedSiteCompleted
           ? '<span class="progress-complete">✓ NIVEL SUPERADO</span>'
           : '<button class="game-action" type="button" data-action="enter-battle" data-site="' + selectedSite.id + '">ENTRAR EN SALA →</button>');
-    const previousPhase = regionIndex > 0
-      ? '<button class="game-action secondary route-phase-button" type="button" data-action="select-region" data-region="' + regions[regionIndex-1].id + '">← FASE ANTERIOR</button>'
-      : "";
-    const nextPhase = regionIndex < unlockedRegionIndex
-      ? '<button class="game-action route-phase-button" type="button" data-action="select-region" data-region="' + regions[regionIndex+1].id + '">PASAR A LA SIGUIENTE FASE →</button>'
-      : "";
-    const campaignComplete = regionIndex === regions.length-1 && siteCompleted && selectedSite.boss
+    const campaignComplete = regionIndex === regions.length-1 && selectedSiteCompleted && selectedSite.boss
       ? '<span class="progress-complete route-campaign-complete">✦ CAMPAÑA COMPLETADA</span>'
       : "";
-    const progress = String(selectedIndex+1).padStart(2,"0") + " / 04";
-    const phaseNav = previousPhase
-      ? '<div class="route-phase-nav">' + previousPhase + '</div>'
-      : "";
-    return '<div class="campaign-page route-campaign-page">' +
-      '<div class="page-heading route-page-heading"><div><span class="section-eyebrow">' + phaseLabel + ' · ' + completedCount + ' / 04 PARADAS SUPERADAS</span><h2>' + displayRegionName + '</h2></div>' +
-      '<div class="route-map-heading-side">' + phaseNav + '<span class="route-progress-counter">' + progress + '</span><span class="route-legend"><b class="legend-check">✓</b> SUPERADO <b class="legend-current">◉</b> EN CURSO <b class="legend-locked">◇</b> BLOQUEADO</span></div></div>' +
-      '<div class="route-map-scroll">' + selectedMap + '</div>' +
-      '<section class="site-detail treasure-site-detail"><div class="route-selected-site"><span class="section-eyebrow">' + displayRegionName.toUpperCase() + ' · ' + detailType + '</span><h3>' + (selectedSite.name === "Programacion" ? "Programación" : selectedSite.name) + '</h3><small>' + selectedSite.kind + ' · PARADA ' + progress + '</small></div>' +
-        '<div class="site-detail-actions">' + detailAction + '<button class="game-action secondary" type="button" data-action="prepare-expedition">PREPARAR GRUPO</button>' + nextPhase + campaignComplete + '</div></section>' +
-      '<p class="campaign-notice">' + state.notice + '</p></div>';
+
+    return '<div class="route-fullscreen-page route-sites-screen">' +
+      '<header class="route-selection-header">' +
+        '<button class="route-back-button" type="button" data-action="route-back">← MAPA</button>' +
+        '<div class="route-selection-title"><span>SELECCIÓN DE DESTINO</span><strong>ELIGE DÓNDE CONTINUAR</strong></div>' +
+      '</header>' +
+      '<div class="route-sites-grid">' + regionColumns + '</div>' +
+      '<section class="site-detail treasure-site-detail route-selection-detail">' +
+        '<div class="route-selected-site"><span class="section-eyebrow">' + displaySelectedRegion.toUpperCase() + ' · ' + detailType + '</span><h3>' + (selectedSite.name === "Programacion" ? "Programación" : selectedSite.name) + '</h3><small>' + selectedSite.kind + ' · PARADA ' + progress + '</small></div>' +
+        '<div class="site-detail-actions">' + detailAction + '<button class="game-action secondary" type="button" data-action="prepare-expedition">PREPARAR GRUPO</button>' + campaignComplete + '</div>' +
+      '</section>' +
+    '</div>';
   }
 
   function renderRoomLoading() {
@@ -2391,6 +2394,22 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     if (action === "options" || action === "credits") return openDialog(action);
     if (action === "close-dialog") return closeDialog();
     if (action === "back-menu") return returnToTitle();
+    if (action === "route-open-sites") {
+      routeView = "sites";
+      renderCampaign();
+      return;
+    }
+    if (action === "route-back") {
+      if (routeView === "sites") {
+        routeView = "cover";
+      } else {
+        state.tab = routeReturnTab || "bastion";
+        routeView = "cover";
+        saveState();
+      }
+      renderCampaign();
+      return;
+    }
     if (action === "boss-preview") return openDialog("boss");
     if (action === "skip-room-loading") return advanceRoomLoadingScreen();
     if (action === "prepare-expedition") {
@@ -2542,7 +2561,14 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       handleAction("battle-target",targetCard);
       return;
     }
-    if (event.key === "Escape") closeDialog();
+    if (event.key === "Escape") {
+      if (!backdrop.hidden) {
+        closeDialog();
+      } else if (state && state.tab === "route" && !state.roomLoading) {
+        event.preventDefault();
+        handleAction("route-back");
+      }
+    }
     if (event.key === "Tab" && !backdrop.hidden) {
       const focusable = Array.from(backdrop.querySelectorAll("button:not(:disabled)"));
       if (!focusable.length) return;
