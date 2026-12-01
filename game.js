@@ -1890,10 +1890,10 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         '<button class="route-back-button" type="button" data-action="route-back">← VOLVER</button>' +
         '<div class="route-world-map" role="group" aria-label="Mapa del mundo de PAIS DUNGEON">' +
           '<div class="route-world-map-art" aria-hidden="true">' +
-            '<img src="assets/maps/world-map-tiles/tile-1.webp" alt="" draggable="false" onerror="this.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
-            '<img src="assets/maps/world-map-tiles/tile-2.webp" alt="" draggable="false" onerror="this.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
-            '<img src="assets/maps/world-map-tiles/tile-3.webp" alt="" draggable="false" onerror="this.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
-            '<img src="assets/maps/world-map-tiles/tile-4.webp" alt="" draggable="false" onerror="this.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+            '<img src="assets/maps/world-map-tiles/tile-1.avif" alt="" draggable="false" onerror="this.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+            '<img src="assets/maps/world-map-tiles/tile-2.avif" alt="" draggable="false" onerror="this.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+            '<img src="assets/maps/world-map-tiles/tile-3.avif" alt="" draggable="false" onerror="this.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+            '<img src="assets/maps/world-map-tiles/tile-4.avif" alt="" draggable="false" onerror="this.parentElement.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
           '</div>' +
           '<span class="route-map-cover-placeholder" aria-hidden="true">NO SE HA PODIDO CARGAR EL MAPA DEL MUNDO</span>' +
           hotspots +
@@ -1901,6 +1901,26 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       '</div>';
     }
     return renderRouteSiteSelector();
+  }
+
+  function renderRegionMinimap(region) {
+    const mapFiles = {
+      "institute":"institute",
+      "baix-penedes":"baix-penedes",
+      "steam":"steam"
+    };
+    const mapFile = mapFiles[region.id];
+    if (mapFile) {
+      return '<div class="route-zone-minimap">' +
+        '<img src="assets/maps/regions/' + mapFile + '.svg" alt="Minimapa de ' + region.name + '" draggable="false" onerror="this.parentElement.classList.add(&quot;is-pending&quot;)">' +
+        '<span class="route-minimap-caption">MINIMAPA · ' + region.name.toUpperCase() + '</span>' +
+        '<span class="route-minimap-empty">MINIMAPA PENDIENTE</span>' +
+      '</div>';
+    }
+    return '<div class="route-zone-minimap is-pending">' +
+      '<span class="route-minimap-empty">MINIMAPA DE LA REFE PENDIENTE</span>' +
+      '<span class="route-minimap-caption">ZONA FINAL · LA REFE</span>' +
+    '</div>';
   }
 
   function renderRouteSiteSelector() {
@@ -1928,7 +1948,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const action = site.boss ? "select-boss" : "select-site";
       const className = "route-site-option" + (active ? " is-selected" : "") + (completed ? " is-completed" : "") + (locked ? " is-locked" : "") + (site.boss ? " is-boss-stop" : "");
       return '<button class="' + className + '" type="button" data-action="' + action + '" data-region="' + selectedRegion.id + '" data-site="' + site.id + '" aria-label="' + displayName + ' · ' + label + (site.boss ? ' · JEFE FINAL' : '') + '" aria-pressed="' + String(active) + '" title="' + displayName + ' · ' + label + '"' + (locked ? ' disabled aria-disabled="true"' : '') + '>' +
-        '<span class="route-site-art-slot"><img src="assets/maps/sites/' + site.id + '.png" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-image&quot;)" onerror="this.style.display=&quot;none&quot;"><span class="route-site-art-placeholder">IMAGEN PENDIENTE</span></span>' +
+        '<span class="route-site-art-slot"><img src="assets/battles/backgrounds/' + site.id + '.jpg" alt="' + displayName + '" draggable="false" onload="this.parentElement.classList.add(&quot;has-image&quot;)" onerror="this.style.display=&quot;none&quot;"><span class="route-site-art-placeholder">' + (site.boss ? "ARTE DEL JEFE PENDIENTE" : "VISTA PREVIA PENDIENTE") + '</span></span>' +
         '<span class="route-site-copy"><strong>' + displayName + '</strong><small>' + (site.boss ? "JEFE FINAL · " : "") + label + '</small></span>' +
       '</button>';
     }).join("");
@@ -1951,6 +1971,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       '</header>' +
       '<section class="route-region-column route-region-single' + (selectedRegion.id === "la-refe" ? " is-final-zone" : "") + '" aria-label="' + displayRegionName + '">' +
         '<header class="route-region-heading"><strong>' + selectedRegion.index + ' · ' + displayRegionName + '</strong><small>' + selectedRegion.atmosphere + '</small></header>' +
+        renderRegionMinimap(selectedRegion) +
         '<div class="route-region-sites">' + siteButtons + '</div>' +
       '</section>' +
       '<section class="site-detail treasure-site-detail route-selection-detail">' +
