@@ -7025,3 +7025,350 @@ body.reduce-motion .hero-png-preview.hero-preview-guardian .preview-frame-1,body
 .battle-action-sprite.hero-action-sprite[src*="/guardian/"][src$="frame-01.png"],.battle-action-sprite.hero-action-sprite[src*="/guardian/"][src$="frame-02.png"],.battle-action-sprite.hero-action-sprite[src*="/guardian/"][src$="frame-03.png"] { filter:drop-shadow(0 5px 5px rgba(0,0,0,.72));opacity:1; }
 .battle-action-sprite.hero-action-sprite[src*="/guardian/"][src$="frame-04.png"],.battle-action-sprite.hero-action-sprite[src*="/guardian/"][src$="frame-05.png"],.battle-action-sprite.hero-action-sprite[src*="/guardian/"][src$="frame-06.png"],.battle-action-sprite.hero-action-sprite[src*="/guardian/"][src$="frame-07.png"] { filter:drop-shadow(0 0 5px rgba(255,211,144,.42));opacity:1; }
 .battle-action-sprite.hero-action-sprite[src*="/guardian/"][src$="frame-08.png"],.battle-action-sprite.hero-action-sprite[src*="/guardian/"][src$="frame-09.png"],.battle-action-sprite.hero-action-sprite[src*="/guardian/"][src$="frame-10.png"] { filter:drop-shadow(0 5px 5px rgba(0,0,0,.72));opacity:.86; }
+
+
+/* Build 089: Ruta inmersiva a pantalla completa con hueco para el mapa global. */
+html.route-locked-scroll,
+html.route-locked-scroll body,
+body.route-locked-scroll {
+  height:100%;
+  overflow:hidden !important;
+  overscroll-behavior:none !important;
+}
+.campaign-screen.route-fullscreen {
+  position:fixed !important;
+  inset:0 !important;
+  width:100vw !important;
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+  overscroll-behavior:none;
+}
+.campaign-screen.route-fullscreen .campaign-topbar,
+.campaign-screen.route-fullscreen .campaign-tabs,
+.campaign-screen.route-fullscreen .campaign-footer {
+  display:none !important;
+}
+.campaign-screen.route-fullscreen .campaign-main {
+  display:flex;
+  flex:1 1 0;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  padding:0 !important;
+  overflow:hidden !important;
+  scrollbar-width:none;
+  overscroll-behavior:none;
+}
+.campaign-screen.route-fullscreen .campaign-main::-webkit-scrollbar { display:none; }
+.route-fullscreen-page {
+  position:relative;
+  display:flex;
+  flex:1 1 0;
+  flex-direction:column;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  background:#100b0e;
+  overscroll-behavior:none;
+}
+.route-cover-screen { isolation:isolate; }
+.route-map-cover {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  border:0;
+  border-radius:0;
+  background:#100b0e;
+  cursor:pointer;
+}
+.route-map-cover img {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  user-select:none;
+  pointer-events:none;
+}
+.route-map-cover.is-placeholder img { display:none; }
+.route-map-cover-placeholder {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  border:1px dashed rgba(176,143,105,.34);
+  color:rgba(207,187,155,.58);
+  background:#100b0e;
+  font:700 clamp(9px,1vw,13px) var(--pixel);
+  letter-spacing:.12em;
+  text-align:center;
+  pointer-events:none;
+}
+.route-map-cover.has-map-image .route-map-cover-placeholder { display:none; }
+.route-back-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  padding:9px 13px;
+  border:1px solid rgba(175,131,95,.56);
+  border-radius:0;
+  color:#e4d3b2;
+  background:rgba(12,8,11,.9);
+  font:700 9px var(--pixel);
+  letter-spacing:.06em;
+  cursor:pointer;
+  z-index:5;
+}
+.route-back-button:hover,
+.route-back-button:focus-visible {
+  border-color:#d6ad70;
+  color:#f4dfb8;
+  outline:2px solid rgba(214,173,112,.42);
+  outline-offset:2px;
+}
+.route-cover-screen > .route-back-button {
+  position:absolute;
+  top:clamp(10px,1.8vw,24px);
+  left:clamp(10px,1.8vw,24px);
+}
+.route-selection-header {
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:clamp(12px,1.7vw,24px);
+  min-height:64px;
+  padding:10px clamp(12px,2vw,28px);
+  border-bottom:1px solid rgba(174,135,99,.25);
+  background:rgba(9,6,8,.96);
+}
+.route-selection-title {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+}
+.route-selection-title span {
+  color:#b15c4b;
+  font:8px var(--mono);
+  letter-spacing:.18em;
+}
+.route-selection-title strong {
+  color:#e4d3b2;
+  font:700 clamp(11px,1.1vw,15px) var(--pixel);
+  letter-spacing:.045em;
+}
+.route-sites-grid {
+  display:grid;
+  flex:1 1 auto;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(7px,1.1vw,16px);
+  min-width:0;
+  min-height:0;
+  padding:clamp(8px,1.1vw,16px) clamp(10px,1.8vw,26px);
+  overflow:hidden;
+}
+.route-region-column {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:0;
+  padding:clamp(6px,.8vw,12px);
+  border:1px solid rgba(172,130,94,.32);
+  background:linear-gradient(145deg,rgba(38,24,25,.7),rgba(15,11,14,.9));
+  overflow:hidden;
+}
+.route-region-column.is-locked { border-color:rgba(115,105,109,.25); }
+.route-region-heading {
+  display:flex;
+  flex:0 0 auto;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+  padding:2px 3px 9px;
+  margin-bottom:clamp(5px,.7vw,10px);
+  border-bottom:1px solid rgba(175,132,95,.24);
+}
+.route-region-heading strong {
+  color:#e4d3b2;
+  font:700 clamp(9px,1vw,14px) var(--pixel);
+  letter-spacing:.035em;
+  overflow-wrap:anywhere;
+}
+.route-region-heading small {
+  color:#b98c67;
+  font:700 clamp(6px,.55vw,8px) var(--mono);
+  letter-spacing:.08em;
+}
+.route-region-column.is-locked .route-region-heading strong,
+.route-region-column.is-locked .route-region-heading small { color:#80777b; }
+.route-region-sites {
+  display:grid;
+  flex:1 1 auto;
+  grid-template-rows:repeat(4,minmax(0,1fr));
+  gap:clamp(5px,.65vw,9px);
+  min-width:0;
+  min-height:0;
+}
+.route-site-option {
+  display:grid;
+  grid-template-columns:clamp(52px,6.4vw,88px) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(6px,.8vw,11px);
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  padding:clamp(4px,.65vw,9px);
+  border:1px solid rgba(132,88,48,.65);
+  border-radius:0;
+  color:#e4d3b2;
+  background:linear-gradient(110deg,rgba(30,21,21,.94),rgba(17,13,16,.96));
+  text-align:left;
+  cursor:pointer;
+  overflow:hidden;
+}
+.route-site-option:hover:not(:disabled) {
+  border-color:rgba(218,178,111,.95);
+  background:linear-gradient(110deg,rgba(56,38,30,.96),rgba(22,16,19,.98));
+}
+.route-site-option.is-selected {
+  border-color:#e4bd76;
+  box-shadow:inset 0 0 0 1px rgba(228,189,118,.35);
+  background:linear-gradient(110deg,rgba(74,49,31,.96),rgba(23,16,18,.98));
+}
+.route-site-option.is-completed { border-color:rgba(130,174,88,.62); }
+.route-site-option.is-locked {
+  opacity:.42;
+  filter:grayscale(.72);
+  cursor:not-allowed;
+}
+.route-site-option.is-boss-stop:not(.is-locked) { border-bottom-color:rgba(210,104,82,.8); }
+.route-site-art-slot {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
+  min-height:30px;
+  overflow:hidden;
+  border:1px dashed rgba(162,125,87,.48);
+  background:rgba(8,7,9,.5);
+}
+.route-site-art-slot img {
+  display:none;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  image-rendering:pixelated;
+}
+.route-site-art-slot.has-image img { display:block; }
+.route-site-art-placeholder {
+  display:block;
+  padding:3px;
+  color:rgba(190,165,132,.48);
+  font:6px var(--mono);
+  letter-spacing:.04em;
+  text-align:center;
+}
+.route-site-art-slot.has-image .route-site-art-placeholder { display:none; }
+.route-site-copy {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+}
+.route-site-copy strong {
+  color:#e6d5b5;
+  font:700 clamp(9px,.9vw,13px) var(--pixel);
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+.route-site-copy small {
+  color:#bd9368;
+  font:700 clamp(6px,.52vw,8px) var(--mono);
+  letter-spacing:.035em;
+  overflow-wrap:anywhere;
+}
+.route-site-option.is-completed .route-site-copy small { color:#a9d77c; }
+.route-site-option.is-locked .route-site-copy strong,
+.route-site-option.is-locked .route-site-copy small { color:#898187; }
+.route-selection-detail {
+  position:relative !important;
+  inset:auto !important;
+  flex:0 0 auto;
+  min-height:82px;
+  margin:0;
+  padding:9px clamp(12px,2vw,28px);
+  border-top:2px solid rgba(221,177,101,.62);
+  border-right:0;
+  border-bottom:0;
+  border-left:0;
+}
+.route-selection-detail .route-selected-site h3 {
+  margin:4px 0 2px;
+  font-size:clamp(13px,1.45vw,19px);
+}
+.route-selection-detail .route-selected-site > small { font-size:8px; }
+.route-selection-detail .site-detail-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  flex-wrap:wrap;
+}
+@media(max-width:760px) {
+  .route-selection-header { min-height:54px; padding:7px 9px; gap:9px; }
+  .route-back-button { min-height:32px; padding:7px 9px; font-size:8px; }
+  .route-selection-title span { font-size:7px; }
+  .route-selection-title strong { font-size:10px; }
+  .route-sites-grid { gap:5px; padding:6px; }
+  .route-region-column { padding:5px 4px; }
+  .route-region-heading { gap:4px; padding:1px 1px 6px; margin-bottom:5px; }
+  .route-region-heading strong { font-size:8px; }
+  .route-region-heading small { font-size:6px; letter-spacing:0; }
+  .route-region-sites { gap:4px; }
+  .route-site-option {
+    grid-template-columns:1fr;
+    grid-template-rows:minmax(24px,1fr) auto;
+    gap:3px;
+    padding:4px 3px;
+    text-align:center;
+  }
+  .route-site-art-slot { min-height:22px; }
+  .route-site-art-placeholder { font-size:5px; }
+  .route-site-copy { gap:3px; align-items:center; }
+  .route-site-copy strong { font-size:clamp(7px,2vw,10px); }
+  .route-site-copy small { font-size:5px; letter-spacing:0; }
+  .route-selection-detail {
+    min-height:86px;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:6px;
+    padding:7px 8px;
+  }
+  .route-selection-detail .section-eyebrow { font-size:6px; }
+  .route-selection-detail .route-selected-site h3 { font-size:12px; }
+  .route-selection-detail .route-selected-site > small { font-size:6px; }
+  .route-selection-detail .site-detail-actions { gap:4px; }
+  .route-selection-detail .game-action { padding:7px 6px; font-size:6px; }
+}
+@media(max-width:480px) {
+  .route-selection-detail {
+    grid-template-columns:minmax(0,1fr);
+    min-height:0;
+  }
+  .route-selection-detail .site-detail-actions { justify-content:flex-start; }
+}
