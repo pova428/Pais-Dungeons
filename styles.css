@@ -7844,3 +7844,76 @@ body.route-locked-scroll {
   .route-region-single .route-site-copy small { font-size:5px; }
   .route-selection-detail { min-height:72px; }
 }
+
+
+/* Build 094: proporciones de mapa 16:9 usando las teselas de mapa disponibles. */
+.route-world-map::before {
+  background-image:
+    url("assets/maps/world-map-tiles/tile-1.avif"),
+    url("assets/maps/world-map-tiles/tile-2.avif"),
+    url("assets/maps/world-map-tiles/tile-3.avif"),
+    url("assets/maps/world-map-tiles/tile-4.avif");
+  background-size:50% 50%,50% 50%,50% 50%,50% 50%;
+  background-position:left top,right top,left bottom,right bottom;
+  background-repeat:no-repeat;
+  filter:blur(16px) brightness(.42) saturate(.8);
+}
+.route-world-map-art {
+  position:absolute;
+  z-index:0;
+  inset:0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));
+  width:100%;
+  height:100%;
+  overflow:hidden;
+}
+.route-world-map-art img {
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  object-fit:fill;
+  image-rendering:pixelated;
+  user-select:none;
+  pointer-events:none;
+}
+.route-world-map.is-placeholder .route-world-map-stage { display:none; }
+
+/* Build 094: tarjetas de destino en horizontal, con imagen panorámica grande. */
+.route-region-single .route-region-sites {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:minmax(0,1fr);
+}
+.route-region-single .route-site-option {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  height:100%;
+}
+.route-region-single .route-site-art-slot {
+  flex:1 1 0;
+  min-height:0;
+  width:100%;
+}
+.route-region-single .route-site-art-slot img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  image-rendering:auto;
+}
+.route-region-single .route-site-copy {
+  flex:0 0 clamp(56px,8vh,78px);
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+@media(max-width:900px) {
+  .route-region-single .route-region-sites {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:repeat(2,minmax(0,1fr));
+  }
+}
