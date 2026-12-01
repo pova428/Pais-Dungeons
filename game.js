@@ -1882,7 +1882,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         const completed = region.sites.every((site) => state.visitedSites.includes(site.id));
         const count = region.sites.filter((site) => state.visitedSites.includes(site.id)).length;
         const label = region.id === "la-refe" ? (unlocked ? "JEFE FINAL" : "BLOQUEADO") : (unlocked ? "ENTRAR" : "BLOQUEADO");
-        return '<button class="route-world-hotspot hotspot-' + region.id + (unlocked ? " is-unlocked" : " is-locked") + (completed ? " is-completed" : "") + '" type="button" data-action="route-open-region" data-region="' + region.id + '" aria-label="' + region.name + (unlocked ? " · Entrar" : " · Bloqueado") + '"' + (unlocked ? "" : " disabled aria-disabled=\\"true\\"") + '>' +
+        return '<button class="route-world-hotspot hotspot-' + region.id + (unlocked ? " is-unlocked" : " is-locked") + (completed ? " is-completed" : "") + '" type="button" data-action="route-open-region" data-region="' + region.id + '" aria-label="' + region.name + (unlocked ? " · Entrar" : " · Bloqueado") + '"' + (unlocked ? "" : " disabled aria-disabled="true"") + '>' +
           '<span class="route-hotspot-status">' + (unlocked ? label + (completed ? " ✓" : "") : "🔒 " + label) + '</span>' +
         '</button>';
       }).join("");
@@ -1922,7 +1922,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const displayName = site.name === "Programacion" ? "Programación" : site.name;
       const action = site.boss ? "select-boss" : "select-site";
       const className = "route-site-option" + (active ? " is-selected" : "") + (completed ? " is-completed" : "") + (locked ? " is-locked" : "") + (site.boss ? " is-boss-stop" : "");
-      return '<button class="' + className + '" type="button" data-action="' + action + '" data-region="' + selectedRegion.id + '" data-site="' + site.id + '" aria-label="' + displayName + ' · ' + label + (site.boss ? ' · JEFE FINAL' : '') + '" aria-pressed="' + String(active) + '" title="' + displayName + ' · ' + label + '"' + (locked ? ' disabled aria-disabled=\\"true\\"' : '') + '>' +
+      return '<button class="' + className + '" type="button" data-action="' + action + '" data-region="' + selectedRegion.id + '" data-site="' + site.id + '" aria-label="' + displayName + ' · ' + label + (site.boss ? ' · JEFE FINAL' : '') + '" aria-pressed="' + String(active) + '" title="' + displayName + ' · ' + label + '"' + (locked ? ' disabled aria-disabled="true"' : '') + '>' +
         '<span class="route-site-art-slot"><img src="assets/maps/sites/' + site.id + '.png" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-image&quot;)" onerror="this.style.display=&quot;none&quot;"><span class="route-site-art-placeholder">IMAGEN PENDIENTE</span></span>' +
         '<span class="route-site-copy"><strong>' + displayName + '</strong><small>' + (site.boss ? "JEFE FINAL · " : "") + label + '</small></span>' +
       '</button>';
