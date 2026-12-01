@@ -7849,10 +7849,10 @@ body.route-locked-scroll {
 /* Build 094: proporciones de mapa 16:9 usando las teselas de mapa disponibles. */
 .route-world-map::before {
   background-image:
-    url("assets/maps/world-map-tiles/tile-1.avif"),
-    url("assets/maps/world-map-tiles/tile-2.avif"),
-    url("assets/maps/world-map-tiles/tile-3.avif"),
-    url("assets/maps/world-map-tiles/tile-4.avif");
+    url("assets/maps/world-map-tiles/tile-1.webp?v=095"),
+    url("assets/maps/world-map-tiles/tile-2.webp?v=095"),
+    url("assets/maps/world-map-tiles/tile-3.webp?v=095"),
+    url("assets/maps/world-map-tiles/tile-4.webp?v=095");
   background-size:50% 50%,50% 50%,50% 50%,50% 50%;
   background-position:left top,right top,left bottom,right bottom;
   background-repeat:no-repeat;
