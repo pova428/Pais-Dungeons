@@ -7372,3 +7372,123 @@ body.route-locked-scroll {
   }
   .route-selection-detail .site-detail-actions { justify-content:flex-start; }
 }
+
+
+/* Build 090: mapa global interactivo por zonas y progresión bloqueada. */
+.route-cover-screen { align-items:stretch; justify-content:stretch; }
+.route-world-map {
+  position:relative;
+  flex:1 1 auto;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  isolation:isolate;
+  background:#100b0e;
+}
+.route-world-map-art {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  user-select:none;
+  pointer-events:none;
+}
+.route-world-map.is-placeholder .route-world-map-art { display:none; }
+.route-map-cover-placeholder {
+  position:absolute;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  color:rgba(207,187,155,.6);
+  background:#100b0e;
+  font:700 11px var(--pixel);
+  letter-spacing:.12em;
+  text-align:center;
+}
+.route-world-map.is-placeholder .route-map-cover-placeholder { display:flex; }
+.route-world-hotspot {
+  position:absolute;
+  z-index:2;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  cursor:pointer;
+  transition:background .18s,filter .18s;
+}
+.route-world-hotspot:focus-visible {
+  outline:3px solid #f5d58b;
+  outline-offset:-4px;
+  background:rgba(255,215,132,.12);
+}
+.route-world-hotspot:disabled { cursor:not-allowed; }
+.route-world-hotspot.is-unlocked:hover {
+  background:rgba(255,220,140,.13);
+  box-shadow:inset 0 0 0 2px rgba(255,220,140,.72);
+}
+.route-world-hotspot.is-locked { background:rgba(7,6,10,.1); }
+.route-hotspot-status {
+  position:absolute;
+  left:50%;
+  bottom:10%;
+  transform:translateX(-50%);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  max-width:90%;
+  padding:6px 9px;
+  border:1px solid rgba(204,166,105,.7);
+  color:#f2dba9;
+  background:rgba(13,9,13,.9);
+  font:700 clamp(6px,.65vw,10px) var(--pixel);
+  letter-spacing:.07em;
+  white-space:nowrap;
+  opacity:0;
+  transition:opacity .15s,transform .15s;
+  pointer-events:none;
+}
+.route-world-hotspot.is-locked .route-hotspot-status { opacity:1; }
+.route-world-hotspot.is-unlocked:hover .route-hotspot-status,
+.route-world-hotspot:focus-visible .route-hotspot-status { opacity:1; }
+.route-world-hotspot.is-completed .route-hotspot-status { border-color:#8fbd60;color:#c5ed97; }
+.route-world-hotspot.hotspot-institute { left:1%;top:13%;width:35%;height:78%;clip-path:polygon(0 0,100% 0,100% 100%,0 100%); }
+.route-world-hotspot.hotspot-baix-penedes { left:35%;top:0;width:63%;height:44%;clip-path:polygon(0 0,100% 0,100% 100%,0 100%); }
+.route-world-hotspot.hotspot-steam { left:36%;top:43%;width:39%;height:57%;clip-path:polygon(0 0,100% 0,100% 100%,0 100%); }
+.route-world-hotspot.hotspot-la-refe { left:73%;top:39%;width:27%;height:61%;clip-path:polygon(0 0,100% 0,100% 100%,0 100%); }
+.route-cover-screen > .route-back-button { z-index:5; }
+.route-region-single {
+  flex:1 1 auto;
+  width:min(1100px,calc(100% - 32px));
+  margin:clamp(10px,2vh,22px) auto;
+  min-height:0;
+}
+.route-region-single .route-region-heading strong { font-size:clamp(12px,1.3vw,18px); }
+.route-region-single .route-region-heading small { font-size:clamp(7px,.65vw,9px); }
+.route-region-single .route-region-sites { grid-template-rows:repeat(4,minmax(0,1fr)); }
+.route-region-single.is-final-zone .route-region-sites { grid-template-rows:minmax(0,1fr); max-width:720px; margin:auto; width:100%; }
+.route-region-single.is-final-zone .route-site-option { grid-template-columns:minmax(120px,28%) minmax(0,1fr); }
+.route-region-single.is-final-zone .route-site-copy strong { font-size:clamp(18px,2.4vw,32px); }
+.route-selection-detail .site-detail-actions { gap:8px; }
+@media(max-width:760px) {
+  .route-hotspot-status { bottom:7%; padding:4px 5px; font-size:6px; white-space:normal; text-align:center; }
+  .route-world-hotspot.hotspot-institute { left:0;top:17%;width:35%;height:76%; }
+  .route-world-hotspot.hotspot-baix-penedes { left:33%;top:0;width:67%;height:44%; }
+  .route-world-hotspot.hotspot-steam { left:34%;top:43%;width:42%;height:57%; }
+  .route-world-hotspot.hotspot-la-refe { left:73%;top:39%;width:27%;height:61%; }
+  .route-region-single { width:calc(100% - 12px); margin:6px auto; padding:6px 5px; }
+  .route-region-single .route-region-heading { padding-bottom:6px; }
+  .route-region-single .route-region-sites { gap:4px; }
+  .route-region-single .route-site-option { grid-template-columns:clamp(62px,17vw,110px) minmax(0,1fr); }
+  .route-region-single .route-site-copy strong { font-size:clamp(8px,2.5vw,13px); }
+  .route-region-single .route-site-copy small { font-size:6px; }
+  .route-region-single.is-final-zone .route-site-option { grid-template-columns:minmax(70px,28%) minmax(0,1fr); }
+}
