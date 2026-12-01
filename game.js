@@ -1,5 +1,5 @@
 import { characters, XP_THRESHOLDS } from "./src/data/heroes.js";
-import { regions } from "./src/data/world.js?v=088";
+import { regions } from "./src/data/world.js?v=089";
 import {
   EQUIPMENT_ITEMS,
   RARITY_ORDER,
@@ -1483,7 +1483,6 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   }
 
   function getUnlockedRegionIndex(completedSites) {
-    if (ANIMATION_TEST_MODE) return regions.length - 1;
     const completed = completedSites || state.visitedSites || [];
     let unlocked = 0;
     for (let i = 0; i < regions.length - 1; i += 1) {
@@ -1500,9 +1499,8 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   function isSiteUnlocked(region, siteIndex, completedSites) {
     const index = regions.findIndex((entry) => entry.id === region.id);
     const completed = completedSites || state.visitedSites;
-    if (ANIMATION_TEST_MODE) return index >= 0 && siteIndex >= 0 && siteIndex < region.sites.length;
-    if (siteIndex < 0 || index < 0 || !isRegionUnlocked(index, completed)) return false;
-    return region.sites.slice(0, siteIndex).every((site) => completed.includes(site.id));
+    if (siteIndex < 0 || index < 0 || !isRegionUnlocked(index,completed)) return false;
+    return region.sites.slice(0,siteIndex).every((site) => completed.includes(site.id));
   }
 
   function getFirstAvailableSite(region, completedSites) {
@@ -1879,77 +1877,80 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
 
   function renderRoute() {
     if (routeView === "cover") {
+      const hotspots = regions.map((region,regionIndex) => {
+        const unlocked = isRegionUnlocked(regionIndex,state.visitedSites);
+        const completed = region.sites.every((site) => state.visitedSites.includes(site.id));
+        const count = region.sites.filter((site) => state.visitedSites.includes(site.id)).length;
+        const label = region.id === "la-refe" ? (unlocked ? "JEFE FINAL" : "BLOQUEADO") : (unlocked ? "ENTRAR" : "BLOQUEADO");
+        return '<button class="route-world-hotspot hotspot-' + region.id + (unlocked ? " is-unlocked" : " is-locked") + (completed ? " is-completed" : "") + '" type="button" data-action="route-open-region" data-region="' + region.id + '" aria-label="' + region.name + (unlocked ? " · Entrar" : " · Bloqueado") + '"' + (unlocked ? "" : " disabled aria-disabled=\\"true\\"") + '>' +
+          '<span class="route-hotspot-status">' + (unlocked ? label + (completed ? " ✓" : "") : "🔒 " + label) + '</span>' +
+        '</button>';
+      }).join("");
       return '<div class="route-fullscreen-page route-cover-screen">' +
         '<button class="route-back-button" type="button" data-action="route-back">← VOLVER</button>' +
-        '<button class="route-map-cover" type="button" data-action="route-open-sites" aria-label="Abrir la selección de destinos">' +
-          '<img src="assets/maps/world-map.png" alt="Mapa global de PAIS DUNGEON" draggable="false" onload="this.parentElement.classList.add(&quot;has-map-image&quot;)" onerror="this.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
-          '<span class="route-map-cover-placeholder" aria-hidden="true">ESPACIO RESERVADO PARA LA IMAGEN DEL MAPA</span>' +
-        '</button>' +
+        '<div class="route-world-map" role="group" aria-label="Mapa del mundo de PAIS DUNGEON">' +
+          '<img class="route-world-map-art" src="assets/maps/world-map.webp" alt="Mapa de las cuatro zonas de PAIS DUNGEON" draggable="false" onerror="this.parentElement.classList.add(&quot;is-placeholder&quot;)">' +
+          '<span class="route-map-cover-placeholder" aria-hidden="true">FALTA EL MAPA DEL MUNDO · assets/maps/world-map.webp</span>' +
+          hotspots +
+        '</div>' +
       '</div>';
     }
     return renderRouteSiteSelector();
   }
 
   function renderRouteSiteSelector() {
-    const unlockedRegionIndex = getUnlockedRegionIndex(state.visitedSites);
     let regionIndex = regions.findIndex((region) => region.id === state.selectedRegion);
     if (!isRegionUnlocked(regionIndex,state.visitedSites)) {
-      regionIndex = unlockedRegionIndex;
+      regionIndex = getUnlockedRegionIndex(state.visitedSites);
       state.selectedRegion = regions[regionIndex].id;
     }
     const selectedRegion = regions[regionIndex] || regions[0];
     let selectedSite = selectedRegion.sites.find((site) => site.id === state.selectedSite);
-    if (!selectedSite) {
+    if (!selectedSite || !isSiteUnlocked(selectedRegion,selectedRegion.sites.findIndex((site) => site.id === selectedSite.id),state.visitedSites)) {
       state.selectedSite = getFirstAvailableSite(selectedRegion,state.visitedSites);
       selectedSite = selectedRegion.sites.find((site) => site.id === state.selectedSite);
     }
     const selectedIndex = Math.max(0,selectedRegion.sites.findIndex((site) => site.id === selectedSite.id));
     const selectedSiteCompleted = state.visitedSites.includes(selectedSite.id);
-    const regionColumns = regions.map((region,regionPosition) => {
-      const regionUnlocked = isRegionUnlocked(regionPosition,state.visitedSites);
-      const completedCount = region.sites.filter((site) => state.visitedSites.includes(site.id)).length;
-      const displayRegionName = region.name === "Baix Penedes" ? "Baix Penedès" : region.name;
-      const regionStatus = regionUnlocked ? completedCount + " / 04 PARADAS SUPERADAS" : "BLOQUEADA";
-      const siteButtons = region.sites.map((site,siteIndex) => {
-        const completed = state.visitedSites.includes(site.id);
-        const active = selectedSite.id === site.id;
-        const locked = !regionUnlocked || !isSiteUnlocked(region,siteIndex,state.visitedSites);
-        const label = completed ? "SUPERADO" : locked ? "BLOQUEADO" : active ? "SELECCIONADO" : "DISPONIBLE";
-        const displayName = site.name === "Programacion" ? "Programación" : site.name;
-        const action = site.boss ? "select-boss" : "select-site";
-        const className = "route-site-option" + (active ? " is-selected" : "") + (completed ? " is-completed" : "") + (locked ? " is-locked" : "") + (site.boss ? " is-boss-stop" : "");
-        return '<button class="' + className + '" type="button" data-action="' + action + '" data-region="' + region.id + '" data-site="' + site.id + '" aria-label="' + displayName + ' · ' + label + (site.boss ? ' · JEFE FINAL' : '') + '" aria-pressed="' + String(active) + '" title="' + displayName + ' · ' + label + '"' + (locked ? ' disabled aria-disabled="true"' : '') + '>' +
-          '<span class="route-site-art-slot"><img src="assets/maps/sites/' + site.id + '.png" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-image&quot;)" onerror="this.style.display=&quot;none&quot;"><span class="route-site-art-placeholder">IMAGEN PENDIENTE</span></span>' +
-          '<span class="route-site-copy"><strong>' + displayName + '</strong><small>' + (site.boss ? "JEFE FINAL · " : "") + label + '</small></span>' +
-        '</button>';
-      }).join("");
-      return '<section class="route-region-column' + (regionUnlocked ? "" : " is-locked") + '" aria-label="' + displayRegionName + '">' +
-        '<header class="route-region-heading"><strong>' + region.index + ' · ' + displayRegionName + '</strong><small>' + regionStatus + '</small></header>' +
-        '<div class="route-region-sites">' + siteButtons + '</div>' +
-      '</section>';
+    const completedCount = selectedRegion.sites.filter((site) => state.visitedSites.includes(site.id)).length;
+    const displayRegionName = selectedRegion.name === "Baix Penedes" ? "Baix Penedès" : selectedRegion.name;
+    const siteButtons = selectedRegion.sites.map((site,siteIndex) => {
+      const completed = state.visitedSites.includes(site.id);
+      const active = selectedSite.id === site.id;
+      const locked = !isSiteUnlocked(selectedRegion,siteIndex,state.visitedSites);
+      const label = completed ? "SUPERADO" : locked ? "BLOQUEADO" : active ? "SELECCIONADO" : "DISPONIBLE";
+      const displayName = site.name === "Programacion" ? "Programación" : site.name;
+      const action = site.boss ? "select-boss" : "select-site";
+      const className = "route-site-option" + (active ? " is-selected" : "") + (completed ? " is-completed" : "") + (locked ? " is-locked" : "") + (site.boss ? " is-boss-stop" : "");
+      return '<button class="' + className + '" type="button" data-action="' + action + '" data-region="' + selectedRegion.id + '" data-site="' + site.id + '" aria-label="' + displayName + ' · ' + label + (site.boss ? ' · JEFE FINAL' : '') + '" aria-pressed="' + String(active) + '" title="' + displayName + ' · ' + label + '"' + (locked ? ' disabled aria-disabled=\\"true\\"' : '') + '>' +
+        '<span class="route-site-art-slot"><img src="assets/maps/sites/' + site.id + '.png" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-image&quot;)" onerror="this.style.display=&quot;none&quot;"><span class="route-site-art-placeholder">IMAGEN PENDIENTE</span></span>' +
+        '<span class="route-site-copy"><strong>' + displayName + '</strong><small>' + (site.boss ? "JEFE FINAL · " : "") + label + '</small></span>' +
+      '</button>';
     }).join("");
 
-    const progress = String(selectedIndex+1).padStart(2,"0") + " / 04";
+    const progress = String(selectedIndex+1).padStart(2,"0") + " / " + String(selectedRegion.sites.length).padStart(2,"0");
     const detailType = selectedSite.boss ? (selectedSiteCompleted ? "JEFE DERROTADO" : "JEFE FINAL") : (selectedSiteCompleted ? "LOCALIZACIÓN SUPERADA" : "LOCALIZACIÓN");
-    const displaySelectedRegion = selectedRegion.name === "Baix Penedes" ? "Baix Penedès" : selectedRegion.name;
     const detailAction = selectedSite.boss
-      ? (selectedSiteCompleted ? '<span class="progress-complete">✓ JEFE SUPERADO</span>' : '<button class="game-action" type="button" data-action="enter-battle" data-site="' + selectedSite.id + '">ENTRAR AL JEFE →</button>')
+      ? (selectedSiteCompleted ? '<span class="progress-complete">✓ JEFE SUPERADO</span>' : '<button class="game-action" type="button" data-action="enter-battle" data-site="' + selectedSite.id + '">ENTRAR AL JEFE FINAL →</button>')
       : (selectedSiteCompleted
           ? '<span class="progress-complete">✓ NIVEL SUPERADO</span>'
           : '<button class="game-action" type="button" data-action="enter-battle" data-site="' + selectedSite.id + '">ENTRAR EN SALA →</button>');
-    const campaignComplete = regionIndex === regions.length-1 && selectedSiteCompleted && selectedSite.boss
-      ? '<span class="progress-complete route-campaign-complete">✦ CAMPAÑA COMPLETADA</span>'
+    const finalComplete = selectedRegion.id === "la-refe" && selectedSiteCompleted
+      ? '<span class="progress-complete route-campaign-complete">✦ CAMPAÑA COMPLETADA · PAIS DUNGEON</span>'
       : "";
 
     return '<div class="route-fullscreen-page route-sites-screen">' +
       '<header class="route-selection-header">' +
         '<button class="route-back-button" type="button" data-action="route-back">← MAPA</button>' +
-        '<div class="route-selection-title"><span>SELECCIÓN DE DESTINO</span><strong>ELIGE DÓNDE CONTINUAR</strong></div>' +
+        '<div class="route-selection-title"><span>ZONA ' + selectedRegion.index + ' · ' + completedCount + ' / ' + String(selectedRegion.sites.length).padStart(2,"0") + ' SUPERADOS</span><strong>' + displayRegionName.toUpperCase() + '</strong></div>' +
       '</header>' +
-      '<div class="route-sites-grid">' + regionColumns + '</div>' +
+      '<section class="route-region-column route-region-single' + (selectedRegion.id === "la-refe" ? " is-final-zone" : "") + '" aria-label="' + displayRegionName + '">' +
+        '<header class="route-region-heading"><strong>' + selectedRegion.index + ' · ' + displayRegionName + '</strong><small>' + selectedRegion.atmosphere + '</small></header>' +
+        '<div class="route-region-sites">' + siteButtons + '</div>' +
+      '</section>' +
       '<section class="site-detail treasure-site-detail route-selection-detail">' +
-        '<div class="route-selected-site"><span class="section-eyebrow">' + displaySelectedRegion.toUpperCase() + ' · ' + detailType + '</span><h3>' + (selectedSite.name === "Programacion" ? "Programación" : selectedSite.name) + '</h3><small>' + selectedSite.kind + ' · PARADA ' + progress + '</small></div>' +
-        '<div class="site-detail-actions">' + detailAction + '<button class="game-action secondary" type="button" data-action="prepare-expedition">PREPARAR GRUPO</button>' + campaignComplete + '</div>' +
+        '<div class="route-selected-site"><span class="section-eyebrow">' + displayRegionName.toUpperCase() + ' · ' + detailType + '</span><h3>' + (selectedSite.name === "Programacion" ? "Programación" : selectedSite.name) + '</h3><small>' + selectedSite.kind + ' · PARADA ' + progress + '</small></div>' +
+        '<div class="site-detail-actions">' + detailAction + '<button class="game-action secondary" type="button" data-action="prepare-expedition">PREPARAR GRUPO</button>' + finalComplete + '</div>' +
       '</section>' +
     '</div>';
   }
@@ -2394,9 +2395,17 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     if (action === "options" || action === "credits") return openDialog(action);
     if (action === "close-dialog") return closeDialog();
     if (action === "back-menu") return returnToTitle();
-    if (action === "route-open-sites") {
+    if (action === "route-open-region") {
+      const region = regions.find((entry) => entry.id === target.dataset.region);
+      const regionIndex = region ? regions.findIndex((entry) => entry.id === region.id) : -1;
+      if (!region || !isRegionUnlocked(regionIndex,state.visitedSites)) {
+        return showNotice("Zona bloqueada. Completa la zona anterior para continuar.");
+      }
+      state.selectedRegion = region.id;
+      state.selectedSite = getFirstAvailableSite(region,state.visitedSites);
       routeView = "sites";
       renderCampaign();
+      saveState();
       return;
     }
     if (action === "route-back") {
