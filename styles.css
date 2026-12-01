@@ -7492,3 +7492,28 @@ body.route-locked-scroll {
   .route-region-single .route-site-copy small { font-size:6px; }
   .route-region-single.is-final-zone .route-site-option { grid-template-columns:minmax(70px,28%) minmax(0,1fr); }
 }
+
+
+/* Build 091: el mapa panorámico aprobado se monta con cuatro teselas WebP. */
+.route-world-map-art {
+  position:absolute;
+  z-index:0;
+  inset:0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));
+  width:100%;
+  height:100%;
+  overflow:hidden;
+}
+.route-world-map-art img {
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  object-fit:fill;
+  user-select:none;
+  pointer-events:none;
+}
+.route-world-map.is-placeholder .route-world-map-art { display:none; }
