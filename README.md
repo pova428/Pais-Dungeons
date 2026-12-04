@@ -1,3 +1,14 @@
+## Build 090 — movimientos completos de Igor
+
+- Igor pasa a usar diez PNG en bucle para el reposo.
+- Antivirus, Chupadita y Diarrea para todos reproducen sus diez cuadros. La última habilidad conserva el identificador interno `reboot` para no romper las partidas guardadas.
+- Se incorporan las secuencias de diez cuadros para recibir daño y caer derrotado. La caída termina en la pose final y el golpe vuelve al reposo al acabar.
+- Las animaciones nuevas se limitan a Igor. Pol, Salim, Ivan, Alex, enemigos y jefes mantienen sus secuencias.
+- Se conserva el ataque básico anterior de Igor, porque el paquete recibido no incluye una animación nueva para ese movimiento.
+- Los PNG nuevos se guardan en `assets/battles/animations/heroes/arcanist/`; las secuencias del archivo se distribuyen en las carpetas `idle`, `antivirus`, `life-drain`, `diarrea-para-todos`, `recibir-dano` y `muerte`.
+
+---
+
 ## Build 088 — Pol ampliado a diez cuadros
 
 - Se amplían a diez PNG las animaciones de Pol (`guardian`): reposo, ataque básico, `arcane-bolt`, `burn-mark` y `nova`.
