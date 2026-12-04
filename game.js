@@ -1247,8 +1247,8 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
 
   function getHeroAnimationFallbackFrameUrl(heroId,actionId,frame) {
     if(heroId!=="arcanist" || getHeroAnimationFrameCount(heroId,actionId)<=3) return "";
-    const fallbackDirectory=actionId==="reboot" ? "reboot" : actionId;
-    if(!["idle","antivirus","life-drain","reboot"].includes(fallbackDirectory)) return "";
+    const fallbackDirectory=actionId==="reboot" ? "reboot" : (actionId==="hurt" || actionId==="downed") ? "idle" : actionId;
+    if(!["idle","antivirus","life-drain","reboot","hurt","downed"].includes(actionId)) return "";
     const fallbackFrame=((Math.max(1,Math.floor(Number(frame)||1))-1)%3)+1;
     return "assets/battles/animations/heroes/arcanist/"+fallbackDirectory+"/frame-0"+fallbackFrame+".png";
   }
@@ -1284,7 +1284,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       startedAt=downedAt;
       duration=1200;
       if(!startedAt) {
-        return '<img class="battle-hero-state-frame is-final" src="'+getHeroAnimationFrameUrl("arcanist","downed",10)+'" alt="" draggable="false" onerror="this.remove()">';
+        return '<img class="battle-hero-state-frame is-final" src="'+getHeroAnimationFrameUrl("arcanist","downed",10)+'" alt="" draggable="false" onerror=\''+getHeroAnimationImageErrorHandler("arcanist","downed",10)+'\'>';
       }
     } else if(hurtAt && now-hurtAt<1000) {
       sequence="hurt";
@@ -1297,7 +1297,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const elapsed=Math.max(0,Math.min(duration,now-startedAt));
     if(elapsed>=duration) {
       if(sequence==="downed") {
-        return '<img class="battle-hero-state-frame is-final" src="'+getHeroAnimationFrameUrl("arcanist","downed",10)+'" alt="" draggable="false" onerror="this.remove()">';
+        return '<img class="battle-hero-state-frame is-final" src="'+getHeroAnimationFrameUrl("arcanist","downed",10)+'" alt="" draggable="false" onerror=\''+getHeroAnimationImageErrorHandler("arcanist","downed",10)+'\'>';
       }
       return "";
     }
@@ -1307,12 +1307,12 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const reducedMotion=Boolean(settings.reduceMotion) || Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     if(reducedMotion) {
       const frame=sequence==="downed" ? frameCount : 5;
-      return '<img class="battle-hero-state-frame is-final" src="'+getHeroAnimationFrameUrl("arcanist",sequence,frame)+'" alt="" draggable="false" onerror="this.remove()">';
+      return '<img class="battle-hero-state-frame is-final" src="'+getHeroAnimationFrameUrl("arcanist",sequence,frame)+'" alt="" draggable="false" onerror=\''+getHeroAnimationImageErrorHandler("arcanist",sequence,frame)+'\'>';
     }
     const frames=Array.from({length:frameCount},(_,index)=>{
       const frame=index+1;
       const delay=Math.round(index*frameDuration-elapsed);
-      return '<img class="battle-hero-state-frame is-animated'+(frame===frameCount?" is-last-frame":"")+'" style="--igor-frame-duration:'+Math.ceil(frameDuration)+'ms;--igor-frame-delay:'+delay+'ms" src="'+getHeroAnimationFrameUrl("arcanist",sequence,frame)+'" alt="" draggable="false" onerror="this.remove()">';
+      return '<img class="battle-hero-state-frame is-animated'+(frame===frameCount?" is-last-frame":"")+'" style="--igor-frame-duration:'+Math.ceil(frameDuration)+'ms;--igor-frame-delay:'+delay+'ms" src="'+getHeroAnimationFrameUrl("arcanist",sequence,frame)+'" alt="" draggable="false" onerror=\''+getHeroAnimationImageErrorHandler("arcanist",sequence,frame)+'\'>';
     }).join("");
     return '<div class="battle-hero-state-sequence is-'+sequence+'" aria-hidden="true">'+frames+'</div>';
   }
