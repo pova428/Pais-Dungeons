@@ -2163,7 +2163,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const heroSpriteFrame=isAttacking ? (animation.spriteFrame || animation.frame) : 1;
       const actionImageError=getHeroAnimationImageErrorHandler(id,isAttacking ? animation.actionId : "",heroSpriteFrame);
       const spriteMarkup=isAttacking ? '<img class="battle-action-sprite hero-action-sprite" src="'+getHeroAnimationFrameUrl(id,animation.actionId,heroSpriteFrame)+'" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-action-sprite&quot;)" onerror=\''+actionImageError+'\'>' : "";
-      const heroStateMarkup=id==="arcanist" ? getIgorStateAnimationMarkup(currentHp,battle) : "";
+      const heroStateMarkup=id==="arcanist" && !isAttacking ? getIgorStateAnimationMarkup(currentHp,battle) : "";
       const idleFrameCount=getHeroAnimationFrameCount(id,"idle");
       const idleMarkup=!isAttacking && !isHit && currentHp>0 && !heroStateMarkup
         ? '<div class="battle-idle-frames" aria-hidden="true">'+Array.from({length:idleFrameCount},(_,index)=>index+1).map((frame)=>{
