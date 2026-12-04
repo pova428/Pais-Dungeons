@@ -1312,7 +1312,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const frames=Array.from({length:frameCount},(_,index)=>{
       const frame=index+1;
       const delay=Math.round(index*frameDuration-elapsed);
-      return '<img class="battle-hero-state-frame is-animated" style="--igor-frame-duration:'+Math.ceil(frameDuration)+'ms;--igor-frame-delay:'+delay+'ms" src="'+getHeroAnimationFrameUrl("arcanist",sequence,frame)+'" alt="" draggable="false" onerror="this.remove()">';
+      return '<img class="battle-hero-state-frame is-animated'+(frame===frameCount?" is-last-frame":"")+'" style="--igor-frame-duration:'+Math.ceil(frameDuration)+'ms;--igor-frame-delay:'+delay+'ms" src="'+getHeroAnimationFrameUrl("arcanist",sequence,frame)+'" alt="" draggable="false" onerror="this.remove()">';
     }).join("");
     return '<div class="battle-hero-state-sequence is-'+sequence+'" aria-hidden="true">'+frames+'</div>';
   }
