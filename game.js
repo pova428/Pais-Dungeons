@@ -148,7 +148,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     return {
       siteId,encounterVersion:2,round:1,order:[],turnIndex:0,currentTurnStarted:null,startingVitals,
       enemies,shields:{},shieldTurns:{},shieldHits:{},shieldExpiresRound:{},buffs:{},debuffs:{},pendingSkillId:null,targetMode:null,
-      actionAnimation:null,floatingNumbers:[],nextFloatingNumberId:1,status:"active",
+      actionAnimation:null,heroDamageAnimationStartedAt:{},heroDownedAnimationStartedAt:{},floatingNumbers:[],nextFloatingNumberId:1,status:"active",
       log:["La compañía entra en la sala. ¡Comienza el combate!"]
     };
   }
@@ -321,6 +321,17 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     if(actual>0) {
       addBattleFloatingNumber("ally",heroId,actual,"damage");
       pushBattleLog(character.name+" pierde "+actual+" PV.");
+      if(heroId==="arcanist" && battle) {
+        if(!battle.heroDamageAnimationStartedAt) battle.heroDamageAnimationStartedAt={};
+        if(!battle.heroDownedAnimationStartedAt) battle.heroDownedAnimationStartedAt={};
+        if(state.hp[heroId]<=0) {
+          battle.heroDownedAnimationStartedAt[heroId]=Date.now();
+          delete battle.heroDamageAnimationStartedAt[heroId];
+        } else {
+          battle.heroDamageAnimationStartedAt[heroId]=Date.now();
+          delete battle.heroDownedAnimationStartedAt[heroId];
+        }
+      }
     }
     if(state.hp[heroId]<=0) pushBattleLog(character.name+" queda fuera de combate.");
     return actual;
@@ -773,17 +784,23 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     if(!battle || battle.status!=="active" || !battle.actionAnimation) return;
     const animation=battle.actionAnimation;
 
-    if(animation.side==="ally" && animation.actorId==="guardian") {
-      const currentFrame=Math.min(GUARDIAN_ANIMATION_FRAME_COUNT,Math.max(1,Number(animation.spriteFrame)||1));
-      if(currentFrame<GUARDIAN_ANIMATION_FRAME_COUNT) {
+    if(animation.side==="ally" && animation.spriteFrame && getHeroAnimationFrameCount(animation.actorId,animation.actionId)>3) {
+      const frameCount=getHeroAnimationFrameCount(animation.actorId,animation.actionId);
+      const currentFrame=Math.min(frameCount,Math.max(1,Number(animation.spriteFrame)||1));
+      if(currentFrame<frameCount) {
         animation.spriteFrame=currentFrame+1;
-        if(animation.spriteFrame===4 && !animation.resolved) {
+        const resolveFrame=animation.actorId==="arcanist" ? 5 : 4;
+        if(animation.spriteFrame===resolveFrame && !animation.resolved) {
           const character=characters.find((entry)=>entry.id===animation.actorId);
           const skill=animation.actionId===BASIC_ATTACK.id ? BASIC_ATTACK : character && character.skills.find((entry)=>entry.id===animation.actionId);
           if(character && skill) animation.freshShieldIds=resolvePlayerSkillEffect(character,skill,animation.targetId);
           animation.resolved=true;
         }
-        animation.frame=animation.spriteFrame<=3 ? 1 : animation.spriteFrame<=7 ? 2 : 3;
+        if(animation.actorId==="arcanist") {
+          animation.frame=animation.spriteFrame<=4 ? 1 : animation.spriteFrame<=7 ? 2 : 3;
+        } else {
+          animation.frame=animation.spriteFrame<=3 ? 1 : animation.spriteFrame<=7 ? 2 : 3;
+        }
         animation.phaseStartedAt=Date.now();
         saveState();
         renderCampaign();
@@ -1094,10 +1111,13 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   }
   function getBattleActionStepDuration(animation) {
     if (!animation) return BATTLE_ACTION_FRAME_DELAY;
-    if (animation.side==="ally" && animation.actorId==="guardian" && animation.spriteFrame) {
-      if(animation.spriteFrame<=3) return 173;
-      if(animation.spriteFrame<=7) return 130;
-      return 147;
+    if (animation.side==="ally" && animation.spriteFrame) {
+      if(animation.actorId==="guardian") {
+        if(animation.spriteFrame<=3) return 173;
+        if(animation.spriteFrame<=7) return 130;
+        return 147;
+      }
+      if(animation.actorId==="arcanist") return 130;
     }
     if (animation.side === "enemy") {
       if (isBossAttackAnimation(animation)) {
@@ -1198,19 +1218,51 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     return effects[actionId] || "magic";
   }
 
+  function getHeroAnimationFrameCount(heroId,actionId) {
+    if(heroId==="guardian") return GUARDIAN_ANIMATION_FRAME_COUNT;
+    if(heroId==="arcanist" && ["idle","antivirus","life-drain","reboot","hurt","downed"].includes(actionId)) return 10;
+    return 3;
+  }
+
+  function getHeroAnimationDirectory(heroId,actionId) {
+    if(heroId==="arcanist") {
+      if(actionId==="reboot") return "diarrea-para-todos";
+      if(actionId==="hurt") return "recibir-dano";
+      if(actionId==="downed") return "muerte";
+    }
+    return actionId;
+  }
+
   function getHeroAnimationFrameUrl(heroId, actionId, frame) {
     const character=characters.find((entry)=>entry.id===heroId);
     if(!character) return "";
-    const validAction=actionId==="idle" || actionId===BASIC_ATTACK.id || character.skills.some((skill)=>skill.id===actionId);
+    const stateSequence=heroId==="arcanist" && (actionId==="hurt" || actionId==="downed");
+    const validAction=actionId==="idle" || stateSequence || actionId===BASIC_ATTACK.id || character.skills.some((skill)=>skill.id===actionId);
     const frameNumber=Math.floor(Number(frame));
-    const maxFrame=heroId==="guardian" ? GUARDIAN_ANIMATION_FRAME_COUNT : 3;
+    const maxFrame=getHeroAnimationFrameCount(heroId,actionId);
     if(!validAction || frameNumber<1 || frameNumber>maxFrame) return "";
-    return "assets/battles/animations/heroes/"+heroId+"/"+actionId+"/frame-"+String(frameNumber).padStart(2,"0")+".png";
+    const directory=getHeroAnimationDirectory(heroId,actionId);
+    return "assets/battles/animations/heroes/"+heroId+"/"+directory+"/frame-"+String(frameNumber).padStart(2,"0")+".png";
   }
 
-  function preloadGuardianAnimationFrames(heroId,actionId) {
-    if(heroId!=="guardian" || typeof Image!=="function") return;
-    for(let frame=1;frame<=GUARDIAN_ANIMATION_FRAME_COUNT;frame++) {
+  function getHeroAnimationFallbackFrameUrl(heroId,actionId,frame) {
+    if(heroId!=="arcanist" || getHeroAnimationFrameCount(heroId,actionId)<=3) return "";
+    const fallbackDirectory=actionId==="reboot" ? "reboot" : actionId;
+    if(!["idle","antivirus","life-drain","reboot"].includes(fallbackDirectory)) return "";
+    const fallbackFrame=((Math.max(1,Math.floor(Number(frame)||1))-1)%3)+1;
+    return "assets/battles/animations/heroes/arcanist/"+fallbackDirectory+"/frame-0"+fallbackFrame+".png";
+  }
+
+  function getHeroAnimationImageErrorHandler(heroId,actionId,frame) {
+    const fallback=getHeroAnimationFallbackFrameUrl(heroId,actionId,frame);
+    if(!fallback) return "this.remove()";
+    return 'if(!this.dataset.fallback){this.dataset.fallback="true";this.src="'+fallback+'"}else{this.remove()}';
+  }
+
+  function preloadTenFrameHeroAnimationFrames(heroId,actionId) {
+    const frameCount=getHeroAnimationFrameCount(heroId,actionId);
+    if(frameCount<=3 || typeof Image!=="function") return;
+    for(let frame=1;frame<=frameCount;frame++) {
       const src=getHeroAnimationFrameUrl(heroId,actionId,frame);
       if(!src || heroAnimationPreloadCache.has(src)) continue;
       const preload=new Image();
@@ -1219,6 +1271,50 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       preload.onerror=()=>heroAnimationPreloadCache.delete(src);
       preload.src=src;
     }
+  }
+
+  function getIgorStateAnimationMarkup(currentHp,battle) {
+    if(!battle) return "";
+    const now=Date.now();
+    const downedAt=Number((battle.heroDownedAnimationStartedAt||{}).arcanist)||0;
+    const hurtAt=Number((battle.heroDamageAnimationStartedAt||{}).arcanist)||0;
+    let sequence="",startedAt=0,duration=0;
+    if(currentHp<=0) {
+      sequence="downed";
+      startedAt=downedAt;
+      duration=1200;
+      if(!startedAt) {
+        return '<img class="battle-hero-state-frame is-final" src="'+getHeroAnimationFrameUrl("arcanist","downed",10)+'" alt="" draggable="false" onerror="this.remove()">';
+      }
+    } else if(hurtAt && now-hurtAt<1000) {
+      sequence="hurt";
+      startedAt=hurtAt;
+      duration=1000;
+    } else {
+      return "";
+    }
+
+    const elapsed=Math.max(0,Math.min(duration,now-startedAt));
+    if(elapsed>=duration) {
+      if(sequence==="downed") {
+        return '<img class="battle-hero-state-frame is-final" src="'+getHeroAnimationFrameUrl("arcanist","downed",10)+'" alt="" draggable="false" onerror="this.remove()">';
+      }
+      return "";
+    }
+
+    const frameCount=getHeroAnimationFrameCount("arcanist",sequence);
+    const frameDuration=duration/frameCount;
+    const reducedMotion=Boolean(settings.reduceMotion) || Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if(reducedMotion) {
+      const frame=sequence==="downed" ? frameCount : 1;
+      return '<img class="battle-hero-state-frame is-final" src="'+getHeroAnimationFrameUrl("arcanist",sequence,frame)+'" alt="" draggable="false" onerror="this.remove()">';
+    }
+    const frames=Array.from({length:frameCount},(_,index)=>{
+      const frame=index+1;
+      const delay=Math.round(index*frameDuration-elapsed);
+      return '<img class="battle-hero-state-frame is-animated" style="--igor-frame-duration:'+Math.ceil(frameDuration)+'ms;--igor-frame-delay:'+delay+'ms" src="'+getHeroAnimationFrameUrl("arcanist",sequence,frame)+'" alt="" draggable="false" onerror="this.remove()">';
+    }).join("");
+    return '<div class="battle-hero-state-sequence is-'+sequence+'" aria-hidden="true">'+frames+'</div>';
   }
 
   function getBossAnimationFrameCount(enemy,sequence) {
@@ -1427,7 +1523,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
   function startBattleAction(side,actorId,actionId,targetId,targetType) {
     const battle=state && state.battle;
     if (!battle || battle.status!=="active" || battle.actionAnimation) return;
-    if(side==="ally" && actorId==="guardian") preloadGuardianAnimationFrames(actorId,actionId);
+    if(side==="ally" && getHeroAnimationFrameCount(actorId,actionId)>3) preloadTenFrameHeroAnimationFrames(actorId,actionId);
     const targets=[];
     if (side==="ally") {
       const actor=characters.find((entry)=>entry.id===actorId);
@@ -1448,7 +1544,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     }
     battle.actionAnimation={
       side,actorId,actionId,targetId:targetId || null,targetType:targetType || null,
-      frame:1,spriteFrame:side==="ally" && actorId==="guardian" ? 1 : null,startedAt:Date.now(),phaseStartedAt:Date.now(),resolved:false,targets,fx:getBattleAnimationFx(actionId,side,actorId),
+      frame:1,spriteFrame:side==="ally" && getHeroAnimationFrameCount(actorId,actionId)>3 ? 1 : null,startedAt:Date.now(),phaseStartedAt:Date.now(),resolved:false,targets,fx:getBattleAnimationFx(actionId,side,actorId),
       freshShieldIds:[]
     };
     battle.pendingSkillId=null;
@@ -1807,11 +1903,11 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     }).join("");
     const portraitImage = selected.portrait ? '<img class="character-portrait-art" src="' + selected.portrait + '" alt="Retrato pixel art de ' + selected.name + ' ' + selected.title + '" loading="eager" onerror="this.remove()">' : "";
     const hasPngHeroAnimations=PNG_HERO_IDS.has(selected.id);
-    const previewFrameCount=selected.id==="guardian" ? GUARDIAN_ANIMATION_FRAME_COUNT : 3;
+    const previewFrameCount=getHeroAnimationFrameCount(selected.id,"idle");
     const spriteMarkup = hasPngHeroAnimations
-      ? '<div class="hero-png-preview'+(" hero-preview-"+selected.id+(selected.id==="guardian"?" is-guardian-png":""))+'" aria-label="Animación pixel art de '+selected.name+'">'+Array.from({length:previewFrameCount},(_,index)=>index+1).map((frame)=>'<img class="hero-preview-frame preview-frame-'+frame+'" src="assets/battles/animations/heroes/'+selected.id+'/idle/frame-'+String(frame).padStart(2,"0")+'.png" alt="" draggable="false" onload="this.parentElement.parentElement.classList.add(&quot;has-png-sprite&quot;)" onerror="this.remove()">').join("")+'</div>'
+      ? '<div class="hero-png-preview'+(" hero-preview-"+selected.id+(selected.id==="guardian"?" is-guardian-png":""))+'" aria-label="Animación pixel art de '+selected.name+'">'+Array.from({length:previewFrameCount},(_,index)=>index+1).map((frame)=>'<img class="hero-preview-frame preview-frame-'+frame+'" src="'+getHeroAnimationFrameUrl(selected.id,"idle",frame)+'" alt="" draggable="false" onload="this.parentElement.parentElement.classList.add(&quot;has-png-sprite&quot;)" onerror="this.remove()">').join("")+'</div>'
       : selected.sprites ? '<img class="sprite-load-probe" src="' + selected.sprites + '" alt="" onload="this.parentElement.classList.add(&quot;has-sprite&quot;);this.remove()" onerror="this.parentElement.classList.add(&quot;no-sprite&quot;);this.remove()"><div class="character-sprite-animation" style="background-image:url(' + selected.sprites + ')"></div>' : "";
-    const spriteNote = hasPngHeroAnimations ? (selected.id==="guardian" ? "REPOSO PNG ×10 · ATAQUES PNG ×10" : "REPOSO PNG ×3 · ATAQUES PNG ×3") : "ANIMACIONES POR AÑADIR";
+    const spriteNote = hasPngHeroAnimations ? (selected.id==="guardian" ? "REPOSO PNG ×10 · ATAQUES PNG ×10" : selected.id==="arcanist" ? "REPOSO PNG ×10 · HABILIDADES PNG ×10 · DAÑO Y CAÍDA PNG ×10" : "REPOSO PNG ×3 · ATAQUES PNG ×3") : "ANIMACIONES POR AÑADIR";
     const skills = selected.skills.map((skill) => {
       const unlocked = isSkillUnlocked(selected.id,skill,level);
       return '<div class="character-skill ' + (unlocked ? "is-ready" : "is-locked") + '">' +
@@ -2060,11 +2156,17 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         const offset=((floatIndex%3)-1)*18;
         return '<span class="battle-floating-number is-'+number.type+'" style="--float-offset:'+offset+'px;animation-delay:-'+animationDelay+'ms" data-float-id="'+number.id+'">'+(number.type==="heal"?"+":number.type==="shield"?"✦ ":"−")+number.amount+(number.type==="shield"?" ESCUDO":"")+'</span>';
       }).join("");
-      const heroSpriteFrame=isAttacking ? (id==="guardian" ? animation.spriteFrame : animation.frame) : 1;
-      const spriteMarkup=isAttacking ? '<img class="battle-action-sprite hero-action-sprite" src="'+getHeroAnimationFrameUrl(id,animation.actionId,heroSpriteFrame)+'" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-action-sprite&quot;)" onerror="this.remove()">' : "";
-      const idleFrameCount=id==="guardian" ? GUARDIAN_ANIMATION_FRAME_COUNT : 3;
-      const idleMarkup=!isAttacking && !isHit && currentHp>0
-        ? '<div class="battle-idle-frames" aria-hidden="true">'+Array.from({length:idleFrameCount},(_,index)=>index+1).map((frame)=>'<img class="battle-idle-frame idle-frame-'+frame+'" src="'+getHeroAnimationFrameUrl(id,"idle",frame)+'" alt="" draggable="false" onload="this.parentElement.dataset.loaded=String((Number(this.parentElement.dataset.loaded)||0)+1);if(Number(this.parentElement.dataset.loaded)>=3)this.parentElement.parentElement.classList.add(&quot;has-idle-sprite&quot;)" onerror="this.remove()">').join("")+'</div>'
+      const heroSpriteFrame=isAttacking ? (animation.spriteFrame || animation.frame) : 1;
+      const actionImageError=getHeroAnimationImageErrorHandler(id,animation.actionId,heroSpriteFrame);
+      const spriteMarkup=isAttacking ? '<img class="battle-action-sprite hero-action-sprite" src="'+getHeroAnimationFrameUrl(id,animation.actionId,heroSpriteFrame)+'" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-action-sprite&quot;)" onerror=\''+actionImageError+'\'>' : "";
+      const heroStateMarkup=id==="arcanist" ? getIgorStateAnimationMarkup(currentHp,battle) : "";
+      const idleFrameCount=getHeroAnimationFrameCount(id,"idle");
+      const idleMarkup=!isAttacking && !isHit && currentHp>0 && !heroStateMarkup
+        ? '<div class="battle-idle-frames" aria-hidden="true">'+Array.from({length:idleFrameCount},(_,index)=>index+1).map((frame)=>{
+            const fallback=getHeroAnimationFallbackFrameUrl(id,"idle",frame);
+            const errorHandler=fallback ? 'if(!this.dataset.fallback){this.dataset.fallback="true";this.src="'+fallback+'"}else{this.remove()}' : 'this.remove()';
+            return '<img class="battle-idle-frame idle-frame-'+frame+'" src="'+getHeroAnimationFrameUrl(id,"idle",frame)+'" alt="" draggable="false" onload="this.parentElement.dataset.loaded=String((Number(this.parentElement.dataset.loaded)||0)+1);if(Number(this.parentElement.dataset.loaded)>='+idleFrameCount+')this.parentElement.parentElement.classList.add(&quot;has-idle-sprite&quot;)" onerror=\''+errorHandler+'\'>';
+          }).join("")+'</div>'
         : "";
       const supportTargetsThisAlly=Boolean(animation && animation.side==="ally" && animation.frame<=2 && (animation.targets||[]).some((target)=>target.side==="ally" && target.id===id));
       let supportFxMarkup="";
@@ -2075,7 +2177,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
       const impactMarkup=isHit ? '<span class="battle-impact-burst effect-'+animation.fx+'"></span>' : "";
       return '<article class="battle-unit battle-ally battle-hero-'+id+(isActive?" is-active-turn":"")+(isAttacking?" is-attacking":"")+(isWindingUp?" is-winding-up":"")+(isImpactFrame?" is-impact-frame":"")+(isHit?" is-hit":"")+(currentHp<=0?" is-fallen":"")+(isTarget?" is-targetable":"")+'" '+targetAttrs+'>' +
         '<div class="battle-unit-art"><span class="battle-unit-index">0'+(index+1)+'</span>' +
-          '<div class="battle-character-visual'+" is-png-hero-sprite hero-sprite-"+id+(id==="guardian"?" is-guardian-png":"")+'">'+idleMarkup+spriteMarkup+'</div>'+supportFxMarkup+impactMarkup+floatingMarkup+
+          '<div class="battle-character-visual'+" is-png-hero-sprite hero-sprite-"+id+(id==="guardian"?" is-guardian-png":"")+'">'+idleMarkup+heroStateMarkup+spriteMarkup+'</div>'+supportFxMarkup+impactMarkup+floatingMarkup+
           '<span class="battle-unit-role">'+character.role+'</span>' +
         '</div>' +
         '<div class="battle-unit-info"><div class="battle-unit-name"><strong>'+character.name+'</strong><em>«'+character.title+'»</em></div>' +
