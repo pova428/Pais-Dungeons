@@ -1242,8 +1242,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const maxFrame=getHeroAnimationFrameCount(heroId,actionId);
     if(!validAction || frameNumber<1 || frameNumber>maxFrame) return "";
     const directory=getHeroAnimationDirectory(heroId,actionId);
-    const extension=heroId==="arcanist" && actionId!=="basic-attack" ? "webp" : "png";
-    return "assets/battles/animations/heroes/"+heroId+"/"+directory+"/frame-"+String(frameNumber).padStart(2,"0")+"."+extension;
+    return "assets/battles/animations/heroes/"+heroId+"/"+directory+"/frame-"+String(frameNumber).padStart(2,"0")+".png";
   }
 
   function getHeroAnimationFallbackFrameUrl(heroId,actionId,frame) {
