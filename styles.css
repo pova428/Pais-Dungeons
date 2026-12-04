@@ -7063,8 +7063,13 @@ body.reduce-motion .hero-png-preview.hero-preview-guardian .preview-frame-1,body
   animation-iteration-count:1;
   animation-fill-mode:none;
 }
+.battle-character-visual.hero-sprite-arcanist .battle-hero-state-frame.is-animated.is-last-frame {
+  animation-name:igor-state-last-frame;
+  animation-fill-mode:forwards;
+}
 .battle-character-visual.hero-sprite-arcanist .battle-hero-state-frame.is-final { opacity:1; }
 @keyframes igor-state-frame { 0%,99.99% { opacity:1; } 100% { opacity:0; } }
+@keyframes igor-state-last-frame { 0%,100% { opacity:1; } }
 @media(prefers-reduced-motion:reduce) {
   .hero-png-preview.hero-preview-arcanist .hero-preview-frame,
   .battle-character-visual.hero-sprite-arcanist .battle-idle-frame { animation:none!important; }
