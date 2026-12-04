@@ -1306,7 +1306,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const frameDuration=duration/frameCount;
     const reducedMotion=Boolean(settings.reduceMotion) || Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     if(reducedMotion) {
-      const frame=sequence==="downed" ? frameCount : 1;
+      const frame=sequence==="downed" ? frameCount : 5;
       return '<img class="battle-hero-state-frame is-final" src="'+getHeroAnimationFrameUrl("arcanist",sequence,frame)+'" alt="" draggable="false" onerror="this.remove()">';
     }
     const frames=Array.from({length:frameCount},(_,index)=>{
@@ -1905,7 +1905,11 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
     const hasPngHeroAnimations=PNG_HERO_IDS.has(selected.id);
     const previewFrameCount=getHeroAnimationFrameCount(selected.id,"idle");
     const spriteMarkup = hasPngHeroAnimations
-      ? '<div class="hero-png-preview'+(" hero-preview-"+selected.id+(selected.id==="guardian"?" is-guardian-png":""))+'" aria-label="Animación pixel art de '+selected.name+'">'+Array.from({length:previewFrameCount},(_,index)=>index+1).map((frame)=>'<img class="hero-preview-frame preview-frame-'+frame+'" src="'+getHeroAnimationFrameUrl(selected.id,"idle",frame)+'" alt="" draggable="false" onload="this.parentElement.parentElement.classList.add(&quot;has-png-sprite&quot;)" onerror="this.remove()">').join("")+'</div>'
+      ? '<div class="hero-png-preview'+(" hero-preview-"+selected.id+(selected.id==="guardian"?" is-guardian-png":""))+'" aria-label="Animación pixel art de '+selected.name+'">'+Array.from({length:previewFrameCount},(_,index)=>index+1).map((frame)=>{
+          const fallback=getHeroAnimationFallbackFrameUrl(selected.id,"idle",frame);
+          const errorHandler=fallback ? 'if(!this.dataset.fallback){this.dataset.fallback="true";this.src="'+fallback+'"}else{this.remove()}' : 'this.remove()';
+          return '<img class="hero-preview-frame preview-frame-'+frame+'" src="'+getHeroAnimationFrameUrl(selected.id,"idle",frame)+'" alt="" draggable="false" onload="this.parentElement.parentElement.classList.add(&quot;has-png-sprite&quot;)" onerror=\''+errorHandler+'\'>';
+        }).join("")+'</div>'
       : selected.sprites ? '<img class="sprite-load-probe" src="' + selected.sprites + '" alt="" onload="this.parentElement.classList.add(&quot;has-sprite&quot;);this.remove()" onerror="this.parentElement.classList.add(&quot;no-sprite&quot;);this.remove()"><div class="character-sprite-animation" style="background-image:url(' + selected.sprites + ')"></div>' : "";
     const spriteNote = hasPngHeroAnimations ? (selected.id==="guardian" ? "REPOSO PNG ×10 · ATAQUES PNG ×10" : selected.id==="arcanist" ? "REPOSO PNG ×10 · HABILIDADES PNG ×10 · DAÑO Y CAÍDA PNG ×10" : "REPOSO PNG ×3 · ATAQUES PNG ×3") : "ANIMACIONES POR AÑADIR";
     const skills = selected.skills.map((skill) => {
@@ -2157,7 +2161,7 @@ import { BASIC_ATTACK, ENEMY_TYPES, SITE_ENCOUNTERS } from "./src/data/encounter
         return '<span class="battle-floating-number is-'+number.type+'" style="--float-offset:'+offset+'px;animation-delay:-'+animationDelay+'ms" data-float-id="'+number.id+'">'+(number.type==="heal"?"+":number.type==="shield"?"✦ ":"−")+number.amount+(number.type==="shield"?" ESCUDO":"")+'</span>';
       }).join("");
       const heroSpriteFrame=isAttacking ? (animation.spriteFrame || animation.frame) : 1;
-      const actionImageError=getHeroAnimationImageErrorHandler(id,animation.actionId,heroSpriteFrame);
+      const actionImageError=getHeroAnimationImageErrorHandler(id,isAttacking ? animation.actionId : "",heroSpriteFrame);
       const spriteMarkup=isAttacking ? '<img class="battle-action-sprite hero-action-sprite" src="'+getHeroAnimationFrameUrl(id,animation.actionId,heroSpriteFrame)+'" alt="" draggable="false" onload="this.parentElement.classList.add(&quot;has-action-sprite&quot;)" onerror=\''+actionImageError+'\'>' : "";
       const heroStateMarkup=id==="arcanist" ? getIgorStateAnimationMarkup(currentHp,battle) : "";
       const idleFrameCount=getHeroAnimationFrameCount(id,"idle");
