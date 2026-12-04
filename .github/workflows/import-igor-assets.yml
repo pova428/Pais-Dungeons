@@ -43,7 +43,7 @@ jobs:
               raise SystemExit(f"Expected exactly one GitHub ZIP attachment; found {len(urls)}")
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write("url=" + urls[0] + "\\n")
+              output.write("url=" + urls[0] + "\n")
           PY
 
       - name: Download the ZIP
