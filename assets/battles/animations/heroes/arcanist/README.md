@@ -1,12 +1,16 @@
-# Igor – animaciones
+# Igor – animaciones PNG
 
-15 fotogramas PNG independientes. Todos los archivos tienen lienzo de 512 × 512 px y canal alfa RGBA.
+Las secuencias nuevas contienen 10 fotogramas PNG independientes de 512 × 512 px, con transparencia RGBA.
 
-Carpetas:
-- `idle/` — respiración en reposo
-- `basic-attack/` — ataque básico de energía
-- `antivirus/` — purificación/curación
-- `life-drain/` — drenaje de energía vital
-- `reboot/` — reanimación
+| Carpeta | Uso en el juego |
+|---|---|
+| `idle/` | Respiración en reposo, en bucle |
+| `recibir-dano/` | Reacción al recibir daño |
+| `muerte/` | Caída y pose final fuera de combate |
+| `antivirus/` | Habilidad Antivirus |
+| `life-drain/` | Habilidad Chupadita |
+| `diarrea-para-todos/` | Habilidad Diarrea para todos, identificador interno `reboot` |
 
-Cada carpeta contiene `frame-01.png`, `frame-02.png` y `frame-03.png`.
+Se conserva `basic-attack/` con sus tres fotogramas anteriores porque el paquete recibido no incluye un nuevo ataque básico.
+
+Los identificadores internos de las habilidades no se modifican para mantener la compatibilidad con las partidas guardadas.
