@@ -7027,6 +7027,57 @@ body.reduce-motion .hero-png-preview.hero-preview-guardian .preview-frame-1,body
 .battle-action-sprite.hero-action-sprite[src*="/guardian/"][src$="frame-08.png"],.battle-action-sprite.hero-action-sprite[src*="/guardian/"][src$="frame-09.png"],.battle-action-sprite.hero-action-sprite[src*="/guardian/"][src$="frame-10.png"] { filter:drop-shadow(0 5px 5px rgba(0,0,0,.72));opacity:.86; }
 
 
+
+/* Build 090 — Igor usa diez fotogramas para reposo, habilidades, daño y caída. */
+.hero-png-preview.hero-preview-arcanist .hero-preview-frame,
+.battle-character-visual.hero-sprite-arcanist .battle-idle-frame {
+  animation-name:arcanist-idle-ten!important;
+  animation-duration:3s!important;
+  animation-timing-function:steps(1,end)!important;
+  animation-iteration-count:infinite!important;
+}
+@keyframes arcanist-idle-ten { 0%,9.99% { opacity:1; } 10%,100% { opacity:0; } }
+.hero-png-preview.hero-preview-arcanist .preview-frame-1,.battle-character-visual.hero-sprite-arcanist .idle-frame-1{animation-delay:-0.0s!important;}
+.hero-png-preview.hero-preview-arcanist .preview-frame-2,.battle-character-visual.hero-sprite-arcanist .idle-frame-2{animation-delay:-0.3s!important;}
+.hero-png-preview.hero-preview-arcanist .preview-frame-3,.battle-character-visual.hero-sprite-arcanist .idle-frame-3{animation-delay:-0.6s!important;}
+.hero-png-preview.hero-preview-arcanist .preview-frame-4,.battle-character-visual.hero-sprite-arcanist .idle-frame-4{animation-delay:-0.9s!important;}
+.hero-png-preview.hero-preview-arcanist .preview-frame-5,.battle-character-visual.hero-sprite-arcanist .idle-frame-5{animation-delay:-1.2s!important;}
+.hero-png-preview.hero-preview-arcanist .preview-frame-6,.battle-character-visual.hero-sprite-arcanist .idle-frame-6{animation-delay:-1.5s!important;}
+.hero-png-preview.hero-preview-arcanist .preview-frame-7,.battle-character-visual.hero-sprite-arcanist .idle-frame-7{animation-delay:-1.8s!important;}
+.hero-png-preview.hero-preview-arcanist .preview-frame-8,.battle-character-visual.hero-sprite-arcanist .idle-frame-8{animation-delay:-2.1s!important;}
+.hero-png-preview.hero-preview-arcanist .preview-frame-9,.battle-character-visual.hero-sprite-arcanist .idle-frame-9{animation-delay:-2.4s!important;}
+.hero-png-preview.hero-preview-arcanist .preview-frame-10,.battle-character-visual.hero-sprite-arcanist .idle-frame-10{animation-delay:-2.7s!important;}
+.battle-character-visual.hero-sprite-arcanist .battle-hero-state-sequence {
+  position:absolute;inset:0;z-index:5;overflow:visible;pointer-events:none;
+}
+.battle-character-visual.hero-sprite-arcanist .battle-hero-state-frame {
+  position:absolute;left:-46%;bottom:-20px;width:142%;height:142%;
+  max-width:none;max-height:none;object-fit:contain;object-position:center bottom;
+  image-rendering:pixelated;opacity:0;pointer-events:none;
+}
+.battle-character-visual.hero-sprite-arcanist .battle-hero-state-frame.is-animated {
+  animation-name:igor-state-frame;
+  animation-duration:var(--igor-frame-duration,120ms);
+  animation-timing-function:steps(1,end);
+  animation-delay:var(--igor-frame-delay,0ms);
+  animation-iteration-count:1;
+  animation-fill-mode:none;
+}
+.battle-character-visual.hero-sprite-arcanist .battle-hero-state-frame.is-final { opacity:1; }
+@keyframes igor-state-frame { 0%,99.99% { opacity:1; } 100% { opacity:0; } }
+@media(prefers-reduced-motion:reduce) {
+  .hero-png-preview.hero-preview-arcanist .hero-preview-frame,
+  .battle-character-visual.hero-sprite-arcanist .battle-idle-frame { animation:none!important; }
+  .hero-png-preview.hero-preview-arcanist .preview-frame-1,
+  .battle-character-visual.hero-sprite-arcanist .idle-frame-1 { opacity:1; }
+}
+body.reduce-motion .hero-png-preview.hero-preview-arcanist .hero-preview-frame,
+body.reduce-motion .battle-character-visual.hero-sprite-arcanist .battle-idle-frame { animation:none!important; }
+body.reduce-motion .hero-png-preview.hero-preview-arcanist .preview-frame-1,
+body.reduce-motion .battle-character-visual.hero-sprite-arcanist .idle-frame-1 { opacity:1; }
+
+/* Final Build 090 — animaciones de combate de Igor. */
+
 /* Build 089: Ruta inmersiva a pantalla completa con hueco para el mapa global. */
 html.route-locked-scroll,
 html.route-locked-scroll body,
