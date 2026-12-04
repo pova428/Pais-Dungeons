@@ -29,15 +29,21 @@ jobs:
         run: |
           python - <<'PY'
           import os
-          import re
 
-          body = os.environ["COMMENT_BODY"]
-          urls = re.findall(r"https://github\\.com/user-attachments/files/[^\\s)>]+", body)
-          urls = [url.rstrip(".,]") for url in urls if url.rstrip(".,]").lower().endswith(".zip")]
+          prefix = "https://github.com/user-attachments/files/"
+          urls = []
+          for token in os.environ["COMMENT_BODY"].split():
+              position = token.find(prefix)
+              if position >= 0:
+                  url = token[position:].split(")", 1)[0].split(">", 1)[0].rstrip(".,]")
+                  if url.lower().endswith(".zip"):
+                      urls.append(url)
+
           if len(urls) != 1:
               raise SystemExit(f"Expected exactly one GitHub ZIP attachment; found {len(urls)}")
+
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"url={urls[0]}\\n")
+              output.write("url=" + urls[0] + "\\n")
           PY
 
       - name: Download the ZIP
@@ -84,7 +90,7 @@ jobs:
                       data = zf.read(name)
                       if (
                           len(data) < 33
-                          or data[:8] != b"\\x89PNG\\r\\n\\x1a\\n"
+                          or data[:8] != bytes([137, 80, 78, 71, 13, 10, 26, 10])
                           or struct.unpack(">II", data[16:24]) != (512, 512)
                           or data[25] != 6
                       ):
