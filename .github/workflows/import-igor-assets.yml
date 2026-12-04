@@ -1,0 +1,118 @@
+name: Import Igor animation pack
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  import-igor-assets:
+    if: >-
+      github.event.issue.number == 3 &&
+      !github.event.issue.pull_request &&
+      github.event.comment.user.login == 'pova428' &&
+      contains(github.event.comment.body, '[IGOR-ASSETS-UPLOAD]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Find the uploaded ZIP
+        id: attachment
+        env:
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+
+          body = os.environ["COMMENT_BODY"]
+          urls = re.findall(r"https://github\\.com/user-attachments/files/[^\\s)>]+", body)
+          urls = [url.rstrip(".,]") for url in urls if url.rstrip(".,]").lower().endswith(".zip")]
+          if len(urls) != 1:
+              raise SystemExit(f"Expected exactly one GitHub ZIP attachment; found {len(urls)}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"url={urls[0]}\\n")
+          PY
+
+      - name: Download the ZIP
+        env:
+          ATTACHMENT_URL: ${{ steps.attachment.outputs.url }}
+        run: |
+          curl --fail --location --silent --show-error --retry 3 "$ATTACHMENT_URL" -o "$RUNNER_TEMP/igor-animations.zip"
+          unzip -t "$RUNNER_TEMP/igor-animations.zip"
+
+      - name: Validate and install the 60 PNG frames
+        env:
+          ZIP_PATH: ${{ runner.temp }}/igor-animations.zip
+        run: |
+          python - <<'PY'
+          import os
+          import struct
+          import zipfile
+          from pathlib import Path, PurePosixPath
+
+          archive = Path(os.environ["ZIP_PATH"])
+          repo = Path.cwd()
+          source_root = PurePosixPath(
+              "igor-animations-build-090/assets/battles/animations/heroes/arcanist"
+          )
+          target_root = repo / "assets/battles/animations/heroes/arcanist"
+          folders = (
+              "idle",
+              "antivirus",
+              "life-drain",
+              "diarrea-para-todos",
+              "recibir-dano",
+              "muerte",
+          )
+
+          with zipfile.ZipFile(archive) as zf:
+              names = set(zf.namelist())
+              expected = []
+              for folder in folders:
+                  for frame in range(1, 11):
+                      relative = source_root / folder / f"frame-{frame:02}.png"
+                      name = str(relative)
+                      if name not in names:
+                          raise SystemExit(f"Missing frame in ZIP: {name}")
+                      data = zf.read(name)
+                      if (
+                          len(data) < 33
+                          or data[:8] != b"\\x89PNG\\r\\n\\x1a\\n"
+                          or struct.unpack(">II", data[16:24]) != (512, 512)
+                          or data[25] != 6
+                      ):
+                          raise SystemExit(f"Invalid PNG (expected 512x512 RGBA): {name}")
+                      expected.append((folder, frame, data))
+
+              if len(expected) != 60:
+                  raise SystemExit(f"Expected 60 frames; found {len(expected)}")
+
+          for folder, frame, data in expected:
+              destination = target_root / folder / f"frame-{frame:02}.png"
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              destination.write_bytes(data)
+
+          print(f"Installed {len(expected)} validated PNG frames.")
+          PY
+
+      - name: Commit and publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/battles/animations/heroes/arcanist
+          git commit -m "Add Igor animation frames"
+          git push origin HEAD:main
+
+      - name: Confirm and close the transfer issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment 3 --body "Las 60 animaciones de Igor se han validado y publicado en la rama main."
+          gh issue close 3
