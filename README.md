@@ -1,11 +1,11 @@
-## Build 090 — movimientos completos de Igor
+## Build 090 — motor preparado para los movimientos de Igor
 
-- Igor pasa a usar diez PNG en bucle para el reposo.
-- Antivirus, Chupadita y Diarrea para todos reproducen sus diez cuadros. La última habilidad conserva el identificador interno `reboot` para no romper las partidas guardadas.
-- Se incorporan las secuencias de diez cuadros para recibir daño y caer derrotado. La caída termina en la pose final y el golpe vuelve al reposo al acabar.
-- Las animaciones nuevas se limitan a Igor. Pol, Salim, Ivan, Alex, enemigos y jefes mantienen sus secuencias.
-- Se conserva el ataque básico anterior de Igor, porque el paquete recibido no incluye una animación nueva para ese movimiento.
-- Los PNG nuevos se guardan en `assets/battles/animations/heroes/arcanist/`; las secuencias del archivo se distribuyen en las carpetas `idle`, `antivirus`, `life-drain`, `diarrea-para-todos`, `recibir-dano` y `muerte`.
+- El motor de combate admite diez cuadros para reposo y las tres habilidades de Igor: Antivirus, Chupadita y Diarrea para todos.
+- Se añade soporte para las secuencias de diez cuadros de recibir daño y caer derrotado, incluida la pose final en el suelo.
+- Se conservan los identificadores internos de las habilidades, incluido `reboot`, para mantener la compatibilidad con las partidas guardadas.
+- Los cambios de animación se limitan a Igor. Pol, Salim, Iván, Alex, los enemigos y los jefes mantienen su comportamiento.
+- El ataque básico de Igor conserva la secuencia anterior, ya que el paquete recibido no incluye una animación nueva para ese movimiento.
+- **Pendiente de incorporar los 60 PNG** en `assets/battles/animations/heroes/arcanist/`. El paquete preparado contiene las carpetas `idle`, `recibir-dano`, `muerte`, `antivirus`, `life-drain` y `diarrea-para-todos`. Al añadirlos, el juego los reproducirá automáticamente.
 
 ---
 
